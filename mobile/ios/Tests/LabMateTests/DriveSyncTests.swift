@@ -81,7 +81,7 @@ final class DriveSyncTests: XCTestCase {
         return url
     }
 
-    private func jsonData(_ object: [String: JSONValue]) -> Data {
+    private static func jsonData(_ object: [String: JSONValue]) -> Data {
         (try? JSONValue.encodeObject(object, prettyPrinted: false)) ?? Data("{}".utf8)
     }
 
@@ -449,7 +449,7 @@ final class DriveSyncTests: XCTestCase {
             "lab_defteri": .array([]),
             "todo_list": .array([]),
         ]
-        let remoteData = jsonData(remoteObject)
+        let remoteData = Self.jsonData(remoteObject)
 
         MockDriveURLProtocol.setHandler { request in
             guard let url = request.url else {
@@ -484,7 +484,7 @@ final class DriveSyncTests: XCTestCase {
                             ]),
                         ]),
                     ]
-                    return MockDriveURLProtocol.Stub(body: jsonData(meta))
+                    return MockDriveURLProtocol.Stub(body: Self.jsonData(meta))
                 }
                 return MockDriveURLProtocol.Stub(body: Data("{\"files\":[]}".utf8))
             }
@@ -501,7 +501,8 @@ final class DriveSyncTests: XCTestCase {
         XCTAssertEqual(first.cekilenPidler, ["p1"])
         XCTAssertTrue(first.hatalar.isEmpty)
 
-        let localURL = repository.projectsDirectory.appendingPathComponent("p1.json")
+        let projectsDir = await repository.projectsDirectory
+        let localURL = projectsDir.appendingPathComponent("p1.json")
         XCTAssertTrue(FileManager.default.fileExists(atPath: localURL.path))
         let local = try JSONValue.parseObject(from: Data(contentsOf: localURL))
         XCTAssertEqual(local["id"], .string("p1"))
@@ -511,7 +512,7 @@ final class DriveSyncTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: tombstone.path))
         XCTAssertFalse(
             FileManager.default.fileExists(
-                atPath: repository.projectsDirectory.appendingPathComponent("deleted_projects.json").path
+                atPath: projectsDir.appendingPathComponent("deleted_projects.json").path
             )
         )
         let loadedProjects = try await repository.loadProjects()
