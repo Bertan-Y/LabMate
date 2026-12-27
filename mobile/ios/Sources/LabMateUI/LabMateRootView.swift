@@ -280,31 +280,80 @@ private struct LabToolsTabView: View {
     @State private var volumeMlText = ""
     @State private var mwText = ""
 
+    // Seri Dilüsyon
+    @State private var serialInitialText = "100"
+    @State private var serialFactorText = "2"
+    @State private var serialStepsCount = 5
+    @State private var serialVolumeText = "1"
+
+    // Birim Dönüştürücü
+    @State private var unitValueText = "1"
+    @State private var fromUnit: LabUnit = .mM
+    @State private var toUnit: LabUnit = .uM
+
     // Örnek Kodu Üretici
     @State private var generatedCode = OrnekKodUretici.uret()
 
-    private var dilutionV1Result: Double? {
+    private var dilutionResult: LabMathResult? {
         guard
-            let c1 = parseDouble(c1Text), c1 > 0,
-            let c2 = parseDouble(c2Text), c2 >= 0,
-            let v2 = parseDouble(v2Text), v2 >= 0
+            let c1 = parseDouble(c1Text),
+            let c2 = parseDouble(c2Text),
+            let v2 = parseDouble(v2Text)
         else { return nil }
-        return (c2 * v2) / c1
+        return try? LabMathEngine.calculateDilution(c1: c1, v1: nil, c2: c2, v2: v2)
     }
 
-    private var molarityMassGrams: Double? {
+    private var molarityResult: LabMathResult? {
         guard
-            let m = parseDouble(molarityText), m >= 0,
-            let vMl = parseDouble(volumeMlText), vMl >= 0,
-            let mw = parseDouble(mwText), mw > 0
+            let m = parseDouble(molarityText),
+            let vMl = parseDouble(volumeMlText),
+            let mw = parseDouble(mwText)
         else { return nil }
-        return m * (vMl / 1000.0) * mw
+        return try? LabMathEngine.calculateMolarityMass(molarityM: m, volumeMl: vMl, molecularWeight: mw)
+    }
+
+    private var serialDilutionSteps: [SerialDilutionStep] {
+        guard
+            let initial = parseDouble(serialInitialText),
+            let factor = parseDouble(serialFactorText),
+            let vol = parseDouble(serialVolumeText)
+        else { return [] }
+        return (try? LabMathEngine.calculateSerialDilution(
+            initialConcentration: initial,
+            concentrationUnit: "µM",
+            dilutionFactor: factor,
+            steps: serialStepsCount,
+            finalVolumePerTubeMl: vol
+        )) ?? []
+    }
+
+    private var unitConversionResult: LabMathResult? {
+        guard let val = parseDouble(unitValueText) else { return nil }
+        return try? LabMathEngine.convertUnit(value: val, from: fromUnit, to: toUnit)
     }
 
     var body: some View {
         NavigationStack {
             Form {
-                Section("Hızlı Araçlar & Kayıtlar") {
+                Section("Laboratuvar Modülleri") {
+                    NavigationLink {
+                        MicroplateScreen()
+                    } label: {
+                        Label("Microplate Tasarımcı (24/48/96/384)", systemImage: "circle.grid.3x3.fill")
+                    }
+
+                    NavigationLink {
+                        PetriTrackerScreen(viewModel: viewModel)
+                    } label: {
+                        Label("Petri Kabı & Pasaj Takibi", systemImage: "circle.dotted")
+                    }
+
+                    NavigationLink {
+                        BarcodeQRScannerScreen(viewModel: viewModel)
+                    } label: {
+                        Label("Barkod / QR Tarayıcı & Paylaşım", systemImage: "qrcode.viewfinder")
+                    }
+
                     NavigationLink {
                         TimerScreen()
                     } label: {
@@ -333,14 +382,19 @@ private struct LabToolsTabView: View {
                     TextField("Son Hacim (V₂, mL)", text: $v2Text)
                         .keyboardType(.decimalPad)
 
-                    if let v1 = dilutionV1Result {
-                        HStack {
-                            Text("Gerekli Stok Hacmi (V₁)")
-                                .foregroundStyle(colors.text2)
-                            Spacer()
-                            Text(String(format: "%.3f mL", v1))
-                                .font(.headline.monospacedDigit())
-                                .foregroundStyle(colors.accent)
+                    if let res = dilutionResult {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text("Gerekli Stok Hacmi (V₁)")
+                                    .foregroundStyle(colors.text2)
+                                Spacer()
+                                Text(res.formatted)
+                                    .font(.headline.monospacedDigit())
+                                    .foregroundStyle(colors.accent)
+                            }
+                            Text(res.explanation)
+                                .font(.caption2)
+                                .foregroundStyle(colors.text3)
                         }
                     }
                 }
@@ -354,12 +408,78 @@ private struct LabToolsTabView: View {
                     TextField("Mol Ağırlığı (g/mol)", text: $mwText)
                         .keyboardType(.decimalPad)
 
-                    if let grams = molarityMassGrams {
+                    if let res = molarityResult {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                Text("Tartılacak Kütle")
+                                    .foregroundStyle(colors.text2)
+                                Spacer()
+                                Text(res.formatted)
+                                    .font(.headline.monospacedDigit())
+                                    .foregroundStyle(colors.accent)
+                            }
+                            Text(res.explanation)
+                                .font(.caption2)
+                                .foregroundStyle(colors.text3)
+                        }
+                    }
+                }
+                .listRowBackground(colors.background2)
+
+                Section("Seri Dilüsyon Planı") {
+                    HStack {
+                        TextField("Başlangıç (µM)", text: $serialInitialText)
+                            .keyboardType(.decimalPad)
+                        TextField("Faktör (1:X)", text: $serialFactorText)
+                            .keyboardType(.decimalPad)
+                        TextField("Hacim (mL)", text: $serialVolumeText)
+                            .keyboardType(.decimalPad)
+                    }
+                    Stepper("Adım Sayısı: \(serialStepsCount)", value: $serialStepsCount, in: 1...12)
+
+                    ForEach(serialDilutionSteps) { step in
                         HStack {
-                            Text("Tartılacak Kütle")
+                            Text("Tüp \(step.stepIndex) (1:\(LabMathEngine.formatNumber(step.cumulativeFactor)))")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(colors.text)
+                            Spacer()
+                            Text("\(LabMathEngine.formatNumber(step.concentration)) \(step.unit)")
+                                .font(.caption.weight(.bold).monospacedDigit())
+                                .foregroundStyle(colors.accent)
+                        }
+                    }
+                }
+                .listRowBackground(colors.background2)
+
+                Section("Birim Dönüştürücü") {
+                    TextField("Değer", text: $unitValueText)
+                        .keyboardType(.decimalPad)
+                    HStack {
+                        Picker("Kaynak", selection: $fromUnit) {
+                            ForEach(LabUnit.allCases) { u in
+                                Text(u.rawValue).tag(u)
+                            }
+                        }
+                        Picker("Hedef", selection: $toUnit) {
+                            ForEach(LabUnit.allCases.filter { $0.dimension == fromUnit.dimension }) { u in
+                                Text(u.rawValue).tag(u)
+                            }
+                        }
+                    }
+                    .onChange(of: fromUnit) { _, newFrom in
+                        if toUnit.dimension != newFrom.dimension {
+                            if let match = LabUnit.allCases.first(where: { $0.dimension == newFrom.dimension && $0 != newFrom }) {
+                                toUnit = match
+                            }
+                        }
+                    }
+
+                    if let conv = unitConversionResult {
+                        HStack {
+                            Text("Sonuç")
                                 .foregroundStyle(colors.text2)
                             Spacer()
-                            Text(String(format: "%.4f g", grams))
+                            Text(conv.formatted)
                                 .font(.headline.monospacedDigit())
                                 .foregroundStyle(colors.accent)
                         }
