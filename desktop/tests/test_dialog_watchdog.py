@@ -19,6 +19,7 @@ kapatır.
 """
 import inspect
 import json
+import os
 import re
 import time
 
@@ -309,6 +310,10 @@ def test_javaScriptAlert_yerel_modal_acar(monkeypatch):
                       "msg_type": "info", "buttons": dc.ModernMessageBox.Ok}]
 
 
+@pytest.mark.skipif(
+    os.environ.get("CI") == "true",
+    reason="Real QtWebEngine Chromium segfaults on headless CI runners",
+)
 def test_gercek_webengine_js_dialog_dispatch(monkeypatch):
     """Gerçek QtWebEngine dispatch'i: alert/confirm/prompt override'lara ulaşır.
 
