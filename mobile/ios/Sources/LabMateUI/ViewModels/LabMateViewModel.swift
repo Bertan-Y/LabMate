@@ -117,6 +117,18 @@ public final class LabMateViewModel {
         self.statusMessage = "Todo güncellendi: \(todoId)"
     }
 
+    public func updateTodo(projectId: String, item: TodoItem) async {
+        do {
+            _ = try await repository.updateTodo(projectId: projectId, item: item)
+        } catch {
+            self.errorMessage = "Todo güncellenemedi: \(error)"
+            return
+        }
+        await self.audit("TODO_GUNCELLEME", targetId: item.id, details: "Todo güncellendi: \(item.task)")
+        await self.loadAll()
+        self.statusMessage = "Todo güncellendi: \(item.task)"
+    }
+
     public func deleteTodo(projectId: String, todoId: String) async {
         do {
             _ = try await repository.deleteTodo(projectId: projectId, todoId: todoId)
@@ -181,6 +193,18 @@ public final class LabMateViewModel {
         self.statusMessage = "Prosedür eklendi: \(procedure.ad)"
     }
 
+    public func updateProcedure(projectId: String, procedure: Procedure) async {
+        do {
+            _ = try await repository.updateProcedure(projectId: projectId, procedure: procedure)
+        } catch {
+            self.errorMessage = "Prosedür güncellenemedi: \(error)"
+            return
+        }
+        await self.audit("PROCEDUR_GUNCELLEME", targetId: procedure.id, details: "Prosedür güncellendi: \(procedure.ad)")
+        await self.loadAll()
+        self.statusMessage = "Prosedür güncellendi: \(procedure.ad)"
+    }
+
     public func deleteProcedure(projectId: String, procedureId: String) async {
         do {
             _ = try await repository.deleteProcedure(projectId: projectId, procedureId: procedureId)
@@ -205,6 +229,22 @@ public final class LabMateViewModel {
         await self.audit("DENEY_EKLEME", targetId: experiment.id, details: "Deney eklendi: \(experiment.ad)")
         await self.loadAll()
         self.statusMessage = "Deney eklendi: \(experiment.ad)"
+    }
+
+    public func updateExperiment(projectId: String, experiment: Experiment) async {
+        do {
+            _ = try await repository.updateExperiment(projectId: projectId, experiment: experiment)
+        } catch {
+            self.errorMessage = "Deney güncellenemedi: \(error)"
+            return
+        }
+        await self.audit("DENEY_GUNCELLEME", targetId: experiment.id, details: "Deney güncellendi: \(experiment.ad)")
+        await self.loadAll()
+        self.statusMessage = "Deney güncellendi: \(experiment.ad)"
+    }
+
+    public func makeExperimentViewModel() -> ExperimentViewModel {
+        ExperimentViewModel(repository: repository, auditTrail: auditTrail)
     }
 
     public func deleteExperiment(projectId: String, experimentId: String) async {

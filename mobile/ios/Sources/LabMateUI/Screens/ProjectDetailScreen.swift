@@ -545,37 +545,42 @@ public struct ProjectDetailScreen: View {
                         }
                         .buttonStyle(.plain)
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.task)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(item.done ? colors.text2 : colors.text)
-                                .strikethrough(item.done)
+                        NavigationLink {
+                            TodoDetailScreen(projectId: project.id, todoId: item.id, viewModel: viewModel)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(item.task)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(item.done ? colors.text2 : colors.text)
+                                    .strikethrough(item.done)
 
-                            if !item.description.isEmpty {
-                                Text(item.description)
-                                    .font(.caption)
-                                    .foregroundStyle(colors.text2)
-                                    .lineLimit(3)
-                            }
-
-                            HStack(spacing: 8) {
-                                if !item.assignee.isEmpty {
-                                    Label(item.assignee, systemImage: "person")
-                                        .font(.caption2)
+                                if !item.description.isEmpty {
+                                    Text(item.description)
+                                        .font(.caption)
                                         .foregroundStyle(colors.text2)
+                                        .lineLimit(3)
                                 }
-                                if let due = item.dueDate, !due.isEmpty {
-                                    Label(due, systemImage: "calendar")
-                                        .font(.caption2)
-                                        .foregroundStyle(colors.warning)
-                                } else if !item.date.isEmpty {
-                                    Text(item.date)
-                                        .font(.caption2)
-                                        .foregroundStyle(colors.text3)
+
+                                HStack(spacing: 8) {
+                                    if !item.assignee.isEmpty {
+                                        Label(item.assignee, systemImage: "person")
+                                            .font(.caption2)
+                                            .foregroundStyle(colors.text2)
+                                    }
+                                    if let due = item.dueDate, !due.isEmpty {
+                                        Label(due, systemImage: "calendar")
+                                            .font(.caption2)
+                                            .foregroundStyle(colors.warning)
+                                    } else if !item.date.isEmpty {
+                                        Text(item.date)
+                                            .font(.caption2)
+                                            .foregroundStyle(colors.text3)
+                                    }
                                 }
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .buttonStyle(.plain)
                     }
                     .padding(14)
                     .background(colors.background2)
@@ -617,64 +622,69 @@ public struct ProjectDetailScreen: View {
                 }
             } else {
                 ForEach(entries) { entry in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 8) {
-                            Text(entry.timestamp)
-                                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                                .foregroundStyle(colors.text2)
-
-                            Spacer()
-
-                            if entry.isEmergency {
-                                Label("ACİL", systemImage: "exclamationmark.triangle.fill")
-                                    .font(.caption2.weight(.bold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(colors.danger)
-                                    .clipShape(Capsule())
-                            }
-
-                            if entry.isUndeletable {
-                                Label("Silinemez", systemImage: "lock.shield.fill")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(colors.warning)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(colors.warning.opacity(0.16))
-                                    .clipShape(Capsule())
-                            }
-                        }
-
-                        Text(entry.note)
-                            .font(.subheadline)
-                            .foregroundStyle(colors.text)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        HStack {
-                            if !entry.yapanlar.isEmpty {
-                                Label(entry.yapanlar.joined(separator: ", "), systemImage: "person.fill")
-                                    .font(.caption2)
+                    NavigationLink {
+                        NotebookDetailScreen(projectId: project.id, entryId: entry.id, viewModel: viewModel)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 8) {
+                                Text(entry.timestamp)
+                                    .font(.system(size: 11, weight: .medium, design: .monospaced))
                                     .foregroundStyle(colors.text2)
+
+                                Spacer()
+
+                                if entry.isEmergency {
+                                    Label("ACİL", systemImage: "exclamationmark.triangle.fill")
+                                        .font(.caption2.weight(.bold))
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(colors.danger)
+                                        .clipShape(Capsule())
+                                }
+
+                                if entry.isUndeletable {
+                                    Label("Silinemez", systemImage: "lock.shield.fill")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(colors.warning)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(colors.warning.opacity(0.16))
+                                        .clipShape(Capsule())
+                                }
                             }
-                            Spacer()
-                            Button {
-                                editingNote = entry
-                            } label: {
-                                Label("Düzenle", systemImage: "pencil")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundStyle(colors.accent)
+
+                            Text(entry.note)
+                                .font(.subheadline)
+                                .foregroundStyle(colors.text)
+                                .fixedSize(horizontal: false, vertical: true)
+
+                            HStack {
+                                if !entry.yapanlar.isEmpty {
+                                    Label(entry.yapanlar.joined(separator: ", "), systemImage: "person.fill")
+                                        .font(.caption2)
+                                        .foregroundStyle(colors.text2)
+                                }
+                                Spacer()
+                                Button {
+                                    editingNote = entry
+                                } label: {
+                                    Label("Düzenle", systemImage: "pencil")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(colors.accent)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(14)
+                        .background(entry.isEmergency ? colors.danger.opacity(0.10) : colors.background2)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 14)
+                                .stroke(entry.isEmergency ? colors.danger.opacity(0.6) : colors.border, lineWidth: 1)
+                        )
                     }
-                    .padding(14)
-                    .background(entry.isEmergency ? colors.danger.opacity(0.10) : colors.background2)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14)
-                            .stroke(entry.isEmergency ? colors.danger.opacity(0.6) : colors.border, lineWidth: 1)
-                    )
+                    .buttonStyle(.plain)
                     .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -718,45 +728,50 @@ public struct ProjectDetailScreen: View {
                 }
             } else {
                 ForEach(project.experiments) { experiment in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .top) {
-                            Text(experiment.ad)
-                                .font(.headline)
-                                .foregroundStyle(colors.text)
-                            Spacer()
-                            experimentStatusBadge(experiment.durum)
-                        }
+                    NavigationLink {
+                        ExperimentDetailScreen(projectId: project.id, experimentId: experiment.id, viewModel: viewModel)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(alignment: .top) {
+                                Text(experiment.ad)
+                                    .font(.headline)
+                                    .foregroundStyle(colors.text)
+                                Spacer()
+                                experimentStatusBadge(experiment.durum)
+                            }
 
-                        HStack(spacing: 12) {
-                            Label(experiment.baslangicZamani, systemImage: "clock")
-                                .font(.caption2)
-                                .foregroundStyle(colors.text2)
-
-                            if !experiment.planlananBitis.isEmpty {
-                                Label("Bitiş: \(experiment.planlananBitis)", systemImage: "flag")
+                            HStack(spacing: 12) {
+                                Label(experiment.baslangicZamani, systemImage: "clock")
                                     .font(.caption2)
                                     .foregroundStyle(colors.text2)
-                            }
-                        }
 
-                        HStack(spacing: 12) {
-                            if !experiment.arastirmacilar.isEmpty {
-                                Label(experiment.arastirmacilar.joined(separator: ", "), systemImage: "person.2")
-                                    .font(.caption2)
-                                    .foregroundStyle(colors.text2)
-                                    .lineLimit(1)
+                                if !experiment.planlananBitis.isEmpty {
+                                    Label("Bitiş: \(experiment.planlananBitis)", systemImage: "flag")
+                                        .font(.caption2)
+                                        .foregroundStyle(colors.text2)
+                                }
                             }
-                            Spacer()
-                            Text("\(experiment.adimlar.count) adım · \(experiment.sapmalar.count) sapma")
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(colors.text3)
-                                .monospacedDigit()
+
+                            HStack(spacing: 12) {
+                                if !experiment.arastirmacilar.isEmpty {
+                                    Label(experiment.arastirmacilar.joined(separator: ", "), systemImage: "person.2")
+                                        .font(.caption2)
+                                        .foregroundStyle(colors.text2)
+                                        .lineLimit(1)
+                                }
+                                Spacer()
+                                Text("\(experiment.adimlar.count) adım · \(experiment.sapmalar.count) sapma")
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(colors.text3)
+                                    .monospacedDigit()
+                            }
                         }
+                        .padding(14)
+                        .background(colors.background2)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
                     }
-                    .padding(14)
-                    .background(colors.background2)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
+                    .buttonStyle(.plain)
                     .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -815,63 +830,68 @@ public struct ProjectDetailScreen: View {
                 }
             } else {
                 ForEach(project.procedures) { procedure in
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(procedure.ad)
-                                .font(.headline)
-                                .foregroundStyle(colors.text)
-                            Spacer()
-                            Text("\(procedure.protocolSteps.count) adım")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(colors.accent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(colors.accentDim)
-                                .clipShape(Capsule())
-                        }
+                    NavigationLink {
+                        ProcedureScreen(projectId: project.id, procedureId: procedure.id, viewModel: viewModel)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text(procedure.ad)
+                                    .font(.headline)
+                                    .foregroundStyle(colors.text)
+                                Spacer()
+                                Text("\(procedure.protocolSteps.count) adım")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(colors.accent)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(colors.accentDim)
+                                    .clipShape(Capsule())
+                            }
 
-                        if !procedure.protocolSteps.isEmpty {
-                            VStack(alignment: .leading, spacing: 4) {
-                                ForEach(Array(procedure.protocolSteps.prefix(4).enumerated()), id: \.offset) { idx, step in
-                                    HStack(alignment: .top, spacing: 6) {
-                                        Text("\(idx + 1).")
-                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                            .foregroundStyle(colors.accent)
-                                        Text(step.description.isEmpty ? step.action : step.description)
-                                            .font(.caption)
-                                            .foregroundStyle(colors.text2)
-                                            .lineLimit(2)
-                                        Spacer()
-                                        if step.durationSeconds > 0 {
-                                            Text("\(step.durationSeconds) sn")
-                                                .font(.caption2)
-                                                .foregroundStyle(colors.text3)
+                            if !procedure.protocolSteps.isEmpty {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    ForEach(Array(procedure.protocolSteps.prefix(4).enumerated()), id: \.offset) { idx, step in
+                                        HStack(alignment: .top, spacing: 6) {
+                                            Text("\(idx + 1).")
+                                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                                .foregroundStyle(colors.accent)
+                                            Text(step.description.isEmpty ? step.action : step.description)
+                                                .font(.caption)
+                                                .foregroundStyle(colors.text2)
+                                                .lineLimit(2)
+                                            Spacer()
+                                            if step.durationSeconds > 0 {
+                                                Text("\(step.durationSeconds) sn")
+                                                    .font(.caption2)
+                                                    .foregroundStyle(colors.text3)
+                                            }
                                         }
                                     }
+                                    if procedure.protocolSteps.count > 4 {
+                                        Text("+\(procedure.protocolSteps.count - 4) adım daha...")
+                                            .font(.caption2)
+                                            .foregroundStyle(colors.text3)
+                                    }
                                 }
-                                if procedure.protocolSteps.count > 4 {
-                                    Text("+\(procedure.protocolSteps.count - 4) adım daha...")
-                                        .font(.caption2)
-                                        .foregroundStyle(colors.text3)
-                                }
+                            } else if !procedure.adimlar.isEmpty {
+                                Text(procedure.adimlar)
+                                    .font(.caption)
+                                    .foregroundStyle(colors.text2)
+                                    .lineLimit(4)
                             }
-                        } else if !procedure.adimlar.isEmpty {
-                            Text(procedure.adimlar)
-                                .font(.caption)
-                                .foregroundStyle(colors.text2)
-                                .lineLimit(4)
-                        }
 
-                        if !procedure.malzemeler.isEmpty {
-                            Label("\(procedure.malzemeler.count) malzeme", systemImage: "eyedropper")
-                                .font(.caption2)
-                                .foregroundStyle(colors.text3)
+                            if !procedure.malzemeler.isEmpty {
+                                Label("\(procedure.malzemeler.count) malzeme", systemImage: "eyedropper")
+                                    .font(.caption2)
+                                    .foregroundStyle(colors.text3)
+                            }
                         }
+                        .padding(14)
+                        .background(colors.background2)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
                     }
-                    .padding(14)
-                    .background(colors.background2)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
-                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
+                    .buttonStyle(.plain)
                     .listRowInsets(EdgeInsets(top: 5, leading: 16, bottom: 5, trailing: 16))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)

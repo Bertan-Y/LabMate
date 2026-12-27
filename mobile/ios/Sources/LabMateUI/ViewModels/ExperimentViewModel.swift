@@ -28,7 +28,7 @@ public final class ExperimentViewModel {
         return experiments.first(where: { $0.id == id })
     }
     public var currentStepIndex: Int = 0
-    public var steps: [DeneyAdımı] = []
+    public var steps: [DeneyAdimi] = []
     public var deviations: [ProtokolSapmasi] = []
     public var isLoading: Bool = false
     public var errorMessage: String?
@@ -156,7 +156,7 @@ public final class ExperimentViewModel {
     // MARK: - Adım takibi
 
     public func addStep(metin: String, kaynak: String = "", setupFileId: String = "", petriId: String = "") async {
-        let step = DeneyAdımı(metin: metin, kaynak: kaynak, setupFileId: setupFileId, petriId: petriId)
+        let step = DeneyAdimi(metin: metin, kaynak: kaynak, setupFileId: setupFileId, petriId: petriId)
         steps.append(step)
 
         if let experimentId = selectedExperimentId {
@@ -322,12 +322,12 @@ public final class ExperimentViewModel {
 
     /// Deneyin adımlarını üretir: önce deneyin `adimlar`, yoksa
     /// bağlı prosedürlerin `protocolSteps` eşleşmesiyle.
-    private func stepsForExperiment(_ experiment: Experiment, project: Project?) -> [DeneyAdımı] {
+    private func stepsForExperiment(_ experiment: Experiment, project: Project?) -> [DeneyAdimi] {
         if !experiment.adimlar.isEmpty {
             return experiment.adimlar
         }
         guard let project = project else { return [] }
-        var result: [DeneyAdımı] = []
+        var result: [DeneyAdimi] = []
         for procedureId in experiment.procedureIds {
             guard let procedure = project.procedures.first(where: { $0.id == procedureId }) else { continue }
             result.append(contentsOf: deneyAdimlar(from: procedure.protocolSteps))
@@ -335,9 +335,9 @@ public final class ExperimentViewModel {
         return result
     }
 
-    private func deneyAdimlar(from procedureSteps: [ProcedureStep]) -> [DeneyAdımı] {
+    private func deneyAdimlar(from procedureSteps: [ProcedureStep]) -> [DeneyAdimi] {
         procedureSteps.map { step in
-            DeneyAdımı(
+            DeneyAdimi(
                 metin: step.description.isEmpty ? step.action : step.description,
                 kaynak: step.action.isEmpty ? step.type : step.action,
                 setupFileId: step.substanceName ?? "",
