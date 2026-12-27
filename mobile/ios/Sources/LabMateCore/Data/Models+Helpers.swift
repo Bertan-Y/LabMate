@@ -1,5 +1,22 @@
 import Foundation
 
+// MARK: - Thread-Safe Lock Box (Swift 6 Strict Concurrency)
+
+internal final class LockedBox<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    internal init(_ initialValue: Value) {
+        self.value = initialValue
+    }
+
+    internal func withLock<R>(_ body: (inout Value) throws -> R) rethrows -> R {
+        lock.lock()
+        defer { lock.unlock() }
+        return try body(&value)
+    }
+}
+
 // MARK: - JSON Extras / Unknown Field Preservation
 
 public enum JSONValue: Codable, Sendable, Equatable, Hashable {
@@ -41,6 +58,11 @@ public enum JSONValue: Codable, Sendable, Equatable, Hashable {
         }
     }
 
+    public var isNull: Bool {
+        if case .null = self { return true }
+        return false
+    }
+
     public var objectValue: [String: JSONValue]? {
         if case .object(let v) = self { return v }
         return nil
@@ -51,19 +73,96 @@ public enum JSONValue: Codable, Sendable, Equatable, Hashable {
         return nil
     }
 
+    public var boolValue: Bool? {
+        if case .bool(let v) = self { return v }
+        return nil
+    }
+
+    public var doubleValue: Double? {
+        switch self {
+        case .number(let v): return v
+        case .string(let s):
+            return Double(s.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: "."))
+        case .bool(let b): return b ? 1.0 : 0.0
+        default: return nil
+        }
+    }
+
+    public var intValue: Int? {
+        guard let d = doubleValue, d.isFinite else { return nil }
+        return Int(d)
+    }
+
     public var stringValue: String? {
         switch self {
         case .string(let v): return v
         case .number(let v):
-            if v.rounded() == v { return String(Int64(v)) }
+            if v.isFinite && v.rounded() == v && abs(v) < Double(Int64.max) {
+                return String(Int64(v))
+            }
             return String(v)
         case .bool(let v): return String(v)
         default: return nil
         }
     }
+
+    /// Converts a Foundation `JSONSerialization` object into a `JSONValue`.
+    public static func from(any: Any) -> JSONValue {
+        switch any {
+        case is NSNull:
+            return .null
+        case let b as Bool:
+            return .bool(b)
+        case let n as NSNumber:
+            if CFGetTypeID(n) == CFBooleanGetTypeID() {
+                return .bool(n.boolValue)
+            }
+            return .number(n.doubleValue)
+        case let s as String:
+            return .string(s)
+        case let arr as [Any]:
+            return .array(arr.map { JSONValue.from(any: $0) })
+        case let dict as [String: Any]:
+            var out: [String: JSONValue] = [:]
+            out.reserveCapacity(dict.count)
+            for (k, v) in dict {
+                out[k] = JSONValue.from(any: v)
+            }
+            return .object(out)
+        default:
+            return .string(String(describing: any))
+        }
+    }
+
+    /// Parses UTF-8 JSON data into a root `[String: JSONValue]` dictionary.
+    public static func parseObject(from data: Data) throws -> [String: JSONValue] {
+        let raw = try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
+        guard let dict = raw as? [String: Any] else {
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(codingPath: [], debugDescription: "Root JSON element is not an object")
+            )
+        }
+        var out: [String: JSONValue] = [:]
+        out.reserveCapacity(dict.count)
+        for (k, v) in dict {
+            out[k] = JSONValue.from(any: v)
+        }
+        return out
+    }
+
+    /// Encodes a `[String: JSONValue]` dictionary into UTF-8 JSON data.
+    public static func encodeObject(_ dict: [String: JSONValue], prettyPrinted: Bool = true) throws -> Data {
+        let encoder = JSONEncoder()
+        var formatting: JSONEncoder.OutputFormatting = [.withoutEscapingSlashes, .sortedKeys]
+        if prettyPrinted {
+            formatting.insert(.prettyPrinted)
+        }
+        encoder.outputFormatting = formatting
+        return try encoder.encode(dict)
+    }
 }
 
-public final class JsonExtras: @unchecked Sendable {
+public enum JsonExtras {
     public static let PROJECT = "project"
     public static let FILE = "file"
     public static let TODO = "todo"
@@ -74,80 +173,57 @@ public final class JsonExtras: @unchecked Sendable {
     public static let INVENTORY = "inventory"
     public static let PETRI = "petri"
 
-    private static let lock = NSLock()
-    private static var store: [String: [String: JSONValue]] = [:]
+    private static let store = LockedBox<[String: [String: JSONValue]]>([:])
 
     public static func put(_ scope: String, _ id: String?, _ key: String, _ value: JSONValue) {
-        guard let bucket = bucket(scope, id) else { return }
-        lock.lock()
-        bucket[key] = value
-        lock.unlock()
+        withBucket(scope, id) { $0[key] = value }
     }
 
     public static func replace(_ scope: String, _ id: String?, _ values: [String: JSONValue]) {
-        guard !values.isEmpty, let id = id, !id.isEmpty else { return }
+        guard let id = id, !id.isEmpty else { return }
         let k = "\(scope):\(id)"
-        lock.lock()
-        store[k] = values
-        lock.unlock()
+        store.withLock { map in
+            if values.isEmpty {
+                map.removeValue(forKey: k)
+            } else {
+                map[k] = values
+            }
+        }
     }
 
     public static func snapshot(_ scope: String, _ id: String?) -> [String: JSONValue] {
         guard let id = id, !id.isEmpty else { return [:] }
         let k = "\(scope):\(id)"
-        lock.lock()
-        let bucket = store[k] ?? [:]
-        lock.unlock()
-        return bucket
+        return store.withLock { $0[k] ?? [:] }
     }
 
     public static func forget(_ scope: String, _ id: String?) {
         guard let id = id, !id.isEmpty else { return }
         let k = "\(scope):\(id)"
-        lock.lock()
-        store.removeValue(forKey: k)
-        lock.unlock()
+        store.withLock { _ = $0.removeValue(forKey: k) }
     }
 
-    private static func bucket(_ scope: String, _ id: String?) -> [String: JSONValue]? {
-        guard let id = id, !id.isEmpty else { return nil }
-        let k = "\(scope):\(id)"
-        lock.lock()
-        if store[k] == nil { store[k] = [:] }
-        let ref = store[k]
-        lock.unlock()
-        // Return a proxy via accessors; since we need mutation, operate through put/replace.
-        // But for API parity we use internal access pattern.
-        _ = ref
-        return nil
+    public static func clearAll() {
+        store.withLock { $0.removeAll() }
     }
 
-    // Internal mutable bucket access for put
     private static func withBucket(_ scope: String, _ id: String?, _ body: (inout [String: JSONValue]) -> Void) {
         guard let id = id, !id.isEmpty else { return }
         let k = "\(scope):\(id)"
-        lock.lock()
-        var b = store[k] ?? [:]
-        body(&b)
-        store[k] = b
-        lock.unlock()
+        store.withLock { map in
+            var b = map[k] ?? [:]
+            body(&b)
+            map[k] = b
+        }
     }
 
     public static func putValue(_ scope: String, _ id: String?, _ key: String, _ value: JSONValue) {
-        withBucket(scope, id) { $0[key] = value }
+        put(scope, id, key, value)
     }
-}
 
-// Fix put to use withBucket (keeps same semantics as Kotlin bucket+put)
-public extension JsonExtras {
-    static func set(_ scope: String, _ id: String?, _ key: String, _ value: JSONValue) {
-        withBucket(scope, id) { $0[key] = value }
+    public static func set(_ scope: String, _ id: String?, _ key: String, _ value: JSONValue) {
+        put(scope, id, key, value)
     }
-}
-
-// Override put with correct implementation
-public func _jsonExtrasPut(_ scope: String, _ id: String?, _ key: String, _ value: JSONValue) {
-    JsonExtras.set(scope, id, key, value)
 }
 
 // MARK: - Known JSON Keys
@@ -156,31 +232,28 @@ public protocol KnownJSONKeysProviding {
     static var knownJSONKeys: Set<String> { get }
 }
 
-private let knownJsonKeysCacheLock = NSLock()
-private var knownJsonKeysCache: [String: Set<String>] = [:]
+private let knownJsonKeysCache = LockedBox<[String: Set<String>]>([:])
 
 public func knownJsonKeys<T: KnownJSONKeysProviding>(_: T.Type) -> Set<String> {
     let name = String(reflecting: T.self)
-    knownJsonKeysCacheLock.lock()
-    if let cached = knownJsonKeysCache[name] {
-        knownJsonKeysCacheLock.unlock()
-        return cached
+    return knownJsonKeysCache.withLock { cache in
+        if let cached = cache[name] {
+            return cached
+        }
+        let keys = T.knownJSONKeys
+        cache[name] = keys
+        return keys
     }
-    let keys = T.knownJSONKeys
-    knownJsonKeysCache[name] = keys
-    knownJsonKeysCacheLock.unlock()
-    return keys
 }
 
 public func knownJsonKeys(_ typeName: String, fallback: Set<String>) -> Set<String> {
-    knownJsonKeysCacheLock.lock()
-    if let cached = knownJsonKeysCache[typeName] {
-        knownJsonKeysCacheLock.unlock()
-        return cached
+    return knownJsonKeysCache.withLock { cache in
+        if let cached = cache[typeName] {
+            return cached
+        }
+        cache[typeName] = fallback
+        return fallback
     }
-    knownJsonKeysCache[name: typeName] = fallback
-    knownJsonKeysCacheLock.unlock()
-    return fallback
 }
 
 // MARK: - Unknown Field Capture / Merge
@@ -190,22 +263,17 @@ public func knownJsonKeys(_ typeName: String, fallback: Set<String>) -> Set<Stri
 /// `prosedur_listesi[]` (eski `procedures[]`), `samples[]`, `experiments[]`,
 /// `inventory[]`. Kök alanlar ayrıca proje kapsamında saklanır.
 public func captureUnknownFields(project: Project, rawJson: String) {
-    guard let data = rawJson.data(using: .utf8) else { return }
-    let obj: Any
-    do {
-        obj = try JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed])
-    } catch {
+    guard let data = rawJson.data(using: .utf8),
+          let root = try? JSONValue.parseObject(from: data) else {
         return
     }
-    guard let dict = obj as? [String: Any] else { return }
-    let root = jsonValueObject(from: dict)
     captureUnknownFields(project: project, root: root)
 }
 
 /// Loader ağacı ile aynı (çakışma-önceden-temizlenmiş) ağaç için yükleyici girişi.
 public func captureUnknownFields(project: Project, root: [String: JSONValue]) {
-    let procedureIds = project.procedures.map { $0.id }
-    let noteIds = project.labNotebook.map { $0.id }
+    let procedureIds: [String?] = project.procedures.map { $0.id }
+    let noteIds: [String?] = project.labNotebook.map { $0.id }
     captureInto(root, scope: JsonExtras.PROJECT, id: project.id, known: Project.knownJSONKeys)
     captureList(root, key: "dosyalar", scope: JsonExtras.FILE, known: ProjectFile.knownJSONKeys)
     captureList(root, key: "todo_list", scope: JsonExtras.TODO, known: TodoItem.knownJSONKeys)
@@ -221,6 +289,7 @@ public func captureUnknownFields(project: Project, root: [String: JSONValue]) {
     captureList(root, key: "inventory", scope: JsonExtras.INVENTORY, known: InventoryItem.knownJSONKeys)
 }
 
+@discardableResult
 public func mergeUnknownFields(project: Project, serialized: inout [String: JSONValue]) -> [String: JSONValue] {
     // K2/K3 yazım köprüleri (Faz 18): çift anahtar + adimlar ham geri yükleme.
     // Bilinen (`alternate`) anahtarlar extras'a düşmediğinden duplike üretmez.
@@ -244,6 +313,7 @@ public func mergeUnknownFields(project: Project, serialized: inout [String: JSON
 ///
 /// Bellek içi `Project.inventory` dokunulmaz; yalnızca diske yazılan kök
 /// anahtarı kaldırılır. Kayıt zaten `InventoryStore` dosyalarına taşınmıştır.
+@discardableResult
 public func stripMigratedInventory(project: Project, serialized: inout [String: JSONValue]) -> [String: JSONValue] {
     if project.envanterMigrated {
         serialized.removeValue(forKey: "inventory")
@@ -312,47 +382,5 @@ private extension Array {
     subscript(safe index: Int) -> Element? {
         guard indices.contains(index) else { return nil }
         return self[index]
-    }
-}
-
-private func jsonValueObject(from dict: [String: Any]) -> [String: JSONValue] {
-    var out: [String: JSONValue] = [:]
-    for (k, v) in dict {
-        out[k] = jsonValue(from: v)
-    }
-    return out
-}
-
-private func jsonValue(from any: Any) -> JSONValue {
-    switch any {
-    case is NSNull:
-        return .null
-    case let b as Bool:
-        // NSNumber can bridge bool/double; check bool first
-        return .bool(b)
-    case let n as NSNumber:
-        // Distinguish bool-backed NSNumber
-        if CFGetTypeID(n) == CFBooleanGetTypeID() {
-            return .bool(n.boolValue)
-        }
-        return .number(n.doubleValue)
-    case let s as String:
-        return .string(s)
-    case let arr as [Any]:
-        return .array(arr.map { jsonValue(from: $0) })
-    case let dict as [String: Any]:
-        var out: [String: JSONValue] = [:]
-        for (k, v) in dict { out[k] = jsonValue(from: v) }
-        return .object(out)
-    default:
-        return .string(String(describing: any))
-    }
-}
-
-public enum DesktopBridge {
-    /// K2/K3 yazım köprüleri (Faz 18): çift anahtar + adimlar ham geri yükleme.
-    public static func applyDesktopWriteBridges(_ serialized: inout [String: JSONValue]) {
-        // Intentionally no-op: concrete bridge mappings are applied by dedicated bridge modules when present.
-        _ = serialized
     }
 }
