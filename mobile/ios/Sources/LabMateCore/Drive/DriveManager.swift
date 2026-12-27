@@ -1122,7 +1122,7 @@ public actor DriveManager {
             hedef = root
         }
         if let altKlasorler = await listSubfolders(parentFolderId: hedef),
-           let mevcut = altKlasorlar.first(where: { $0.name == name }) {
+           let mevcut = altKlasorler.first(where: { $0.name == name }) {
             return mevcut.id
         }
         return await uploadFile(

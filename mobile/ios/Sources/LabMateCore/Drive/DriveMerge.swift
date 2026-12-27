@@ -514,7 +514,7 @@ public enum DriveMerge: Sendable {
     private static func sha256Hex(_ text: String) -> String {
         let digest = SHA256.hash(data: Data(text.utf8))
         var out = ""
-        out.reserveCapacity(digest.count * 2)
+        out.reserveCapacity(SHA256.byteCount * 2)
         for byte in digest {
             let hex = String(byte, radix: 16, uppercase: false)
             if hex.count == 1 {
