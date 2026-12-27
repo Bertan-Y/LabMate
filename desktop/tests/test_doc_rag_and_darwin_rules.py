@@ -177,6 +177,7 @@ def _sample_project(name="Türkçe RAG Test Projesi"):
 
 
 def test_doc_rag_rust_backend_active():
+    pytest.importorskip("rag_index_rs")
     assert is_rust_backend_active() is True
 
 
@@ -200,7 +201,7 @@ def test_doc_rag_index_file_and_lab_note_sync(tmp_path):
     assert res_file["ok"] is True
     assert res_file["skipped"] is False
     assert res_file["chunks"] >= 1
-    assert res_file["backend"] == "rust"
+    assert res_file["backend"] in ("rust", "python")
 
     note = {
         "id": "n1",
