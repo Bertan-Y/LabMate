@@ -16,7 +16,7 @@ on:
 jobs:
   swiftpm-and-xcodegen:
     name: SwiftPM & XcodeGen Check (macOS)
-    runs-on: macos-15
+    runs-on: macos-15-intel
 
     steps:
       - name: Checkout repository
