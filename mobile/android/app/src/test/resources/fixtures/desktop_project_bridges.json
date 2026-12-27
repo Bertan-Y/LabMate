@@ -10,7 +10,7 @@
             "tur": "text",
             "icerik": "Masaüstü not defteri girdisi — köprü round-trip kanıtı.",
             "kimler": "Dr. Test Kullanıcı",
-            "tarih": "2026-10-01 09:15:00",
+            "tarih": "01.10.2026 09:15:00",
             "undeletable": false,
             "is_emergency": false,
             "ekler": []
@@ -20,7 +20,7 @@
             "tur": "text",
             "icerik": "Acil durum kaydı — silinemez.",
             "kimler": "Sistem",
-            "tarih": "2026-10-01 10:00:00",
+            "tarih": "01.10.2026 10:00:00",
             "undeletable": true,
             "is_emergency": true
         }
