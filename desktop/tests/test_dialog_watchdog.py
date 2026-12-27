@@ -381,6 +381,10 @@ def test_gercek_webengine_js_dialog_dispatch(monkeypatch):
 # ── D4: native sağ-tık menüsü ────────────────────────────────────────────────
 
 
+@pytest.mark.skipif(
+    os.environ.get("CI") == "true",
+    reason="Real QtWebEngine Chromium segfaults on headless CI runners",
+)
 def test_filtreli_sayfa_parent_view_politikasini_kapatir():
     """FilteredWebEnginePage(parent=view) → view Qt.NoContextMenu olur."""
     from PyQt5.QtWebEngineWidgets import QWebEngineView
@@ -396,6 +400,10 @@ def test_filtreli_sayfa_parent_view_politikasini_kapatir():
         _temizle(sayfa, gorunum)
 
 
+@pytest.mark.skipif(
+    os.environ.get("CI") == "true",
+    reason="Real QtWebEngine Chromium segfaults on headless CI runners",
+)
 def test_filtreli_sayfa_create_standard_context_menu_uretmez():
     """Python seviyesinde standart menü isteği boş menü ile sonuçlanır."""
     sayfa = FilteredWebEnginePage()
