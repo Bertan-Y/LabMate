@@ -30,8 +30,8 @@
 import os
 from PyInstaller.utils.hooks import collect_all
 
-# Spec: labmate windows/ altındadır → repo kökü = bir üst dizin.
-ROOT = os.path.abspath(os.path.join(SPECPATH, '..'))
+# Spec: desktop/packaging/windows/ altındadır → desktop kökü = iki üst dizin.
+ROOT = os.path.abspath(os.path.join(SPECPATH, '..', '..'))
 
 # PyQtWebEngine icin tum DLL, veri ve import'lari topla
 qe_datas, qe_binaries, qe_hiddenimports = collect_all('PyQt5.QtWebEngineWidgets')
@@ -41,7 +41,7 @@ qnet_datas, qnet_binaries, qnet_hiddenimports = collect_all('PyQt5.QtNetwork')
 
 a = Analysis(
     [os.path.join(ROOT, 'app0.9.py')],
-    pathex=[],
+    pathex=[ROOT],
     binaries=[],
     datas=[
         (os.path.join(ROOT, 'LabMate.png'), '.'),
@@ -49,12 +49,15 @@ a = Analysis(
         (os.path.join(ROOT, 'assets'), 'assets'),
         (os.path.join(ROOT, 'modern_latex_editor.html'), '.'),
         (os.path.join(ROOT, 'pdfjs'), 'pdfjs'),
-        (os.path.join(ROOT, 'credentials.json'), '.'),
-        (os.path.join(ROOT, 'internal_credentials.json'), '.'),
+        # Security: credentials.json / internal_credentials.json are NEVER bundled.
         (os.path.join(ROOT, 'ui'), 'ui'),
         # v0.9 eklemeleri:
         (os.path.join(ROOT, 'latex'), 'latex'),        # LaTeX editör şablonları
         (os.path.join(ROOT, 'mic_icon.svg'), '.'),      # eski smoke log'unda eksikti
+        (os.path.join(ROOT, 'share.py'), '.'),
+        (os.path.join(ROOT, 'app0.9.py'), '.'),
+        (os.path.join(ROOT, 'update_manager.py'), '.'),
+        (os.path.join(ROOT, 'update.md_sablonu'), '.'),
         # import.py: runtime'da importlib.import_module("import") çağrıları var.
         # analysis zaten bu modülü yakalar (PYZ'de); dosya ayrıca diske de
         # kopyalanır — diskten versiyon/tarama erişimi için güvenli olsun diye.

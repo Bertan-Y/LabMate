@@ -271,6 +271,21 @@ swift test
 
 ---
 
+## 📦 Downloads & Releases
+
+Pre-built packages for **Linux** (`.tar.gz`), **macOS** (`.app.zip`), **Windows** (`.zip` & Inno Setup `.exe`), **Android** (`.apk`), and **iOS Simulator** (`.app.zip`) are built automatically via GitHub Actions ([`release.yml`](.github/workflows/release.yml)):
+
+- **Official Releases:** Download ready-to-run binaries from the **[GitHub Releases](https://github.com/Bertan-Y/LabMate/releases)** page.
+- **Manual / On-Demand Builds:** Trigger **Actions → Multi-Platform Release & Packaging → Run workflow** to generate downloadable artifacts without creating a tag.
+- **Publish a New Release (Maintainers):**
+  ```bash
+  git tag v0.9.0
+  git push origin v0.9.0
+  ```
+  Pushing any `v*` tag automatically builds all 5 platforms in parallel and attaches the packages to a new GitHub Release with generated release notes.
+
+---
+
 ## 📜 License & Commercial Use
 
 LabMate is distributed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE), SPDX: `PolyForm-Noncommercial-1.0.0`).

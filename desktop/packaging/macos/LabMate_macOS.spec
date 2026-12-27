@@ -1,26 +1,30 @@
 # -*- mode: python ; coding: utf-8 -*-
 # LabMate macOS Build Spec — v0.9 (.app Bundle)
+import os
 from PyInstaller.utils.hooks import collect_submodules
 
+ROOT = os.path.abspath(os.path.join(SPECPATH, '..', '..'))
+
 a = Analysis(
-    ['app0.9.py'],
-    pathex=[],
+    [os.path.join(ROOT, 'app0.9.py')],
+    pathex=[ROOT],
     binaries=[],
     datas=[
-        ('LabMate.png', '.'),
-        ('LabMate.icns', '.'),
-        ('index.html', '.'),
-        ('assets', 'assets'),
-        ('modern_latex_editor.html', '.'),
+        (os.path.join(ROOT, 'LabMate.png'), '.'),
+        (os.path.join(ROOT, 'LabMate.icns'), '.'),
+        (os.path.join(ROOT, 'index.html'), '.'),
+        (os.path.join(ROOT, 'assets'), 'assets'),
+        (os.path.join(ROOT, 'modern_latex_editor.html'), '.'),
         # Security: credentials.json is NEVER bundled into distribution builds.
-        ('mic_icon.svg', '.'),
-        ('share.py', '.'),
-        ('ui', 'ui'),
-        ('latex', 'latex'),
-        ('pdfjs', 'pdfjs'),
-        ('app0.9.py', '.'),
-        ('import.py', '.'),
-        ('update_manager.py', '.'),
+        (os.path.join(ROOT, 'mic_icon.svg'), '.'),
+        (os.path.join(ROOT, 'share.py'), '.'),
+        (os.path.join(ROOT, 'ui'), 'ui'),
+        (os.path.join(ROOT, 'latex'), 'latex'),
+        (os.path.join(ROOT, 'pdfjs'), 'pdfjs'),
+        (os.path.join(ROOT, 'app0.9.py'), '.'),
+        (os.path.join(ROOT, 'import.py'), '.'),
+        (os.path.join(ROOT, 'update_manager.py'), '.'),
+        (os.path.join(ROOT, 'update.md_sablonu'), '.'),
     ],
     hiddenimports=[
         'latex_editor', 'zotero_connector', 'git_manager',
@@ -48,6 +52,7 @@ a = Analysis(
         'plyer.platforms.macosx.notification',
         # Misc
         'charset_normalizer', 'dateutil', 'dateutil.parser',
+        'httpx', 'defusedxml', 'pypdf',
     ],
     hookspath=[],
     hooksconfig={},
@@ -74,7 +79,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='LabMate.icns',
+    icon=os.path.join(ROOT, 'LabMate.icns'),
 )
 
 coll = COLLECT(
@@ -90,7 +95,7 @@ coll = COLLECT(
 app = BUNDLE(
     coll,
     name='LabMate.app',
-    icon='LabMate.icns',
+    icon=os.path.join(ROOT, 'LabMate.icns'),
     bundle_identifier='com.labmate.desktop',
     info_plist={
         'CFBundleName': 'LabMate',

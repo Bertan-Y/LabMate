@@ -271,6 +271,21 @@ swift test
 
 ---
 
+## 📦 İndirme ve Hazır Paketler (Releases)
+
+**Linux** (`.tar.gz`), **macOS** (`.app.zip`), **Windows** (`.zip` ve Inno Setup `.exe`), **Android** (`.apk`) ve **iOS Simulator** (`.app.zip`) için hazır paketler GitHub Actions ([`release.yml`](.github/workflows/release.yml)) tarafından otomatik olarak derlenir:
+
+- **Resmi Sürümler:** Hazır paketleri **[GitHub Releases](https://github.com/Bertan-Y/LabMate/releases)** sayfasından doğrudan indirebilirsiniz.
+- **Tek Tıkla Manuel Paketleme:** GitHub'da **Actions → Multi-Platform Release & Packaging → Run workflow** düğmesiyle etiket atmadan da tüm platformlar için indirilebilir artifact üretebilirsiniz.
+- **Yeni Sürüm Yayınlama (Bakımcılar):**
+  ```bash
+  git tag v0.9.0
+  git push origin v0.9.0
+  ```
+  `v*` biçiminde bir etiket gönderildiğinde 5 platform paralel olarak derlenir ve oluşan tüm paketler otomatik sürüm notlarıyla yeni bir GitHub Release'e eklenir.
+
+---
+
 ## 📜 Lisans ve Ticari Kullanım Koşulları
 
 LabMate, **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE), SPDX: `PolyForm-Noncommercial-1.0.0`) ile lisanslanmıştır.

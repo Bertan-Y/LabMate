@@ -1,0 +1,219 @@
+name: Multi-Platform Release & Packaging
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version label (e.g. 0.9.0)"
+        required: false
+        default: "0.9.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  package-linux:
+    name: Package Linux (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linux Qt system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libegl1 libxkbcommon0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libdbus-1-3 libfontconfig1
+
+      - name: Install Python build dependencies
+        working-directory: desktop
+        run: |
+          python -m pip install --upgrade pip
+          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring secretstorage certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf
+
+      - name: Build Linux bundle with PyInstaller
+        working-directory: desktop
+        run: |
+          pyinstaller --clean --noconfirm LabMate.spec
+          tar -czf LabMate-Linux-x86_64.tar.gz -C dist LabMate
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LabMate-Linux-x86_64
+          path: desktop/LabMate-Linux-x86_64.tar.gz
+          if-no-files-found: error
+
+  package-macos:
+    name: Package macOS (arm64 .app)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python build dependencies
+        working-directory: desktop
+        run: |
+          python -m pip install --upgrade pip
+          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf
+
+      - name: Build macOS .app bundle with PyInstaller
+        working-directory: desktop
+        run: |
+          pyinstaller --clean --noconfirm packaging/macos/LabMate_macOS.spec
+          ditto -c -k --sequesterRsrc --keepParent dist/LabMate.app LabMate-macOS-arm64.zip
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LabMate-macOS-arm64
+          path: desktop/LabMate-macOS-arm64.zip
+          if-no-files-found: error
+
+  package-windows:
+    name: Package Windows (x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python build dependencies
+        working-directory: desktop
+        run: |
+          python -m pip install --upgrade pip
+          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf
+
+      - name: Build Windows bundle and optional Inno Setup installer
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          pyinstaller --clean --noconfirm packaging\windows\labmate_windows.spec
+          Compress-Archive -Path dist\LabMate -DestinationPath LabMate-Windows-x64.zip -Force
+
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc -and (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          }
+          if ($iscc) {
+            New-Item -ItemType Directory -Force -Path packaging\windows\dist | Out-Null
+            Copy-Item -Recurse -Force dist\LabMate packaging\windows\dist\LabMate
+            & $iscc packaging\windows\LabMateSetup.iss
+            $installer = Get-ChildItem packaging\windows\Output\LabMateSetup-*.exe | Select-Object -First 1
+            if ($installer) {
+              Copy-Item $installer.FullName LabMateSetup-Windows-x64.exe
+            }
+          } else {
+            Write-Host "Inno Setup (iscc) not found; skipping .exe installer build."
+          }
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LabMate-Windows-x64
+          path: desktop/LabMate*-Windows-x64.*
+          if-no-files-found: error
+
+  package-android:
+    name: Package Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android Debug APK
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk LabMate-Android-debug.apk
+
+      - name: Upload Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LabMate-Android-debug
+          path: mobile/android/LabMate-Android-debug.apk
+          if-no-files-found: error
+
+  package-ios:
+    name: Package iOS (Simulator .app)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Xcode project & build iOS Simulator app
+        working-directory: mobile/ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild \
+            -project LabMate.xcodeproj \
+            -scheme LabMate \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/DerivedData/Build/Products/Debug-iphonesimulator/LabMate.app \
+            LabMate-iOS-Simulator.app.zip
+
+      - name: Upload iOS Simulator artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LabMate-iOS-Simulator
+          path: mobile/ios/LabMate-iOS-Simulator.app.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs:
+      - package-linux
+      - package-macos
+      - package-windows
+      - package-android
+      - package-ios
+    if: always() && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all platform artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List release assets
+        run: ls -lh release-assets/ || true
+
+      - name: Create GitHub Release & attach assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+          fail_on_unmatched_files: false
