@@ -27,8 +27,12 @@
 #include <sys/types.h>
 #endif
 
-#if defined(__ANDROID__) || defined(__linux__) || defined(__APPLE__)
+#if defined(__ANDROID__) || defined(__linux__) || (defined(__APPLE__) && !TARGET_OS_IPHONE)
 #include <sys/ptrace.h>
+#endif
+
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+#include <dlfcn.h>
 #endif
 
 #if defined(__APPLE__) && !defined(PT_DENY_ATTACH)
@@ -229,9 +233,18 @@ bool detect_root_and_emulator_impl() {
 bool detect_debugging_impl() {
 #if defined(__APPLE__) && !TARGET_OS_SIMULATOR
     // 1. Ptrace engelleme (iOS: PT_DENY_ATTACH)
+#if TARGET_OS_IPHONE
+    using PtraceFn = int (*)(int, pid_t, char*, int);
+    if (auto* fn = reinterpret_cast<PtraceFn>(dlsym(RTLD_DEFAULT, "ptrace")); fn != nullptr) {
+        if (fn(PT_DENY_ATTACH, 0, nullptr, 0) < 0) {
+            return true; // Debugger zaten bağlı
+        }
+    }
+#else
     if (ptrace(PT_DENY_ATTACH, 0, 0, 0) < 0) {
         return true; // Debugger zaten bağlı
     }
+#endif
 
     // 2. sysctl P_TRACED kontrolü
     int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};

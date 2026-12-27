@@ -88,8 +88,11 @@ jobs:
             python3 -c '
           import pathlib, re
           lines = pathlib.Path("/tmp/xcodebuild_test.log").read_text(errors="replace").splitlines()
-          pat = re.compile(r"(fatal error:|error:|failed|Test Case .* failed)", re.IGNORECASE)
-          hits = [l.strip() for l in lines if pat.search(l) and l.strip()]
+          src_pat = re.compile(r"\.(swift|cpp|cc|c|h|hpp|m|mm):\d+:\d*:?\s*(fatal error:|error:)", re.IGNORECASE)
+          gen_pat = re.compile(r"(fatal error:|error:|Test Case .* failed|failed)", re.IGNORECASE)
+          src_hits = [l.strip() for l in lines if src_pat.search(l) and l.strip()]
+          gen_hits = [l.strip() for l in lines if gen_pat.search(l) and not src_pat.search(l) and l.strip()]
+          hits = list(dict.fromkeys(src_hits + gen_hits))
           if not hits:
               hits = [l.strip() for l in lines[-20:] if l.strip()]
           for h in hits[:20]:
@@ -123,8 +126,11 @@ jobs:
             python3 -c '
           import pathlib, re
           lines = pathlib.Path("/tmp/xcodebuild_build.log").read_text(errors="replace").splitlines()
-          pat = re.compile(r"(fatal error:|error:|failed)", re.IGNORECASE)
-          hits = [l.strip() for l in lines if pat.search(l) and l.strip()]
+          src_pat = re.compile(r"\.(swift|cpp|cc|c|h|hpp|m|mm):\d+:\d*:?\s*(fatal error:|error:)", re.IGNORECASE)
+          gen_pat = re.compile(r"(fatal error:|error:|failed)", re.IGNORECASE)
+          src_hits = [l.strip() for l in lines if src_pat.search(l) and l.strip()]
+          gen_hits = [l.strip() for l in lines if gen_pat.search(l) and not src_pat.search(l) and l.strip()]
+          hits = list(dict.fromkeys(src_hits + gen_hits))
           if not hits:
               hits = [l.strip() for l in lines[-20:] if l.strip()]
           for h in hits[:20]:
