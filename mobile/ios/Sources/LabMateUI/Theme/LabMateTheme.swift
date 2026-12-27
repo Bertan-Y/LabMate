@@ -4,16 +4,16 @@ import SwiftUI
 
 extension Color {
     init(hex: UInt) {
-        let red = CGFloat((hex >> 16) & 0xFF) / 255.0
-        let green = CGFloat((hex >> 8) & 0xFF) / 255.0
-        let blue = CGFloat(hex & 0xFF) / 255.0
-        let alpha = CGFloat((hex >> 24) & 0xFF) / 255.0
-        self.init(red: red, green: green, blue: blue, alpha: alpha)
+        let red = Double((hex >> 16) & 0xFF) / 255.0
+        let green = Double((hex >> 8) & 0xFF) / 255.0
+        let blue = Double(hex & 0xFF) / 255.0
+        let opacity = Double((hex >> 24) & 0xFF) / 255.0
+        self.init(.sRGB, red: red, green: green, blue: blue, opacity: opacity)
     }
 }
 
 /// Tüm Android `Color.kt` token'ları (Dark/Light + Technical Noir) taşır.
-public struct LabMatePalette {
+public struct LabMatePalette: Sendable {
     public let background: Color
     public let background2: Color
     public let background3: Color
@@ -152,14 +152,14 @@ public enum LabMateColors {
 
 // MARK: - Typography (port of Android Type.kt)
 
-public struct LabMateTextStyle {
+public struct LabMateTextStyle: Sendable {
     public let font: Font
     public let size: CGFloat
     public let lineHeight: CGFloat
     public let letterSpacing: CGFloat?
 }
 
-public struct LabMateTypography {
+public struct LabMateTypography: Sendable {
     public let headlineLarge: LabMateTextStyle
     public let headlineMedium: LabMateTextStyle
     public let titleLarge: LabMateTextStyle
@@ -218,13 +218,13 @@ public struct LabMateTypography {
             letterSpacing: nil
         ),
         labelMedium: LabMateTextStyle(
-            font: Font.mono(size: 12),
+            font: Font.system(size: 12, design: .monospaced),
             size: 12,
             lineHeight: 16,
             letterSpacing: 0.5
         ),
         labelSmall: LabMateTextStyle(
-            font: Font.mono(size: 10),
+            font: Font.system(size: 10, design: .monospaced),
             size: 10,
             lineHeight: 16,
             letterSpacing: 0.5
@@ -263,7 +263,7 @@ public struct LabMateTypography {
             letterSpacing: nil
         ),
         labelMedium: LabMateTextStyle(
-            font: Font.mono(size: 12),
+            font: Font.system(size: 12, design: .monospaced),
             size: 12,
             lineHeight: 16,
             letterSpacing: 0.5
@@ -279,7 +279,7 @@ public struct LabMateTypography {
 
 // MARK: - LabMateTheme environment
 
-public struct LabMateThemeValues {
+public struct LabMateThemeValues: Sendable {
     public let palette: LabMatePalette
     public let typography: LabMateTypography
 
@@ -290,7 +290,7 @@ public struct LabMateThemeValues {
 }
 
 private struct LabMateThemeEnvironmentKey: EnvironmentKey {
-    static let defaultValue = LabMateThemeValues(
+    static let defaultValue: LabMateThemeValues = LabMateThemeValues(
         palette: LabMateColors.dark,
         typography: LabMateTypography.technicalNoir
     )
@@ -298,7 +298,8 @@ private struct LabMateThemeEnvironmentKey: EnvironmentKey {
 
 extension EnvironmentValues {
     public var labMateThemeValues: LabMateThemeValues {
-        self[LabMateThemeEnvironmentKey.self]
+        get { self[LabMateThemeEnvironmentKey.self] }
+        set { self[LabMateThemeEnvironmentKey.self] = newValue }
     }
 
     public var labMateColors: LabMatePalette {
