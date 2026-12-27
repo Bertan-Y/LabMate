@@ -1,6 +1,9 @@
 import Combine
 import SwiftUI
 import UIKit
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 import LabMateCore
 import LabMateUI
@@ -9,9 +12,12 @@ import LabMateUI
 struct LabMateApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var oauthRouter = OAuthCallbackRouter()
+    @StateObject private var deepLinkRouter = DeepLinkRouter()
     @State private var isShowingSplash = true
 
     private let nativeCore = NativeCoreBridge.shared
+    private let repository = LabMateRepository()
+    private let widgetStore = WidgetSnapshotStore()
 
     init() {
         Self.configureAppearance()
@@ -22,6 +28,7 @@ struct LabMateApp: App {
             ZStack {
                 LabMateRootView()
                     .environmentObject(oauthRouter)
+                    .environmentObject(deepLinkRouter)
 
                 if isShowingSplash {
                     SplashView()
@@ -30,19 +37,43 @@ struct LabMateApp: App {
                 }
             }
             .onOpenURL { url in
-                oauthRouter.handle(url)
+                handleIncomingURL(url)
             }
             .onChange(of: scenePhase) { _, phase in
                 handleScenePhase(phase)
             }
             .task {
                 _ = nativeCore.startSecurityMonitor()
+                await refreshWidgetSnapshot()
                 try? await Task.sleep(for: .milliseconds(900))
                 withAnimation(.easeOut(duration: 0.35)) {
                     isShowingSplash = false
                 }
             }
         }
+    }
+
+    // MARK: - URL & Deep Link Yönlendirme
+
+    @MainActor
+    private func handleIncomingURL(_ url: URL) {
+        if oauthRouter.handle(url) {
+            return
+        }
+        if let deepLink = LabMateDeepLink.parse(url) {
+            deepLinkRouter.route(to: deepLink)
+        }
+    }
+
+    // MARK: - Widget Snapshot Güncelleme
+
+    private func refreshWidgetSnapshot() async {
+        let projects = (try? await repository.loadProjects()) ?? []
+        let snapshot = WidgetSnapshot.from(projects: projects)
+        try? widgetStore.save(snapshot)
+        #if canImport(WidgetKit)
+        WidgetCenter.shared.reloadAllTimelines()
+        #endif
     }
 
     @MainActor
@@ -59,15 +90,34 @@ struct LabMateApp: App {
         case .active:
             _ = nativeCore.runSecurityChecks()
             _ = nativeCore.startSecurityMonitor()
+            Task { await refreshWidgetSnapshot() }
         case .inactive:
             nativeCore.performAntiDebugging()
         case .background:
             nativeCore.stopSecurityMonitor()
+            Task { await refreshWidgetSnapshot() }
         @unknown default:
             break
         }
     }
 }
+
+// MARK: - DeepLinkRouter
+
+@MainActor
+final class DeepLinkRouter: ObservableObject {
+    @Published private(set) var pendingDeepLink: LabMateDeepLink?
+
+    func route(to deepLink: LabMateDeepLink) {
+        pendingDeepLink = deepLink
+    }
+
+    func consume() {
+        pendingDeepLink = nil
+    }
+}
+
+// MARK: - OAuthCallbackRouter
 
 struct OAuthCallback: Sendable, Equatable {
     let code: String?
@@ -136,6 +186,8 @@ final class OAuthCallbackRouter: ObservableObject {
         return value
     }
 }
+
+// MARK: - SplashView
 
 private struct SplashView: View {
     @State private var logoScale: CGFloat = 0.88
