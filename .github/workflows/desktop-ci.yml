@@ -54,6 +54,10 @@ jobs:
         shell: bash
         env:
           QT_QPA_PLATFORM: offscreen
+          QTWEBENGINE_DISABLE_SANDBOX: "1"
+          QTWEBENGINE_CHROMIUM_FLAGS: "--no-sandbox --disable-gpu --disable-dev-shm-usage"
+          QT_OPENGL: software
+          LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           python - <<'PY'
           import re
@@ -73,13 +77,18 @@ jobs:
 
           if proc.returncode != 0:
               lines = [l.strip() for l in output.splitlines() if l.strip()]
+              noise = re.compile(r"(site-packages[\\/]_pytest|site-packages[\\/]pluggy)")
               pat = re.compile(
-                  r"(FAILED |ERROR |ImportError|ModuleNotFoundError|AssertionError|OSError|FileNotFoundError|RuntimeError)"
+                  r"(Fatal|FAILED|ERROR|AssertionError|ImportError|ModuleNotFoundError|OSError|Segmentation|tests[\\/]|core[\\/])"
               )
-              hits = list(dict.fromkeys([l for l in lines if pat.search(l)]))
+              hits = list(
+                  dict.fromkeys(
+                      [l for l in lines if not noise.search(l) and pat.search(l)]
+                  )
+              )
               if not hits:
-                  hits = lines[-15:]
-              for h in hits[:20]:
+                  hits = [l for l in lines if not noise.search(l)][-15:]
+              for h in hits[:15]:
                   print(f"::error::{h[:400]}")
               sys.exit(proc.returncode)
           PY
