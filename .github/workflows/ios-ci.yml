@@ -29,19 +29,71 @@ jobs:
             -I Sources/LabMateNativeCore/include \
             -c Sources/LabMateNativeCore/native_core.cpp -o /tmp/native_core.o
 
-      - name: SwiftPM describe & build native core
+      - name: Verify SwiftPM manifest
+        working-directory: mobile/ios
+        run: swift package describe
+
+      - name: Run SwiftPM unit tests on iOS Simulator
         working-directory: mobile/ios
         run: |
-          swift package describe
-          swift build --target LabMateNativeCore
+          set -euo pipefail
 
-      - name: Run SwiftPM unit tests
-        working-directory: mobile/ios
-        run: swift test
+          SIM_ID="$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          data = json.load(sys.stdin)
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              nums = tuple(int(x) for x in re.findall(r"\d+", runtime))
+              for d in devices:
+                  if d.get("isAvailable") and "iPhone" in d.get("name", ""):
+                      candidates.append((nums, d["name"], d["udid"]))
+          if not candidates:
+              sys.exit("No available iOS iPhone Simulator found")
+          candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
+          print(candidates[0][2])
+          ')"
+          echo "Selected iOS Simulator UDID: $SIM_ID"
 
-      - name: Validate XcodeGen project generation
+          xcodebuild -list
+          SCHEME="$(xcodebuild -list -json | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          schemes = (
+              data.get("workspace", {}).get("schemes")
+              or data.get("project", {}).get("schemes")
+              or []
+          )
+          for preferred in ("LabMate-Package", "LabMateCore", "LabMate"):
+              if preferred in schemes:
+                  print(preferred)
+                  sys.exit(0)
+          if schemes:
+              print(schemes[0])
+              sys.exit(0)
+          sys.exit("No Xcode scheme found for SwiftPM package")
+          ')"
+          echo "Selected SwiftPM Scheme: $SCHEME"
+
+          xcodebuild test \
+            -scheme "$SCHEME" \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -only-testing:LabMateTests
+
+      - name: Generate Xcode project with XcodeGen
         working-directory: mobile/ios
         run: |
           brew install xcodegen
           xcodegen generate
           test -d LabMate.xcodeproj
+
+      - name: Build full iOS app for iOS Simulator
+        working-directory: mobile/ios
+        run: |
+          xcodebuild \
+            -project LabMate.xcodeproj \
+            -scheme LabMate \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
