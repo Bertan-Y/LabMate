@@ -335,6 +335,27 @@ private struct LabToolsTabView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Editörler & Sesli Asistan") {
+                    NavigationLink {
+                        CalcEditorScreen()
+                    } label: {
+                        Label("Tablo / Calc Editörü", systemImage: "tablecells")
+                    }
+
+                    NavigationLink {
+                        WriterEditorScreen(viewModel: viewModel)
+                    } label: {
+                        Label("Writer / LaTeX Editörü", systemImage: "doc.richtext")
+                    }
+
+                    NavigationLink {
+                        VoiceAssistantScreen(viewModel: viewModel)
+                    } label: {
+                        Label("Sesli Laboratuvar Asistanı", systemImage: "waveform.and.mic")
+                    }
+                }
+                .listRowBackground(colors.background2)
+
                 Section("Laboratuvar Modülleri") {
                     NavigationLink {
                         MicroplateScreen()
