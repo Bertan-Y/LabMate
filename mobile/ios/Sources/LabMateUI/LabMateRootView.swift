@@ -51,13 +51,13 @@ public struct LabMateRootView: View {
                 }
                 .tag(LabMateRootTab.inventory)
 
-            LabToolsTabView()
+            LabToolsTabView(viewModel: viewModel)
                 .tabItem {
                     Label(LabMateRootTab.tools.rawValue, systemImage: "wrench.and.screwdriver.fill")
                 }
                 .tag(LabMateRootTab.tools)
 
-            SettingsTabView(
+            SettingsScreen(
                 viewModel: viewModel,
                 useLightTheme: $useLightTheme
             )
@@ -267,6 +267,7 @@ private struct GlobalAddInventorySheet: View {
 
 @MainActor
 private struct LabToolsTabView: View {
+    @Bindable var viewModel: LabMateViewModel
     @Environment(\.labMateColors) private var colors
 
     // Dilüsyon: C1 * V1 = C2 * V2
@@ -303,6 +304,27 @@ private struct LabToolsTabView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Hızlı Araçlar & Kayıtlar") {
+                    NavigationLink {
+                        TimerScreen()
+                    } label: {
+                        Label("Çoklu Laboratuvar Zamanlayıcısı", systemImage: "timer")
+                    }
+
+                    NavigationLink {
+                        LogsScreen(viewModel: viewModel)
+                    } label: {
+                        Label("İşlem Logları", systemImage: "doc.text.magnifyingglass")
+                    }
+
+                    NavigationLink {
+                        AuditLogScreen(viewModel: viewModel)
+                    } label: {
+                        Label("Denetim Günlüğü (SHA-256)", systemImage: "checkmark.shield")
+                    }
+                }
+                .listRowBackground(colors.background2)
+
                 Section("Dilüsyon Hesaplayıcı (C₁·V₁ = C₂·V₂)") {
                     TextField("Stok Derişim (C₁)", text: $c1Text)
                         .keyboardType(.decimalPad)
@@ -369,82 +391,5 @@ private struct LabToolsTabView: View {
 
     private func parseDouble(_ text: String) -> Double? {
         Double(text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: "."))
-    }
-}
-
-// MARK: - Ayarlar Sekmesi
-
-@MainActor
-private struct SettingsTabView: View {
-    @Bindable var viewModel: LabMateViewModel
-    @Binding var useLightTheme: Bool
-    @Environment(\.labMateColors) private var colors
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section("Görünüm") {
-                    Toggle("Açık Tema (Light)", isOn: $useLightTheme)
-                        .tint(colors.accent)
-                }
-                .listRowBackground(colors.background2)
-
-                Section("Google Drive Senkronizasyonu") {
-                    HStack {
-                        Text("Bağlantı Durumu")
-                        Spacer()
-                        Text(viewModel.driveConnected ? "Bağlı" : "Bağlı Değil")
-                            .foregroundStyle(viewModel.driveConnected ? colors.ok : colors.text2)
-                    }
-
-                    Button {
-                        Task {
-                            await viewModel.triggerDriveSync()
-                        }
-                    } label: {
-                        HStack {
-                            Label(
-                                viewModel.isSyncing ? "Senkronize ediliyor..." : "Şimdi Senkronize Et",
-                                systemImage: "arrow.triangle.2.circlepath"
-                            )
-                            Spacer()
-                            if viewModel.isSyncing {
-                                ProgressView()
-                                    .controlSize(.small)
-                            }
-                        }
-                    }
-                    .disabled(viewModel.isSyncing)
-
-                    if let status = viewModel.statusMessage, !status.isEmpty {
-                        Text(status)
-                            .font(.caption)
-                            .foregroundStyle(colors.text2)
-                    }
-                }
-                .listRowBackground(colors.background2)
-
-                Section("Veri") {
-                    Button {
-                        Task {
-                            await viewModel.loadAll()
-                        }
-                    } label: {
-                        Label("Yerel Verileri Yenile", systemImage: "arrow.clockwise")
-                    }
-                }
-                .listRowBackground(colors.background2)
-
-                Section("Hakkında") {
-                    LabeledContent("Uygulama", value: "LabMate iOS")
-                    LabeledContent("Proje Sayısı", value: "\(viewModel.projects.count)")
-                    LabeledContent("Envanter Kaydı", value: "\(viewModel.inventoryRecords.count)")
-                }
-                .listRowBackground(colors.background2)
-            }
-            .scrollContentBackground(.hidden)
-            .background(colors.background.ignoresSafeArea())
-            .navigationTitle("Ayarlar")
-        }
     }
 }

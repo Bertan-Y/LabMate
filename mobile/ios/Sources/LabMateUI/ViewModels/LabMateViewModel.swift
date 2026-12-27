@@ -22,6 +22,8 @@ public final class LabMateViewModel {
     private let driveAuth: DriveAuthManager?
     private let driveSync: DriveProjectSync?
 
+    public var auditTrailStore: AuditTrailStore { auditTrail }
+
     public init(
         repository: LabMateRepository,
         auditTrail: AuditTrailStore,
