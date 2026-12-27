@@ -34,11 +34,16 @@ def test_real_abs_file_usable(tmp_path):
 
 
 def test_local_cache_target_maps_to_uploads(tmp_path):
+    import os
+    import sys
+
     uploads = str(tmp_path / "uploads")
     target = local_cache_target(FOREIGN, "d1b102bf8c03.pdf", uploads)
-    assert target.startswith(uploads)
+    assert os.path.normpath(target).startswith(os.path.normpath(uploads))
     assert "Eren" not in target
-    assert "\\" not in target
+    assert "\\" not in os.path.basename(target)
+    if sys.platform != "win32":
+        assert "\\" not in target
 
 
 def test_sanitize_foreign_file_paths_rewrites_entry(tmp_path):

@@ -23,6 +23,7 @@ Kapsanan davranışlar:
 """
 import json
 import os
+import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -106,9 +107,11 @@ def test_ld_ekleri_yerellestir_yabanci_yol_ve_drive_id(tmp_path, monkeypatch):
     sonuc = _ld_ekleri_yerellestir(data)
 
     ek = sonuc["ekler"][0]
-    assert ek["path"].startswith(uploads)
+    assert os.path.normpath(ek["path"]).startswith(os.path.normpath(uploads))
     assert "Eren" not in ek["path"]
-    assert "\\" not in ek["path"]
+    assert "\\" not in os.path.basename(ek["path"])
+    if sys.platform != "win32":
+        assert "\\" not in ek["path"]
     assert ek["drive_id"] == "D9"
     assert ek["label"] == "Resim: resim.png"
 
@@ -217,10 +220,12 @@ def test_ld_resim_url_drive_indirmesi_ve_cache(app_module, mock_main_window, tmp
     assert backend._ld_resim_indirmeleri_bekle(10) is True
 
     # Arka plan bittikten sonraki çağrı önbellekten anında file:// verir.
+    from PyQt5.QtCore import QUrl
+
     url2 = backend.ld_resim_url(YABANCI, "D7")
     assert url2.startswith("file://")
-    hedef = url2[len("file://"):]
-    assert hedef.startswith(uploads)
+    hedef = QUrl(url2).toLocalFile()
+    assert os.path.normpath(hedef).startswith(os.path.normpath(uploads))
     assert os.path.isfile(hedef)
     with open(hedef, "rb") as f:
         assert f.read() == b"PNG-BYTES"

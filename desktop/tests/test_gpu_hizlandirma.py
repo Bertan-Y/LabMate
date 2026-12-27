@@ -17,6 +17,7 @@ taşıdığı için gerçek ~/.local/share/LabMate/.gpu_* asla okunmaz/yazılmaz
 import importlib
 import os
 import signal
+import sys
 import time
 
 import pytest
@@ -65,11 +66,14 @@ def test_gpu_modler_sabiti(import_mod):
 
 
 def test_gpu_marker_dosya_yollari_izole(gpu_dosyalari, import_mod):
+    import tempfile
+
     marker, fallback = gpu_dosyalari
     assert import_mod.GPU_MARKER_DOSYA == marker
     assert import_mod.GPU_FALLBACK_DOSYA == fallback
-    assert marker.startswith("/tmp/")
-    assert fallback.startswith("/tmp/")
+    tmp_root = os.path.normpath(tempfile.gettempdir())
+    assert os.path.normpath(marker).startswith(tmp_root)
+    assert os.path.normpath(fallback).startswith(tmp_root)
 
 
 def test_labmate_gpu_env_ayarlar_onceligini_gecirir(import_mod, isolate_ayarlar, monkeypatch):
@@ -527,8 +531,8 @@ def test_gpu_sinyal_kur_idempotent(import_mod, monkeypatch):
     else:
         assert birinci >= 1
         assert all(h is import_mod.gpu_sinyal_kapan for _, h in kayit)
+        assert import_mod._GPU_SINYAL["kuruldu"] is True
     assert len(kayit) == birinci
-    assert import_mod._GPU_SINYAL["kuruldu"] is True
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -544,6 +548,7 @@ def _wakeup_temizle():
     signal.set_wakeup_fd(-1)
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signal wakeup fd behavior")
 def test_gpu_wakeup_kur_ve_kaldir():
     cw = _cw()
     _wakeup_temizle()
@@ -622,6 +627,7 @@ def test_gpu_wakeup_windows_no_op(monkeypatch):
     assert signal.set_wakeup_fd(-1) == -1
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX signal wakeup fd behavior")
 def test_gpu_wakeup_ikinci_cagri_no_op():
     cw = _cw()
     _wakeup_temizle()
