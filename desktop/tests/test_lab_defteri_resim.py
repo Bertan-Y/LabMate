@@ -1021,7 +1021,7 @@ def test_save_lab_defteri_html_onbellek_file_url_ile_baglanir(
     assert yanit["ok"] is True
     ek = mock_main_window.projeler["proj_123"]["lab_defteri"][0]["ekler"][0]
     assert ek["drive_id"] == "DRIVE_URL"
-    assert ek["path"] == yol
+    assert os.path.normpath(ek["path"]) == os.path.normpath(yol)
 
 
 def test_save_lab_defteri_html_onbellek_goreli_yol_ile_baglanir(
@@ -1034,6 +1034,7 @@ def test_save_lab_defteri_html_onbellek_goreli_yol_ile_baglanir(
     with open(yol, "wb") as f:
         f.write(b"\xff\xd8")
     backend_web._ld_yol_drive_id_yaz(yol, "DRIVE_REL")
+    monkeypatch.chdir(tmp_path)
     ham = {"icerik": "not", "ekler": [{"type": "resim", "path": os.path.relpath(yol)}]}
 
     yanit = json.loads(backend.save_lab_defteri_html(json.dumps(ham)))
