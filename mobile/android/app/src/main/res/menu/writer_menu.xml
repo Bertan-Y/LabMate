@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_insert_shape"
+        android:title="Şekil Ekle"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_insert_chart"
+        android:title="Grafik Ekle"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_find_replace"
+        android:title="Bul &amp; Değiştir"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_spell_check"
+        android:title="Yazım Denetimi"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_autocorrect"
+        android:title="Otomatik Düzelt"
+        app:showAsAction="never" />
+</menu>

@@ -1,0 +1,49 @@
+# =============================================================================
+# LabMate Desktop — Cross-Platform Python Dependencies (Linux / macOS / Windows)
+# =============================================================================
+# Install:
+#   python3 -m venv venv
+#   source venv/bin/activate   # Windows: venv\Scripts\activate
+#   pip install -r requirements.txt
+# =============================================================================
+
+# --- Core UI ---
+PyQt5>=5.15
+PyQtWebEngine>=5.15
+
+# --- Data & Office ---
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1
+python-dateutil>=2.8
+PyMuPDF>=1.23
+python-docx>=1.1
+Pillow>=10.0
+qrcode>=7.4
+
+# --- Security & Cryptography ---
+cryptography>=41.0
+argon2-cffi>=21.3
+keyring>=24.0
+secretstorage>=3.3; sys_platform == "linux"
+certifi>=2023.7.22
+charset-normalizer>=3.3
+
+# --- Google Drive Sync (Optional; requires user's own credentials.json) ---
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
+google-auth>=2.23
+
+# --- Speech-to-Text / Audio (Optional) ---
+faster-whisper>=0.10
+# Note: On Linux install portaudio19-dev; on macOS `brew install portaudio`;
+# on Windows see desktop/packaging/windows/requirements.txt for prebuilt wheels.
+pyaudio>=0.2.14
+
+# --- System & Notifications ---
+psutil>=5.9
+plyer>=2.1
+
+# --- Testing & Packaging (Optional / Dev) ---
+pytest>=8.0
+pyinstaller>=6.0

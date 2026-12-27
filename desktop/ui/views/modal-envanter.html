@@ -1,0 +1,102 @@
+    <div id="envanter-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-lg shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">science</span> <span id="envanter-modal-title">Yeni Envanter Kaydı</span>
+                </h2>
+                <button onclick="toggleEnvanterModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="env-eid" value="">
+                <div>
+                    <span class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Kapsam *</span>
+                    <div class="flex gap-4 items-center">
+                        <label class="flex items-center gap-1.5 text-sm text-[#e2e8f8] cursor-pointer">
+                            <input type="radio" name="env-kapsam" value="proje" checked onchange="envKapsamGuncelle()" class="accent-[#4fdbc8]"> Proje özel
+                        </label>
+                        <label class="flex items-center gap-1.5 text-sm text-[#e2e8f8] cursor-pointer">
+                            <input type="radio" name="env-kapsam" value="lab" onchange="envKapsamGuncelle()" class="accent-[#4fdbc8]"> Lab
+                        </label>
+                    </div>
+                    <p id="env-kapsam-aciklama" class="text-xs text-[#6b7394] mt-1.5"></p>
+                </div>
+                <div id="env-proje-secimi">
+                    <span class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Projeler * (en az 1)</span>
+                    <div id="env-proje-listesi" class="max-h-36 overflow-y-auto border border-[#1e2d4a] rounded bg-[#111a30] p-2 flex flex-col gap-1.5"></div>
+                </div>
+                <div>
+                    <label for="env-ad" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Kimyasal / Malzeme Adı *</label>
+                    <input type="text" id="env-ad" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Malzeme adını giriniz">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="env-miktar" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Miktar *</label>
+                        <input type="number" id="env-miktar" step="any" min="0" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 50">
+                    </div>
+                    <div>
+                        <label for="env-birim" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Birim *</label>
+                        <select id="env-birim" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            <option value="µL">µL</option>
+                            <option value="mL" selected>mL</option>
+                            <option value="L">L</option>
+                            <option value="mg">mg</option>
+                            <option value="g">g</option>
+                            <option value="kg">kg</option>
+                            <option value="adet">adet</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="env-skt" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">SKT</label>
+                        <input type="text" id="env-skt" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Opsiyonel">
+                    </div>
+                    <div>
+                        <label for="env-saklama" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Saklama Koşulu</label>
+                        <select id="env-saklama" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            <option value="Oda Sıcaklığı">Oda Sıcaklığı</option>
+                            <option value="+4°C">+4°C</option>
+                            <option value="-20°C">-20°C</option>
+                            <option value="-80°C">-80°C</option>
+                            <option value="Sıvı Azot">Sıvı Azot</option>
+                            <option value="Karanlık">Karanlık</option>
+                            <option value="Belirtilmemiş">Belirtilmemiş</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="env-lokasyon" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Konum / Lokasyon</label>
+                    <input type="text" id="env-lokasyon" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: Dolap A, Raf 2">
+                </div>
+                <div>
+                    <label for="env-uyari" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Uyarı Eşiği</label>
+                    <input type="number" id="env-uyari" step="any" min="0" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Miktar azaldığında uyarı">
+                </div>
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label for="env-mw" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase" title="Molarite hesapları için kullanılır">Molekül Ağırlığı (g/mol)</label>
+                        <input type="number" id="env-mw" step="any" min="0" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 58.44">
+                    </div>
+                    <div>
+                        <label for="env-formul" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Formül</label>
+                        <input type="text" id="env-formul" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: NaCl">
+                    </div>
+                    <div>
+                        <label for="env-cas" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">CAS No</label>
+                        <input type="text" id="env-cas" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 7647-14-5">
+                    </div>
+                </div>
+                <div>
+                    <label for="env-notlar" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Ek Bilgi / Notlar</label>
+                    <textarea id="env-notlar" rows="3" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-4">
+                    <button onclick="toggleEnvanterModal(false)" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">İptal</button>
+                    <button onclick="submitEnvanter()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>

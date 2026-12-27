@@ -1,0 +1,170 @@
+    <div id="custom-context-menu" class="hidden fixed z-[9999] select-none" style="
+        background-color: #0d1526;
+        border: 1px solid #1e3a5f;
+        border-radius: 10px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(79,219,200,0.08);
+        overflow: hidden;
+        min-width: 210px;
+        padding: 4px 0;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    ">
+        <!-- Aç / Gir -->
+        <button onclick="handleContextAction('open')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">folder_open</span> Aç / Gir
+        </button>
+
+        <!-- İndir (dosyalar için) -->
+        <button id="ctx-download" onclick="handleContextAction('download')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">download</span> İndir
+        </button>
+
+        <!-- Ayraç -->
+        <div style="height:1px; background:#1e3a5f; margin:3px 0;"></div>
+
+        <!-- Depolama Politikası (dosyalar için, gizli) -->
+        <div id="ctx-storage-policy" style="display:none;">
+            <button onclick="handleContextAction('policy_local')" style="
+                display:flex; align-items:center; justify-content:space-between;
+                width:100%; text-align:left;
+                padding:9px 16px; margin:0;
+                background:transparent; border:none; outline:none;
+                color:#b0c4de; font-size:12px; font-weight:600;
+                cursor:pointer; transition:background 0.15s, color 0.15s;
+            " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+               onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+                <span style="display:flex;align-items:center;gap:10px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">computer</span> Sadece Yerelde
+                </span>
+                <span id="ctx-policy-local-check" class="material-symbols-outlined" style="font-size:13px;color:#4fdbc8;display:none;">check</span>
+            </button>
+            <button onclick="handleContextAction('policy_cloud')" style="
+                display:flex; align-items:center; justify-content:space-between;
+                width:100%; text-align:left;
+                padding:9px 16px; margin:0;
+                background:transparent; border:none; outline:none;
+                color:#b0c4de; font-size:12px; font-weight:600;
+                cursor:pointer; transition:background 0.15s, color 0.15s;
+            " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+               onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+                <span style="display:flex;align-items:center;gap:10px;">
+                    <span class="material-symbols-outlined" style="font-size:16px;">cloud</span> Sadece Bulutta
+                </span>
+                <span id="ctx-policy-cloud-check" class="material-symbols-outlined" style="font-size:13px;color:#4fdbc8;display:none;">check</span>
+            </button>
+            <div style="height:1px; background:#1e3a5f; margin:3px 0;"></div>
+        </div>
+
+        <!-- Yeniden Adlandır -->
+        <button onclick="handleContextAction('rename')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">edit</span> Yeniden Adlandır
+        </button>
+
+        <!-- Taşı -->
+        <button onclick="handleContextAction('move')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">drive_file_move</span> Taşı
+        </button>
+
+        <!-- Ayraç -->
+        <div style="height:1px; background:#1e3a5f; margin:3px 0;"></div>
+
+        <!-- Detay (dosyalar için) -->
+        <button id="ctx-detail" onclick="handleContextAction('detail')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">info</span> Detay
+        </button>
+
+        <!-- Sürüm Geçmişi (dosyalar için) -->
+        <button id="ctx-history" onclick="handleContextAction('history')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">history</span> Sürüm Geçmişi
+        </button>
+
+        <!-- Yorumlar (dosyalar için) -->
+        <button id="ctx-comments" onclick="handleContextAction('comments')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#b0c4de; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(79,219,200,0.09)';this.style.color='#4fdbc8';"
+           onmouseout="this.style.background='transparent';this.style.color='#b0c4de';">
+            <span class="material-symbols-outlined" style="font-size:16px;">chat</span> Yorumlar
+        </button>
+
+        <!-- Kilit Kır (kilitli dosyalar için, gizli) -->
+        <div id="ctx-unlock-separator" style="height:1px; background:#1e3a5f; margin:3px 0; display:none;"></div>
+        <button id="ctx-unlock" onclick="handleContextAction('force_unlock')" style="
+            display:none; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#ffaa00; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(255,170,0,0.1)';"
+           onmouseout="this.style.background='transparent';">
+            <span class="material-symbols-outlined" style="font-size:16px;color:#ffaa00;">lock_open</span> Kilidi Zorla Kır
+        </button>
+
+        <!-- Ayraç -->
+        <div style="height:1px; background:#1e3a5f; margin:3px 0;"></div>
+
+        <!-- Sil -->
+        <button onclick="handleContextAction('delete')" style="
+            display:flex; align-items:center; gap:10px;
+            width:100%; text-align:left;
+            padding:9px 16px; margin:0;
+            background:transparent; border:none; outline:none;
+            color:#ff5451; font-size:12px; font-weight:600;
+            cursor:pointer; transition:background 0.15s, color 0.15s;
+        " onmouseover="this.style.background='rgba(255,84,81,0.12)';"
+           onmouseout="this.style.background='transparent';">
+            <span class="material-symbols-outlined" style="font-size:16px;color:#ff5451;">delete</span> Sil
+        </button>
+    </div>

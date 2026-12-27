@@ -1,0 +1,70 @@
+    <div id="sapma-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60">
+        <div role="dialog" aria-modal="true" aria-labelledby="sapma-modal-title" class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-lg max-h-[85vh] shadow-[0_0_30px_rgba(250,204,21,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 id="sapma-modal-title" class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#facc15]">warning</span> Protokol Sapması Ekle
+                </h2>
+                <button onclick="toggleSapmaModal(false)" aria-label="Kapat" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <input type="hidden" id="sapma-deney-id" value="">
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="sapma-kategori" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Kategori *</label>
+                        <select id="sapma-kategori" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" aria-label="Sapma kategorisi">
+                            <option value="SICAKLIK">Sıcaklık</option>
+                            <option value="SURE">Süre</option>
+                            <option value="HACİM">Hacim</option>
+                            <option value="DERİŞİM">Derişim</option>
+                            <option value="MALZEME">Malzeme</option>
+                            <option value="EKİPMAN">Ekipman</option>
+                            <option value="DİĞER">Diğer</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="sapma-ciddiyet" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Ciddiyet *</label>
+                        <select id="sapma-ciddiyet" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" aria-label="Sapma ciddiyeti">
+                            <option value="DÜŞÜK">Düşük</option>
+                            <option value="ORTA" selected>Orta</option>
+                            <option value="YÜKSEK">Yüksek</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div>
+                        <label for="sapma-adim" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Adım No</label>
+                        <input type="number" id="sapma-adim" min="1" step="1" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Opsiyonel" aria-describedby="sapma-adim-ipucu">
+                    </div>
+                    <div class="col-span-2">
+                        <label for="sapma-adim-metni" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Adım Metni</label>
+                        <input type="text" id="sapma-adim-metni" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: İnkübasyon" aria-describedby="sapma-adim-ipucu">
+                    </div>
+                    <p id="sapma-adim-ipucu" class="col-span-3 text-[10px] text-[#6b7394] -mt-2">Her ikisi de opsiyoneldir; protokoldeki sapanan adımı belirtmek için kullanılır.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="sapma-planlanan" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Planlanan Değer</label>
+                        <input type="text" id="sapma-planlanan" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 37 °C">
+                    </div>
+                    <div>
+                        <label for="sapma-gerceklesen" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Gerçekleşen Değer</label>
+                        <input type="text" id="sapma-gerceklesen" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 42 °C">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="sapma-aciklama" class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Açıklama *</label>
+                    <textarea id="sapma-aciklama" rows="4" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Sapmanın nedenini ve etkisini buraya yazın..."></textarea>
+                </div>
+            </div>
+            <div class="p-4 border-t border-white/5 bg-[#0c1228] flex justify-end gap-3 shrink-0">
+                <button onclick="toggleSapmaModal(false)" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">İptal</button>
+                <button onclick="sapmaKaydet()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+            </div>
+        </div>
+    </div>

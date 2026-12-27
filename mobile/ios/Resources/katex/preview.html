@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="file:///android_asset/katex/katex.min.css">
+<style>
+  :root {
+    --pv-bg: #0b0f19;
+    --pv-fg: #dbe2fd;
+    --pv-muted: #7d89a8;
+    --pv-accent: #00d4aa;
+    --pv-border: #1b2233;
+    --pv-font-size: 15px;
+  }
+  html, body { margin: 0; padding: 0; background: var(--pv-bg); color: var(--pv-fg); }
+  body {
+    font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+    font-size: var(--pv-font-size);
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+  #out { padding: 16px 18px 32px 18px; }
+  #out p { margin: 0 0 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #out h1 { font-size: 1.45em; text-align: center; margin: 6px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--pv-border); }
+  #out h2 { font-size: 1.25em; color: var(--pv-accent); margin: 18px 0 8px; border-left: 4px solid var(--pv-accent); padding-left: 10px; }
+  #out h3 { font-size: 1.1em; color: var(--pv-fg); margin: 14px 0 6px; border-left: 2px solid var(--pv-border); padding-left: 10px; }
+  #out h4 { font-size: 1em; margin: 12px 0 6px; color: var(--pv-muted); }
+  #out .meta { text-align: center; color: var(--pv-muted); margin: 0 0 4px 0; }
+  #out .para { color: var(--pv-accent); font-weight: 600; margin: 10px 0 4px 0; }
+  #out .cmd {
+    color: var(--pv-muted);
+    font-family: ui-monospace, "DejaVu Sans Mono", monospace;
+    font-size: 0.82em;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    opacity: 0.75;
+  }
+  #out .cap {
+    text-align: center;
+    color: var(--pv-muted);
+    font-size: 0.85em;
+    font-style: italic;
+    margin: 4px 0 12px 0;
+  }
+  #out .ph {
+    border: 1px dashed var(--pv-border);
+    background: rgba(128, 128, 128, 0.06);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    color: var(--pv-accent);
+    font-size: 0.85em;
+    font-weight: 600;
+    margin: 10px 0;
+  }
+  #out ul, #out ol, #out dl { margin: 6px 0 12px 0; padding-left: 22px; }
+  #out li { margin: 3px 0; }
+  #out strong { color: #ffffff; }
+  #out em { color: var(--pv-accent); }
+  #out code { font-family: ui-monospace, monospace; background: rgba(128,128,128,0.15); padding: 0 4px; border-radius: 4px; }
+  #out .katex-display { margin: 12px 0; overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+  #out .kx { display: block; min-height: 0.6em; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script src="file:///android_asset/katex/katex.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var SPECS = [
+    { l: "\\begin{equation*}", r: "\\end{equation*}", d: true, e: true },
+    { l: "\\begin{equation}", r: "\\end{equation}", d: true, e: true },
+    { l: "\\begin{align*}", r: "\\end{align*}", d: true, e: true },
+    { l: "\\begin{align}", r: "\\end{align}", d: true, e: true },
+    { l: "\\begin{aligned}", r: "\\end{aligned}", d: true, e: true },
+    { l: "\\begin{cases}", r: "\\end{cases}", d: true, e: true },
+    { l: "\\begin{array}", r: "\\end{array}", d: true, e: true },
+    { l: "\\begin{bmatrix}", r: "\\end{bmatrix}", d: true, e: true },
+    { l: "\\begin{pmatrix}", r: "\\end{pmatrix}", d: true, e: true },
+    { l: "\\begin{vmatrix}", r: "\\end{vmatrix}", d: true, e: true },
+    { l: "\\begin{matrix}", r: "\\end{matrix}", d: true, e: true },
+    { l: "\\[", r: "\\]", d: true },
+    { l: "\\(", r: "\\)", d: false },
+    { l: "$$", r: "$$", d: true },
+    { l: "$", r: "$", d: false }
+  ];
+
+  function isBlank(c) {
+    return c === " " || c === "\n" || c === "\t" || c === "\r" || c === "";
+  }
+
+  function findClose(src, from, tok) {
+    var idx = src.indexOf(tok, from);
+    while (idx >= 0 && tok.charAt(0) === "$" && src.charAt(idx - 1) === "\\") {
+      idx = src.indexOf(tok, idx + 1);
+    }
+    return idx;
+  }
+
+  function splitMath(src) {
+    var res = [], buf = "", i = 0, n = src.length;
+    function flush() { if (buf) { res.push({ t: "t", v: buf }); buf = ""; } }
+    while (i < n) {
+      var spec = null, k;
+      for (k = 0; k < SPECS.length; k++) {
+        if (src.substr(i, SPECS[k].l.length) === SPECS[k].l) { spec = SPECS[k]; break; }
+      }
+      if (spec && spec.l === "$" && isBlank(src.charAt(i + 1))) spec = null;
+      if (spec) {
+        var start = i + spec.l.length;
+        var end = findClose(src, start, spec.r);
+        if (spec.l === "$" && end >= 0) {
+          if (isBlank(src.charAt(end - 1))) {
+            end = -1;
+          } else {
+            var after = src.charAt(end + spec.r.length);
+            if (after >= "0" && after <= "9") end = -1;
+          }
+        }
+        if (end >= 0) {
+          flush();
+          // Ortamlar (\begin{...}) KaTeX'e TAM haliyle gitmeli; aksi halde
+          // matris/denklem sarmalayıcısı kaybolur. Köşeli/dolar ayırıcıları
+          // ise KaTeX'e dahil edilmez.
+          var body = spec.e
+            ? spec.l + src.substring(start, end) + spec.r
+            : src.substring(start, end);
+          res.push({ t: "m", v: body, d: spec.d });
+          i = end + spec.r.length;
+          continue;
+        }
+      }
+      if (src.charAt(i) === "\\" && src.charAt(i + 1) === "$") {
+        buf += src.substr(i, 2);
+        i += 2;
+        continue;
+      }
+      buf += src.charAt(i);
+      i++;
+    }
+    flush();
+    return res;
+  }
+
+  function esc(s) {
+    return s
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function stripComment(line) {
+    for (var i = 0; i < line.length; i++) {
+      if (line.charAt(i) === "%" && line.charAt(i - 1) !== "\\") return line.substring(0, i);
+    }
+    return line;
+  }
+
+  var PREAMBLE = /^\s*\\(documentclass|usepackage|geometry|hypersetup|begin\{document\}|end\{document\}|maketitle|tableofcontents|bibliographystyle)/;
+
+  function convertLine(raw) {
+    var line = stripComment(raw);
+    if (!line.replace(/\s/g, "")) return "";
+    if (PREAMBLE.test(line)) return "";
+
+    var e = esc(line), m;
+
+    if (/^\\begin\{(table|figure|tabular|thebibliography)/.test(e)) {
+      return '<div class="ph">' + (/tabular|table/.test(e) ? "TABLO ALANI" : "GÖRSEL ALANI") + "</div>";
+    }
+    if (/^\\end\{(table|figure|tabular|thebibliography)/.test(e)) return "";
+
+    if ((m = /^\\title\{(.*)\}\s*$/.exec(e))) return "<h1>" + m[1] + "</h1>";
+    if ((m = /^\\author\{(.*)\}\s*$/.exec(e))) return '<div class="meta">' + m[1] + "</div>";
+    if ((m = /^\\date\{(.*)\}\s*$/.exec(e))) return '<div class="meta">' + m[1] + "</div>";
+    if ((m = /^\\subsubsection\*?\{(.*)\}\s*$/.exec(e))) return "<h4>" + m[1] + "</h4>";
+    if ((m = /^\\subsection\*?\{(.*)\}\s*$/.exec(e))) return "<h3>" + m[1] + "</h3>";
+    if ((m = /^\\section\*?\{(.*)\}\s*$/.exec(e))) return "<h2>" + m[1] + "</h2>";
+    if ((m = /^\\paragraph\*?\{(.*)\}\s*$/.exec(e))) return '<div class="para">' + m[1] + "</div>";
+    if ((m = /^\\caption\{(.*)\}\s*$/.exec(e))) return '<div class="cap">' + m[1] + "</div>";
+
+    if (/^\\begin\{itemize\}/.test(e)) return "<ul>";
+    if (/^\\end\{itemize\}/.test(e)) return "</ul>";
+    if (/^\\begin\{enumerate\}/.test(e)) return "<ol>";
+    if (/^\\end\{enumerate\}/.test(e)) return "</ol>";
+    if (/^\\begin\{description\}/.test(e)) return "<dl>";
+    if (/^\\end\{description\}/.test(e)) return "</dl>";
+
+    if ((m = /^\\item\[(.*)\]\s*(.*)$/.exec(e))) return "<li><strong>" + m[1] + "</strong> — " + m[2] + "</li>";
+    if ((m = /^\\item\s*(.*)$/.exec(e))) return "<li>" + m[1] + "</li>";
+
+    if (/^\s*\\(label|ref|eqref|bibliography|centering|noindent|hline|toprule|midrule|bottomrule|includegraphics|newpage|clearpage|vfill|hfill|indent|raggedright|small|large|huge|tiny)/.test(e)) {
+      return "";
+    }
+
+    // Satır içi biçimlendirme — genel `\...` kuralından ÖNCE çalışmalı;
+    // aksi halde `\textbf{...}` satır başı olduğu için ham komut satırı düşerdi.
+    e = e.replace(/\\textbf\{([^{}]*)\}/g, "<strong>$1</strong>");
+    e = e.replace(/\\(?:textit|emph)\{([^{}]*)\}/g, "<em>$1</em>");
+    e = e.replace(/\\underline\{([^{}]*)\}/g, "<u>$1</u>");
+    e = e.replace(/\\texttt\{([^{}]*)\}/g, "<code>$1</code>");
+    e = e.replace(/\\(?:cite|citep|citet)\{([^{}]*)\}/g, "[$1]");
+    e = e.replace(/\\ref\{([^{}]*)\}/g, "[$1]");
+    e = e.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]*)\}/g, "$1");
+
+    if (/^\s*\\/.test(e)) return '<div class="cmd">' + e + "</div>";
+    return "<p>" + e + "</p>";
+  }
+
+  function convertText(src) {
+    var lines = String(src).split("\n");
+    var out = [];
+    for (var i = 0; i < lines.length; i++) out.push(convertLine(lines[i]));
+    return out.join("\n");
+  }
+
+  window.labmateSetTheme = function (bg, fg, muted, accent, border, fontSize) {
+    var r = document.documentElement.style;
+    r.setProperty("--pv-bg", bg);
+    r.setProperty("--pv-fg", fg);
+    r.setProperty("--pv-muted", muted);
+    r.setProperty("--pv-accent", accent);
+    r.setProperty("--pv-border", border);
+    r.setProperty("--pv-font-size", fontSize);
+  };
+
+  window.renderTex = function (src) {
+    var out = document.getElementById("out");
+    if (!out) return false;
+    var parts = splitMath(String(src === null || src === undefined ? "" : src));
+    var html = "", maths = [], idx = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].t === "m") {
+        html += '<span class="kx" data-i="' + idx + '"></span>';
+        maths.push(parts[i]);
+        idx++;
+      } else {
+        html += convertText(parts[i].v);
+      }
+    }
+    out.innerHTML = html;
+    var spans = out.querySelectorAll("span.kx");
+    for (var j = 0; j < spans.length; j++) {
+      var p = maths[j];
+      try {
+        katex.render(p.v, spans[j], { displayMode: p.d, throwOnError: false, strict: false });
+      } catch (err) {
+        spans[j].textContent = p.v;
+      }
+    }
+    return true;
+  };
+
+  window.labmateKatexReady =
+    ((typeof katex === "function") || (katex && typeof katex.render === "function")) &&
+    (typeof window.renderTex === "function");
+})();
+</script>
+</body>
+</html>

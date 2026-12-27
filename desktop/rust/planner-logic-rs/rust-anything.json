@@ -1,0 +1,219 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "planner_logic.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "planner-logic-rs",
+  "exports": [
+    {
+      "name": "normalize_name",
+      "file": "planner_logic.py",
+      "line": 22,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "kullanici_goreve_atanmis_mi",
+      "file": "planner_logic.py",
+      "line": 30,
+      "params": [
+        {
+          "name": "todo",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "kullanici_adi",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "kullanici_erteleme_onaylayabilir_mi",
+      "file": "planner_logic.py",
+      "line": 39,
+      "params": [
+        {
+          "name": "todo",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "experiment",
+          "ts_type": "dict | undefined",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "kullanici_adi",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "gorev_durumu_degistir",
+      "file": "planner_logic.py",
+      "line": 51,
+      "params": [
+        {
+          "name": "todo",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "yeni_durum",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "kullanici_adi",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "todo"
+      ]
+    },
+    {
+      "name": "erteleme_talebi_olustur",
+      "file": "planner_logic.py",
+      "line": 66,
+      "params": [
+        {
+          "name": "todo",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "experiment",
+          "ts_type": "dict | undefined",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "kullanici_adi",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "yeni_tarih",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "neden",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "todo"
+      ]
+    },
+    {
+      "name": "erteleme_talebini_karara_bagla",
+      "file": "planner_logic.py",
+      "line": 90,
+      "params": [
+        {
+          "name": "todo",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "experiment",
+          "ts_type": "dict | undefined",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "kullanici_adi",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "onayla",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false,
+      "mutates": [
+        "todo"
+      ]
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

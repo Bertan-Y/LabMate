@@ -1,0 +1,38 @@
+    <div id="profile-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-sm shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">account_circle</span> Profil Bilgileri
+                </h2>
+                <button onclick="toggleProfileMenu(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left">
+                <div class="flex flex-col items-center gap-3 py-4 border-b border-white/5">
+                    <div class="w-16 h-16 rounded-full bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 flex items-center justify-center text-3xl">
+                        👤
+                    </div>
+                    <div class="text-center">
+                        <h3 class="font-bold text-lg text-[#e2e8f8]" id="display-profile-fullname">Araştırmacı</h3>
+                        <p class="text-xs text-[#2dd4a8]" id="display-profile-title">-</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center py-2 border-b border-white/5">
+                        <span class="text-xs text-[#6b7394] font-bold uppercase">ORCID / Sicil:</span>
+                        <span class="text-sm text-[#e2e8f8]" id="display-profile-orcid">-</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-white/5">
+                        <span class="text-xs text-[#6b7394] font-bold uppercase">Enstitü / Kurum:</span>
+                        <span class="text-sm text-[#e2e8f8] text-right" id="display-profile-institute">-</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end mt-4">
+                    <button onclick="toggleProfileMenu(false)" class="px-5 py-2 bg-[#1e2d4a] hover:bg-[#2b3d63] text-[#e2e8f8] transition-colors rounded text-sm font-bold">Kapat</button>
+                </div>
+            </div>
+        </div>
+    </div>

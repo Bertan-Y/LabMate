@@ -1,0 +1,78 @@
+{
+  "kayitlar": [
+    {
+      "eid": "a1c4e7b902f3d5a6c8b1e4f7023d5a6c",
+      "ad": "Etil Alkol %96",
+      "miktar": 450.0,
+      "birim": "mL",
+      "skt": "2027-04-30",
+      "saklama_kosulu": "Oda Sıcaklığı",
+      "lokasyon": "Kimya Dolabı 1 / Raf A",
+      "uyari_esigi": 100.0,
+      "notlar": "Yanıcı; açık alev yok.",
+      "tarih": "2026-03-12",
+      "kapsam": "lab",
+      "sahip": "elif.demir@ornek-lab.edu.tr",
+      "proje_ids": [],
+      "bagli_projeler": [],
+      "olusturma": "2026-03-12T09:41:22",
+      "guncelleme": "2026-09-26T10:03:11"
+    },
+    {
+      "eid": "b2d5f8c013a4e6b7d9c2f50813a4e6b7",
+      "ad": "Taq Polimeraz",
+      "miktar": 125.5,
+      "birim": "µL",
+      "skt": "2026-11-15",
+      "saklama_kosulu": "-20°C",
+      "lokasyon": "Dondurucu 2 / Kutu 4",
+      "uyari_esigi": 20.0,
+      "notlar": "Çözülüp dondurma; alikotlara bölünmüş.",
+      "tarih": "2026-04-02",
+      "kapsam": "lab",
+      "sahip": "elif.demir@ornek-lab.edu.tr",
+      "proje_ids": [],
+      "bagli_projeler": [
+        "a3f9c21b7e04"
+      ],
+      "olusturma": "2026-04-02T11:05:00",
+      "guncelleme": "2026-04-02T11:05:00"
+    },
+    {
+      "eid": "c3e6a9d124b5f7c8e0d3a61924b5f7c8",
+      "ad": "Agaroz",
+      "miktar": 5000.0,
+      "birim": "mg",
+      "skt": "2027-01-31",
+      "saklama_kosulu": "Oda Sıcaklığı",
+      "lokasyon": "Kimya Dolabı 2 / Raf C",
+      "uyari_esigi": 1000.0,
+      "notlar": "Gel elektroforesi için.",
+      "tarih": "2026-05-18",
+      "kapsam": "lab",
+      "sahip": "kerem.aydin@ornek-lab.edu.tr",
+      "proje_ids": [],
+      "bagli_projeler": [],
+      "olusturma": "2026-05-18T14:20:45",
+      "guncelleme": "2026-09-20T08:12:03"
+    },
+    {
+      "eid": "d4f7b0e235c6a8d9f1e4b72a35c6a8d9",
+      "ad": "Eppendorf Tüp 1.5 mL",
+      "miktar": 300.0,
+      "birim": "adet",
+      "skt": "",
+      "saklama_kosulu": "Oda Sıcaklığı",
+      "lokasyon": "Sarf Deposu / Kasa 7",
+      "uyari_esigi": 50.0,
+      "notlar": "DNaz-free.",
+      "tarih": "2026-06-01",
+      "kapsam": "lab",
+      "sahip": "kerem.aydin@ornek-lab.edu.tr",
+      "proje_ids": [],
+      "bagli_projeler": [],
+      "olusturma": "2026-06-01T16:02:19",
+      "guncelleme": "2026-09-26T09:58:40"
+    }
+  ]
+}

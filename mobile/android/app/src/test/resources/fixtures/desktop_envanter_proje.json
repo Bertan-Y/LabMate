@@ -1,0 +1,64 @@
+{
+  "kayitlar": [
+    {
+      "eid": "e5a8c1f346d7b9e0a2f5c83b46d7b9e0",
+      "ad": "dNTP Seti",
+      "miktar": 40.0,
+      "birim": "µL",
+      "skt": "2026-12-31",
+      "saklama_kosulu": "-20°C",
+      "lokasyon": "Dondurucu 2 / PCR Kutusu",
+      "uyari_esigi": 10.0,
+      "notlar": "Bu proje için ayrıldı.",
+      "tarih": "2026-03-05",
+      "kapsam": "proje",
+      "sahip": "elif.demir@ornek-lab.edu.tr",
+      "proje_ids": [
+        "a3f9c21b7e04"
+      ],
+      "bagli_projeler": [],
+      "olusturma": "2026-03-05T10:14:07",
+      "guncelleme": "2026-09-26T11:31:52"
+    },
+    {
+      "eid": "f6b9d2a457e8c0f1b3a6d94c57e8c0f1",
+      "ad": "Astar (Primer) 10 µM",
+      "miktar": 150.0,
+      "birim": "µL",
+      "skt": "2027-03-31",
+      "saklama_kosulu": "-20°C",
+      "lokasyon": "Dondurucu 2 / PCR Kutusu",
+      "uyari_esigi": 25.0,
+      "notlar": "İleri/geri astar çifti.",
+      "tarih": "2026-03-06",
+      "kapsam": "proje",
+      "sahip": "kerem.aydin@ornek-lab.edu.tr",
+      "proje_ids": [
+        "a3f9c21b7e04"
+      ],
+      "bagli_projeler": [],
+      "olusturma": "2026-03-06T08:55:31",
+      "guncelleme": "2026-09-24T17:09:14"
+    },
+    {
+      "eid": "a7c0e3b568f9d1a2c4b7e05d68f9d1a2",
+      "ad": "Yüklenen Örnek Buffer'ı",
+      "miktar": 12.5,
+      "birim": "mL",
+      "skt": "2026-10-20",
+      "saklama_kosulu": "+4°C",
+      "lokasyon": "Buzdolabı 1 / Raf B",
+      "uyari_esigi": 5.0,
+      "notlar": "SKT yaklaşıyor.",
+      "tarih": "2026-09-01",
+      "kapsam": "proje",
+      "sahip": "elif.demir@ornek-lab.edu.tr",
+      "proje_ids": [
+        "a3f9c21b7e04"
+      ],
+      "bagli_projeler": [],
+      "olusturma": "2026-09-01T13:40:00",
+      "guncelleme": "2026-09-25T15:22:37"
+    }
+  ]
+}

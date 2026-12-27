@@ -1,0 +1,28 @@
+    <div id="guide-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);">
+        <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-4xl h-[70vh] shadow-[0_0_30px_rgba(79,219,200,0.15)] bg-[#0c1228]/95">
+            <div class="p-4 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex justify-between items-center shrink-0">
+                <h3 class="font-bold flex items-center gap-2 text-[#4fdbc8]">
+                    <span class="material-symbols-outlined text-[20px]">help</span> Kullanım Kılavuzu & Yardım
+                </h3>
+                <button onclick="showGuideModal(false)" class="text-[#b0b8d0] hover:text-[#ff5451] font-bold text-lg">✕</button>
+            </div>
+            
+            <div class="flex-1 flex overflow-hidden min-h-0">
+                <!-- Left Topic List -->
+                <div class="w-64 border-r border-[#1e2d4a] p-4 flex flex-col gap-3 overflow-y-auto shrink-0 bg-[#080e1e]/20">
+                    <input type="text" id="guide-search" oninput="debouncedFilterGuide()" placeholder="Kılavuzda ara..." class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-1.5 text-xs text-[#e2e8f8] focus:border-[#4fdbc8] outline-none transition-colors mb-2">
+                    <div id="guide-list" class="space-y-1 uv-cv">
+                        <!-- List -->
+                    </div>
+                </div>
+                <!-- Right Topic Detail -->
+                <div class="flex-1 p-6 overflow-y-auto bg-[#080e1e]/40 uv-cv" id="guide-detail">
+                    <!-- Detail -->
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-[#1e2d4a] flex justify-end bg-[#0c1228]/50 shrink-0">
+                <button onclick="showGuideModal(false)" class="px-5 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-sm font-bold">Kapat</button>
+            </div>
+        </div>
+    </div>

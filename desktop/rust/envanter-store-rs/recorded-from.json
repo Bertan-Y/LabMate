@@ -1,0 +1,1275 @@
+{
+  "unit": "core/envanter_store.py",
+  "files": 1,
+  "fingerprint": "e8b2bee299e57530",
+  "file_sha256": {
+    "core/envanter_store.py": "5ab1f49ad654d54b5e43ecc96c2315dde59602895e0ba3f465a2c0111aa5f07a"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "0ba05f1dbfb5bf0ed211813a416818830ddbe80a7178be88bf9d62ab813f0355",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Europe/Istanbul"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "tr_TR.UTF-8"
+  },
+  "cases": 902,
+  "cases_hash": "b82029ae32fccbc1",
+  "coverage": {
+    "lines": 498,
+    "reached": 131,
+    "files": [
+      {
+        "file": "core/envanter_store.py",
+        "lines": 498,
+        "reached": 131,
+        "missed": "27-28, 76-77, 82-86, 95, 104-105, 108, 111-113, 122, 126, 145, 151, 156-164, 177-181, 186-192, 197-201, 206-218, 223-231, 233-235, 237-246, 251-268, 278-284, 289-296, 298-303, 354-357, 359-379, 389-393, 395-408, 417-431, 434-456, 460-462, 465-475, 495-526, 528, 531-535, 537-547, 549-550, 555-568, 577-587, 589-595, 600-609, 614-623, 632-673, 675-680"
+      }
+    ]
+  },
+  "generated": 902,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "reach": {
+    "outcomes": 386,
+    "reached": 57,
+    "unreached": [
+      {
+        "file": "core/envanter_store.py",
+        "line": 26,
+        "column": 4,
+        "condition": "os.name == \"nt\"",
+        "never": "true"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 94,
+        "column": 8,
+        "condition": "isinstance(deger, bool)",
+        "never": "true"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 104,
+        "column": 13,
+        "condition": "except ValueError",
+        "never": "run"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 107,
+        "column": 16,
+        "condition": "varsayilan is _YOK",
+        "never": "true"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 110,
+        "column": 12,
+        "condition": "math.isfinite(sonuc)",
+        "never": "false"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 121,
+        "column": 8,
+        "condition": "isinstance(deger, str)",
+        "never": "true"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 123,
+        "column": 10,
+        "condition": "isinstance(deger, (list, tuple, set))",
+        "never": "false"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 144,
+        "column": 8,
+        "condition": "ne == \"pid\"",
+        "never": "true"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 212,
+        "column": 5,
+        "condition": "except (OSError, ValueError)",
+        "never": "run"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 240,
+        "column": 5,
+        "condition": "except BaseException",
+        "never": "run"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 243,
+        "column": 9,
+        "condition": "except OSError",
+        "never": "run"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 438,
+        "column": 9,
+        "condition": "except ValueError",
+        "never": "run"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 506,
+        "column": 9,
+        "condition": "except ValueError",
+        "never": "run"
+      }
+    ],
+    "never_evaluated": [
+      {
+        "file": "core/envanter_store.py",
+        "line": 27,
+        "column": 16,
+        "condition": "os.getenv(\"APPDATA\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 82,
+        "column": 8,
+        "condition": "isinstance(veri, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 84,
+        "column": 8,
+        "condition": "isinstance(veri, list)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 111,
+        "column": 12,
+        "condition": "varsayilan is _YOK",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 144,
+        "column": 24,
+        "condition": "sonuc == KAPSAM_LAB",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 151,
+        "column": 16,
+        "condition": "birim",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 158,
+        "column": 8,
+        "condition": "anahtar_k == anahtar_h",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 162,
+        "column": 8,
+        "condition": "carpan_k is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 162,
+        "column": 28,
+        "condition": "carpan_h is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 162,
+        "column": 48,
+        "condition": "carpan_k[0] != carpan_h[0]",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 177,
+        "column": 8,
+        "condition": "kaynak == KAPSAM_LAB",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 179,
+        "column": 8,
+        "condition": "str(kaynak or \"\").startswith(\"projeler/\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 179,
+        "column": 12,
+        "condition": "kaynak",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 188,
+        "column": 8,
+        "condition": "parcalar",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 188,
+        "column": 21,
+        "condition": "parcalar[0] == \"lab\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 190,
+        "column": 8,
+        "condition": "len(parcalar) >= 2",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 190,
+        "column": 31,
+        "condition": "parcalar[0] == \"projeler\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 199,
+        "column": 8,
+        "condition": "gercek != kok",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 199,
+        "column": 30,
+        "condition": "gercek.startswith(kok + os.sep)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 207,
+        "column": 12,
+        "condition": "os.path.isfile(dosya_yolu)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 214,
+        "column": 8,
+        "condition": "isinstance(veri, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 215,
+        "column": 16,
+        "condition": "veri.get(\"kayitlar\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 216,
+        "column": 12,
+        "condition": "isinstance(veri, list)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 218,
+        "column": 32,
+        "condition": "isinstance(k, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 224,
+        "column": 13,
+        "condition": "os.path.dirname(dosya_yolu)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 230,
+        "column": 52,
+        "condition": "k != \"kaynak\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 253,
+        "column": 19,
+        "condition": "kayit.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 254,
+        "column": 12,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 258,
+        "column": 8,
+        "condition": "os.path.isdir(proje_kok)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 261,
+        "column": 20,
+        "condition": "os.path.isfile(yol)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 264,
+        "column": 27,
+        "condition": "kayit.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 265,
+        "column": 20,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 279,
+        "column": 12,
+        "condition": "_cache is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 282,
+        "column": 8,
+        "condition": "silinmis",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 284,
+        "column": 55,
+        "condition": "k.get(\"silindi\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 289,
+        "column": 17,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 290,
+        "column": 12,
+        "condition": "temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 293,
+        "column": 8,
+        "condition": "temiz not in kayit_map",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 295,
+        "column": 8,
+        "condition": "hedef is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 298,
+        "column": 28,
+        "condition": "kayit_map[temiz].get(\"kaynak\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 301,
+        "column": 12,
+        "condition": "str(kayit.get(\"eid\") or \"\") == temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 301,
+        "column": 16,
+        "condition": "kayit.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 354,
+        "column": 12,
+        "condition": "proje_pid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 356,
+        "column": 8,
+        "condition": "kullanicinin_projeleri is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 356,
+        "column": 47,
+        "condition": "str(proje_pid) not in { str(x) for x in kullanicinin_projele...",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 362,
+        "column": 22,
+        "condition": "kayit.get(\"kaynak\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 363,
+        "column": 16,
+        "condition": "kaynak",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 365,
+        "column": 12,
+        "condition": "gorunur(kayit, proje_pid, kullanicinin_projeleri=kullanicini...",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 367,
+        "column": 21,
+        "condition": "malzeme_env_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 368,
+        "column": 20,
+        "condition": "malzeme_ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 370,
+        "column": 42,
+        "condition": "(x[0].get(\"kapsam\") or KAPSAM_PROJE) == kapsam",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 370,
+        "column": 43,
+        "condition": "x[0].get(\"kapsam\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 371,
+        "column": 12,
+        "condition": "eid_hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 373,
+        "column": 20,
+        "condition": "str(kayit.get(\"eid\") or \"\") == eid_hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 373,
+        "column": 24,
+        "condition": "kayit.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 375,
+        "column": 12,
+        "condition": "ad_hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 377,
+        "column": 20,
+        "condition": "str(kayit.get(\"ad\") or \"\").strip().casefold() == ad_hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 377,
+        "column": 24,
+        "condition": "kayit.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 393,
+        "column": 37,
+        "condition": "str(k.get(\"eid\") or \"\") == str(eid).strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 393,
+        "column": 41,
+        "condition": "k.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 395,
+        "column": 12,
+        "condition": "hedef is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 398,
+        "column": 12,
+        "condition": "dusulecek < 0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 400,
+        "column": 55,
+        "condition": "hedef.get(\"birim\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 402,
+        "column": 19,
+        "condition": "yeni < 0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 403,
+        "column": 12,
+        "condition": "kisitli",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 417,
+        "column": 12,
+        "condition": "isinstance(kayit, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 421,
+        "column": 14,
+        "condition": "kayit.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 422,
+        "column": 12,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 424,
+        "column": 11,
+        "condition": "str(kayit.get(\"eid\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 424,
+        "column": 15,
+        "condition": "kayit.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 426,
+        "column": 8,
+        "condition": "kapsam not in (KAPSAM_LAB, KAPSAM_PROJE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 427,
+        "column": 32,
+        "condition": "hedef_ad == KAPSAM_LAB",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 429,
+        "column": 8,
+        "condition": "hedef_ad != KAPSAM_LAB",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 429,
+        "column": 35,
+        "condition": "hedef_ad not in proje_ids",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 434,
+        "column": 22,
+        "condition": "kayit.get(\"guncelleme\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 435,
+        "column": 8,
+        "condition": "guncelleme",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 444,
+        "column": 22,
+        "condition": "kayit.get(\"birim\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 445,
+        "column": 20,
+        "condition": "kayit.get(\"skt\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 446,
+        "column": 31,
+        "condition": "kayit.get(\"saklama_kosulu\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 447,
+        "column": 25,
+        "condition": "kayit.get(\"lokasyon\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 449,
+        "column": 23,
+        "condition": "kayit.get(\"notlar\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 450,
+        "column": 18,
+        "condition": "str(kayit.get(\"tarih\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 450,
+        "column": 22,
+        "condition": "kayit.get(\"tarih\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 452,
+        "column": 22,
+        "condition": "kayit.get(\"sahip\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 455,
+        "column": 22,
+        "condition": "str(kayit.get(\"olusturma\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 455,
+        "column": 26,
+        "condition": "kayit.get(\"olusturma\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 456,
+        "column": 23,
+        "condition": "guncelleme",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 460,
+        "column": 19,
+        "condition": "kayit.get(\"silindi\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 461,
+        "column": 8,
+        "condition": "silindi",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 467,
+        "column": 12,
+        "condition": "_deger is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 467,
+        "column": 35,
+        "condition": "str(_deger).strip() != \"\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 470,
+        "column": 12,
+        "condition": "eid in tumunu_oku()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 495,
+        "column": 12,
+        "condition": "str(eid or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 495,
+        "column": 16,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 497,
+        "column": 45,
+        "condition": "alanlar",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 497,
+        "column": 12,
+        "condition": "isinstance(alanlar, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 500,
+        "column": 8,
+        "condition": "gasp",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 502,
+        "column": 17,
+        "condition": "guncelleme_zamani",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 503,
+        "column": 8,
+        "condition": "damga",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 510,
+        "column": 26,
+        "condition": "\"kapsam\" in alanlar",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 512,
+        "column": 16,
+        "condition": "alan not in GUNCELLE_ALANLARI",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 514,
+        "column": 16,
+        "condition": "alan in (\"miktar\", \"uyari_esigi\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 515,
+        "column": 65,
+        "condition": "alan == \"uyari_esigi\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 516,
+        "column": 18,
+        "condition": "alan == \"ad\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 517,
+        "column": 26,
+        "condition": "deger",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 518,
+        "column": 24,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 521,
+        "column": 18,
+        "condition": "alan in (\"proje_ids\", \"bagli_projeler\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 523,
+        "column": 18,
+        "condition": "alan == \"kapsam\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 524,
+        "column": 20,
+        "condition": "deger not in (KAPSAM_LAB, KAPSAM_PROJE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 531,
+        "column": 33,
+        "condition": "damga",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 533,
+        "column": 12,
+        "condition": "kapsam_degisti",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 534,
+        "column": 16,
+        "condition": "(hedef_k.get(\"kapsam\") or KAPSAM_PROJE) == KAPSAM_LAB",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 534,
+        "column": 17,
+        "condition": "hedef_k.get(\"kapsam\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 538,
+        "column": 20,
+        "condition": "pid_ilk",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 540,
+        "column": 12,
+        "condition": "yeni_yol != yol",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 543,
+        "column": 20,
+        "condition": "any(str(k.get(\"eid\") or \"\") == eid for k in diger)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 543,
+        "column": 24,
+        "condition": "str(k.get(\"eid\") or \"\") == eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 543,
+        "column": 28,
+        "condition": "k.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 544,
+        "column": 67,
+        "condition": "k != \"kaynak\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 546,
+        "column": 45,
+        "condition": "str(k.get(\"eid\") or \"\") != eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 546,
+        "column": 49,
+        "condition": "k.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 555,
+        "column": 17,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 556,
+        "column": 12,
+        "condition": "temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 560,
+        "column": 12,
+        "condition": "temiz not in kayit_map",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 562,
+        "column": 28,
+        "condition": "kayit_map[temiz].get(\"kaynak\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 564,
+        "column": 41,
+        "condition": "str(k.get(\"eid\") or \"\") != temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 564,
+        "column": 45,
+        "condition": "k.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 565,
+        "column": 12,
+        "condition": "len(kalan) == len(kayitlar)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 577,
+        "column": 17,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 578,
+        "column": 12,
+        "condition": "temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 582,
+        "column": 12,
+        "condition": "temiz not in kayit_map",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 584,
+        "column": 28,
+        "condition": "kayit_map[temiz].get(\"kaynak\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 587,
+        "column": 37,
+        "condition": "str(k.get(\"eid\") or \"\") == temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 587,
+        "column": 41,
+        "condition": "k.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 589,
+        "column": 12,
+        "condition": "hedef_k is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 604,
+        "column": 12,
+        "condition": "guvenli not in bagli",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 618,
+        "column": 12,
+        "condition": "guvenli in bagli",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 632,
+        "column": 8,
+        "condition": "kime_ait_kapsam not in (KAPSAM_LAB, KAPSAM_PROJE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 634,
+        "column": 12,
+        "condition": "isinstance(projeler, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 641,
+        "column": 43,
+        "condition": "p.get(\"envanter_migrated\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 641,
+        "column": 20,
+        "condition": "isinstance(p, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 643,
+        "column": 35,
+        "condition": "p.get(\"id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 645,
+        "column": 28,
+        "condition": "isinstance(eski, list)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 648,
+        "column": 32,
+        "condition": "k.get(\"eid\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 651,
+        "column": 24,
+        "condition": "isinstance(kayit, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 654,
+        "column": 20,
+        "condition": "eid in mevcut_eids",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 659,
+        "column": 31,
+        "condition": "kayit.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 661,
+        "column": 34,
+        "condition": "kayit.get(\"birim\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 662,
+        "column": 32,
+        "condition": "kayit.get(\"skt\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 663,
+        "column": 43,
+        "condition": "kayit.get(\"saklama_kosulu\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 664,
+        "column": 37,
+        "condition": "kayit.get(\"lokasyon\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 666,
+        "column": 35,
+        "condition": "kayit.get(\"notlar\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 667,
+        "column": 30,
+        "condition": "str(kayit.get(\"tarih\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 667,
+        "column": 34,
+        "condition": "kayit.get(\"tarih\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 669,
+        "column": 34,
+        "condition": "kayit.get(\"sahip\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 672,
+        "column": 34,
+        "condition": "str(kayit.get(\"olusturma\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 672,
+        "column": 38,
+        "condition": "kayit.get(\"olusturma\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/envanter_store.py",
+        "line": 675,
+        "column": 16,
+        "condition": "eklenen",
+        "never": "evaluated"
+      }
+    ],
+    "tried": 2659,
+    "kept": 13
+  },
+  "runtime": {
+    "program": "python3",
+    "version": "Python 3.12.3"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/envanter-store-rs",
+      "--from-tests",
+      "--",
+      "venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/test_envanter_store.py",
+      "tests/test_env_paylasim.py",
+      "-q"
+    ],
+    "cwd": "../.."
+  }
+}

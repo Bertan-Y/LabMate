@@ -1,0 +1,106 @@
+# =============================================================================
+# LabMate Monorepo — Comprehensive .gitignore
+# =============================================================================
+
+# --- Secrets, Credentials & Local Configuration (NEVER COMMIT) ---
+credentials.json
+credentials*.json
+internal_credentials.json
+client_secret*.json
+token.json
+token*.json
+ayarlar.json
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.mobileprovision
+*.enc
+google-services.json
+GoogleService-Info.plist
+.env
+.env.*
+!.env.example
+Local.xcconfig
+Config/Local.xcconfig
+
+# --- Python / Desktop ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.spec.bak
+
+# --- Rust (desktop/rust/*) ---
+**/target/
+**/*.rs.bk
+**/.rust-anything/
+**/audit.jsonl
+**/cases.jsonl
+
+# --- Android (mobile/android/) ---
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/app/.cxx/
+mobile/android/.idea/
+mobile/android/.kotlin/
+mobile/android/*.iml
+mobile/android/captures/
+mobile/android/.externalNativeBuild/
+mobile/android/.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# --- iOS / Xcode / SwiftPM (mobile/ios/) ---
+mobile/ios/.build/
+mobile/ios/.swiftpm/
+mobile/ios/DerivedData/
+mobile/ios/LabMate.xcodeproj/
+mobile/ios/*.xcworkspace/
+*.xcuserdata/
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# --- OS & Editor Artifacts ---
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.bak
+*.tmp
+*.log
+
+# --- Local Tooling / Knowledge Graph ---
+graphify-out/
+.graphifyignore

@@ -1,0 +1,156 @@
+        <div id="view-dashboard" class="view-panel flex-1 p-4 lg:p-6 overflow-y-auto relative flex flex-col">
+            
+            <div class="w-full max-w-[1600px] mx-auto flex flex-col flex-1 gap-6 relative z-10">
+                <!-- Header Stats -->
+                <div class="grid grid-cols-2 xl:grid-cols-4 gap-4 shrink-0">
+                    <div class="glass-panel p-4 rounded cyber-border">
+                        <p class="text-[#6b7394] text-xs font-bold uppercase">Toplam Dosya</p>
+                        <p class="text-2xl font-bold neon-text mt-1" id="stat-files">0</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded cyber-border">
+                        <p class="text-[#6b7394] text-xs font-bold uppercase">Bekleyen Görevler</p>
+                        <p class="text-2xl font-bold text-[#ffd166] mt-1" id="stat-tasks">0</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded cyber-border">
+                        <p class="text-[#6b7394] text-xs font-bold uppercase">Şifrelenmiş Veri</p>
+                        <p class="text-2xl font-bold text-[#2dd4a8] mt-1" id="stat-enc">100%</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded cyber-border">
+                        <p class="text-[#6b7394] text-xs font-bold uppercase">Zero-Trust Durumu</p>
+                        <p class="text-2xl font-bold text-[#4fdbc8] mt-1" id="stat-zt">Aktif</p>
+                    </div>
+                </div>
+                
+                <!-- Main Panels -->
+                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 flex-1 min-h-0">
+                    <!-- Sol Taraf (Proje Bilgileri + Dosyalar) -->
+                    <div class="xl:col-span-2 flex flex-col gap-6 min-h-0">
+                        
+                        <!-- Proje Bilgileri Kartı (Gizli Başlar) -->
+                        <div id="project-info-card" class="glass-panel rounded border border-[#1e2d4a] hidden">
+                            <div class="p-4 border-b border-[#1e2d4a] flex justify-between items-center bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)]">
+                                <h2 class="font-bold flex items-center gap-2 neon-text" id="info-project-name">📝 Proje Bilgileri</h2>
+                                <div class="relative group inline-block">
+                                    <button class="px-3 py-1.5 bg-[#111a30] border border-[#1e2d4a] text-[#b0b8d0] rounded hover:border-[#4fdbc8] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors">
+                                        Durum: <span id="info-project-status" class="text-[#4fdbc8] ml-1">Aktif</span>
+                                        <span class="text-[10px] ml-1">▼</span>
+                                    </button>
+                                    <div class="hidden group-hover:block absolute right-0 pt-1 w-32 z-50">
+                                        <div class="rounded-md shadow-lg border border-[#1e2d4a] overflow-hidden" style="background-color: #111a30;">
+                                            <button onclick="pyBackend.update_project_status('Aktif')" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors border-b border-[#1e2d4a]">Aktif</button>
+                                            <button onclick="pyBackend.update_project_status('Beklemede')" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors border-b border-[#1e2d4a]">Beklemede</button>
+                                            <button onclick="pyBackend.update_project_status('Bitti')" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors">Bitti</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-4 grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <p class="text-xs text-[#6b7394] font-bold uppercase mb-1">Başlama Tarihi</p>
+                                    <p class="text-[#e2e8f8]" id="info-project-date">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-[#6b7394] font-bold uppercase mb-1">Araştırmacılar</p>
+                                    <p class="text-[#e2e8f8] flex items-center gap-2">
+                                        <span id="info-project-researchers">-</span>
+                                        <button onclick="showShareInputModal(true)" class="w-5 h-5 rounded-full bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] flex items-center justify-center hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors" title="Paylaş">
+                                            +
+                                        </button>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dosya Yöneticisi -->
+                        <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col h-[500px]">
+                            <div class="p-4 border-b border-[#1e2d4a] flex justify-between items-center">
+                                <h2 class="font-bold flex items-center gap-2" id="workspace-title">📂 Genel Çalışma Alanı</h2>
+                                <div class="flex gap-2">
+                                    <button class="p-1.5 rounded bg-transparent hover:bg-[#1e2d4a] text-[#b0b8d0] border-none outline-none"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></button>
+                                    <button class="p-1.5 rounded bg-transparent hover:bg-[#1e2d4a] text-[#b0b8d0] border-none outline-none"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg></button>
+                                </div>
+                            </div>
+                            <div class="flex-1 p-4 overflow-y-auto">
+                                <table class="w-full text-sm text-left">
+                                    <thead class="text-xs text-[#6b7394] uppercase bg-[#111a30] border-b border-[#1e2d4a]">
+                                        <tr>
+                                            <th class="px-4 py-2">İsim</th>
+                                            <th class="px-4 py-2">Tür</th>
+                                            <th class="px-4 py-2">Proje</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="file-list">
+                                        <!-- JS tarafından doldurulacak -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Darwin AI Asistanı -->
+                    <div class="xl:col-span-1 glass-panel rounded border border-[#1e2d4a] flex flex-col h-[560px] max-h-[680px] xl:h-[calc(100vh-200px)] xl:min-h-[560px] xl:max-h-[760px] min-h-[420px] overflow-hidden">
+                        <!-- Başlık + Aktif Proje Rozeti + RAG Toggle + Temizle -->
+                        <div class="p-3.5 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.1)] flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <h2 class="font-bold flex items-center gap-1.5 neon-text text-sm shrink-0">🧠 Darwin AI</h2>
+                                <span id="chat-active-project-badge" class="text-[11px] px-2 py-0.5 rounded bg-[#111a30] border border-[#4fdbc8]/30 text-[#4fdbc8] truncate max-w-[130px]" title="Aktif proje izolasyonu">Genel</span>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <label class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-[#111a30] border border-[#1e2d4a] hover:border-[#4fdbc8]/50 cursor-pointer select-none transition-colors" title="Aktif proje RAG hafızasını kullan">
+                                    <input type="checkbox" id="chat-rag-toggle" class="accent-[#4fdbc8] w-3.5 h-3.5" checked>
+                                    <span class="text-[11px] font-semibold text-[#e2e8f8]">🧠 RAG</span>
+                                </label>
+                                <button type="button" id="btn-chat-clear" onclick="clearDarwinChat()" class="p-1 rounded bg-[#111a30] border border-[#1e2d4a] text-[#6b7394] hover:text-[#ff5451] hover:border-[#ff5451]/40 transition-colors cursor-pointer" title="Hafızayı Temizle">
+                                    <span class="text-xs">🗑️</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Sohbet Geçmişi -->
+                        <div class="flex-1 min-h-0 p-4 overflow-y-auto space-y-3" id="chat-history">
+                            <div class="bg-[#111a30] p-3 rounded-lg rounded-tl-none border border-[#1e2d4a] text-sm text-[#e2e8f8]">
+                                Merhaba! Ben Darwin AI. Aktif projeniz için onayladığınız dosyalar, notlar ve prosedürler üzerinden size nasıl yardımcı olabilirim?
+                            </div>
+                        </div>
+
+                        <!-- Darwin Düşünüyor Göstergesi -->
+                        <div id="chat-thinking-bar" class="hidden px-3 py-2 border-t border-[#1e2d4a] bg-[#0c1228]/90 flex items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-2 h-2 rounded-full bg-[#4fdbc8] animate-ping shrink-0"></span>
+                                <span id="chat-thinking-text" class="text-xs text-[#4fdbc8] truncate">Darwin düşünüyor...</span>
+                            </div>
+                            <button type="button" onclick="cancelDarwinChat()" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-[rgba(255,84,81,0.12)] border border-[#ff5451]/40 text-[#ff5451] hover:bg-[#ff5451] hover:text-white transition-colors cursor-pointer shrink-0">
+                                İptal
+                            </button>
+                        </div>
+
+                        <!-- 📎 Onaylı Dosyalar Seçici Çubuğu -->
+                        <div class="border-t border-[#1e2d4a] bg-[#0c1228]/80 px-3 py-2 space-y-2 shrink-0">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5 flex-wrap min-w-0 flex-1" id="chat-approved-chips">
+                                    <span class="text-[11px] text-[#6b7394] flex items-center gap-1">📎 Onaylı Dosyalar: Yok</span>
+                                </div>
+                                <button type="button" id="btn-chat-files-toggle" onclick="toggleChatFilePicker()" class="px-2 py-1 rounded text-[11px] font-semibold bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] hover:bg-[rgba(79,219,200,0.2)] transition-colors cursor-pointer shrink-0">
+                                    + Dosya Onayla
+                                </button>
+                            </div>
+                            <!-- Açılır Dosya Seçici -->
+                            <div id="chat-file-picker" class="hidden max-h-32 overflow-y-auto bg-[#111a30] border border-[#1e2d4a] rounded p-2 space-y-1">
+                                <p class="text-[11px] text-[#6b7394] text-center py-1">Aktif proje dosyası bulunamadı.</p>
+                            </div>
+                        </div>
+
+                        <!-- Kullanım Çubuğu -->
+                        <div id="chat-usage-bar" class="px-3 pt-2 shrink-0">
+                            <div id="chat-usage-text" class="text-[11px] text-[#6b7394]">Kullanım: henüz veri yok</div>
+                            <div class="h-1 mt-1 rounded bg-[#1e2d4a] overflow-hidden"><div id="chat-usage-progress" class="h-full bg-[#4fdbc8] transition-all" style="width:0%"></div></div>
+                        </div>
+                        <!-- Mesaj Girişi -->
+                        <div class="p-3 border-t border-[#1e2d4a] flex items-end gap-2 shrink-0">
+                            <textarea id="chat-input" rows="1" placeholder="Darwin AI'a sor..." class="flex-1 bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8] transition-colors resize-none overflow-y-auto leading-snug max-h-[84px]"></textarea>
+                            <button type="button" id="btn-chat-send" onclick="sendChat()" class="bg-[#4fdbc8] text-[#0a2a26] font-bold px-3 py-2 rounded hover:brightness-110 transition-all cursor-pointer">➤</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LabMate</string>
+    <string name="home_title">LABMATE PROJELER</string>
+    <string name="app_version">V2.0.0 Premium</string>
+    <string name="search_projects">Projelerde ara...</string>
+    <string name="no_projects_found">Proje Bulunamadı</string>
+    <string name="create_new_project">Yeni Proje Oluştur</string>
+    <string name="enter_project_name">Projeniz için bir isim girin:</string>
+    <string name="project_name_hint">Örn: Genetik Araştırma</string>
+    <string name="create">Oluştur</string>
+    <string name="cancel">İptal</string>
+    <string name="project_start_date">Başlangıç: %s</string>
+    <string name="files_count">%d Dosya</string>
+    <string name="progress_summary">%1$d/%2$d tamamlandı · %3$d%%</string>
+    <string name="pending_tasks_count">%1$d bekleyen görev</string>
+    <string name="logs">Loglar</string>
+    <string name="settings">Ayarlar</string>
+
+    <!-- Editor -->
+    <string name="viewer">Görüntüleyici</string>
+    <string name="editor">Düzenleyici</string>
+    <string name="read_only">Salt Okunur</string>
+    <string name="image_viewer">Görsel Görüntüleyici</string>
+    <string name="edit">Düzenle</string>
+    <string name="save_changes">DEĞİŞİKLİKLERİ KAYDET</string>
+    <string name="editable">Düzenlenebilir</string>
+    <string name="read_only_view">Salt Okunur Görüntüleme</string>
+    <string name="insert_citation">Referans Ekle</string>
+    <string name="select_citation">Eklenecek referansı seçin:</string>
+    <string name="no_citations_found">Projeye ait .bib dosyası bulunamadı.</string>
+
+    <!-- File Tab -->
+    <string name="files">DOSYALAR</string>
+    <string name="search_folder">Bulunduğun klasörde ara...</string>
+    <string name="root_directory">Kök Dizin</string>
+    <string name="go_back">Geri Dön (%s)</string>
+    <string name="create_folder">Klasör Oluştur</string>
+    <string name="add_file">Dosya Ekle</string>
+    <string name="folder_name">Klasör Adı</string>
+    <string name="rename">Yeniden Adlandır</string>
+    <string name="move">Taşı</string>
+    <string name="delete">Sil</string>
+    <string name="new_name">Yeni İsim</string>
+    <string name="save">Kaydet</string>
+    <string name="anomaly_detected_count">Olası anomali/hata tespit edildi (%d adet)</string>
+    <string name="raw_view">Ham Metin</string>
+    <string name="table_view">Tablo Görünümü</string>
+    <string name="markdown_preview">Markdown Önizleme</string>
+    <string name="version_history">Versiyon Geçmişi</string>
+    <string name="select_version_restore">Geri dönmek istediğiniz versiyonu seçin:</string>
+    <string name="file_restored">Dosya geri yüklendi.</string>
+    <string name="close">Kapat</string>
+    <string name="no_table_data">Tablo verisi bulunamadı.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">AYARLAR</string>
+    <string name="appearance">GÖRÜNÜM</string>
+    <string name="dark_theme">Koyu Tema</string>
+    <string name="dark_theme_desc">Uygulama genelinde koyu renkleri kullan</string>
+    <string name="project_actions">PROJE İŞLEMLERİ</string>
+    <string name="join_project">Projeye Katıl</string>
+    <string name="join_project_desc">Şifre ile bir başkasının projesine dahil ol</string>
+    <string name="project_encryption">Proje Şifreleme</string>
+    <string name="project_encryption_desc">Yeni projeler AES-256-GCM ile şifrelensin</string>
+    <string name="sharing_settings">Proje Paylaşım Ayarları</string>
+    <string name="sharing_settings_desc">Varsayılan paylaşım ve şifreleme ayarları</string>
+    <string name="account_cloud">HESAP VE BULUT</string>
+    <string name="connect_drive">Google Drive\'a Bağlan</string>
+    <string name="connect_drive_desc">Dosyaları senkronize etmek için giriş yap</string>
+    <string name="drive_connected">Google Drive Bağlı</string>
+    <string name="account_info">Hesap: %s</string>
+    <string name="unknown">Bilinmiyor</string>
+    <string name="logout">Çıkış Yap</string>
+    <string name="logout_desc">Drive bağlantısını kes ve oturumu kapat</string>
+    <string name="join_project_prompt">Paylaşılan proje kodunu/şifresini girin:</string>
+    <string name="join_project_hint">Örn: LAB-123-ABC</string>
+    <string name="join">Katıl</string>
+
+    <string name="language">Dil</string>
+    <string name="turkish">Türkçe</string>
+    <string name="english">İngilizce</string>
+    <string name="dark_mode">Karanlık Mod</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="connect">Bağlan</string>
+    <string name="disconnect">Bağlantıyı Kes</string>
+
+    <string name="tab_files">Dosyalar</string>
+    <string name="tab_samples">Örnekler</string>
+    <string name="tab_notebook">Lab Defteri</string>
+    <string name="tab_experiments">Deneyler</string>
+    <string name="tab_procedures">Prosedürler</string>
+    <string name="tab_tasks">Görevler</string>
+    <string name="tab_inventory">Lab Envanteri</string>
+    <!-- Faz 10d — Prosedür paylaşımı / kopyalama -->
+    <string name="share_copy_to_project">Başka Projeye Kopyala</string>
+    <string name="share_copy_title">Prosedürü Başka Projeye Kopyala</string>
+    <string name="share_select_targets">Sahip olduğunuz veya katıldığınız hedef projeleri seçin:</string>
+    <string name="share_no_targets">Kopyalanabilecek başka proje bulunamadı.</string>
+    <string name="share_procedure_count">%d prosedür</string>
+    <string name="share_selected_count">%d proje seçildi</string>
+    <string name="share_confirm">Kopyala (%d)</string>
+    <string name="share_cancel">Vazgeç</string>
+    <string name="share_result_title">Kopyalama Sonucu</string>
+    <string name="share_result_success">%d projeye kopyalandı</string>
+    <string name="share_result_none">Prosedür hiçbir projeye kopyalanamadı.</string>
+    <string name="share_skip_proje_bulunamadi">Proje bulunamadı</string>
+    <string name="share_skip_kendine">Kendine kopyalanamaz</string>
+    <string name="share_skip_gecersiz">Geçersiz hedef</string>
+    <string name="share_skip_uye">Bu projenin üyesi değilsiniz</string>
+    <string name="share_skip_bozuk">Prosedür listesi bozuk</string>
+    <string name="share_skip_hata">Hata</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_yapilacaklar_label">Yapılacaklar</string>
+    <string name="widget_projeler_label">Projeler</string>
+    <string name="widget_ornek_tara_label">Örnek Tara</string>
+    <string name="widget_gorev_yok">Henüz görev yok</string>
+    <string name="widget_proje_yok">Henüz proje yok</string>
+</resources>

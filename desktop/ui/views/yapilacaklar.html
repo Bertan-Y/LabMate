@@ -1,0 +1,63 @@
+        <div id="view-yapilacaklar" class="view-panel hidden flex-1 p-4 lg:p-6 overflow-y-auto relative flex flex-col">
+            
+            <div class="w-full max-w-[1600px] mx-auto gap-6 relative z-10 flex flex-col flex-1">
+                <!-- Header -->
+                <div class="glass-panel p-4 rounded cyber-border flex justify-between items-center shrink-0 relative z-50">
+                    <h2 class="font-bold flex items-center gap-2 text-lg text-[#e2e8f8]">
+                        <span class="material-symbols-outlined text-[#4fdbc8]">check_circle</span> 
+                        <span id="yapilacaklar-title">Yapılacaklar</span>
+                    </h2>
+                    <div class="flex gap-2">
+                        <button onclick="toggleYapilacaklarModal(true)" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.3)] transition-colors text-sm flex items-center gap-2 relative group overflow-hidden">
+                            <span class="material-symbols-outlined text-sm relative z-10">add</span>
+                            <span class="font-bold tracking-wider relative z-10">YENİ GÖREV</span>
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 shrink-0">
+                    <div class="glass-panel p-4 rounded cyber-border border-l-4 border-l-[#3b82f6]">
+                        <p class="text-xs text-[#6b7394] font-bold uppercase mb-1">Toplam Görev</p>
+                        <p class="text-2xl font-bold text-[#e2e8f8]" id="yap-stat-total">0</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded cyber-border border-l-4 border-l-[#10b981]">
+                        <p class="text-xs text-[#6b7394] font-bold uppercase mb-1">Tamamlanan</p>
+                        <p class="text-2xl font-bold text-[#e2e8f8]" id="yap-stat-done">0</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded cyber-border border-l-4 border-l-[#ef4444]">
+                        <p class="text-xs text-[#6b7394] font-bold uppercase mb-1">Gecikmiş</p>
+                        <p class="text-2xl font-bold text-[#e2e8f8]" id="yap-stat-late">0</p>
+                    </div>
+                    <div class="glass-panel p-4 rounded cyber-border border-l-4 border-l-[#f59e0b]">
+                        <p class="text-xs text-[#6b7394] font-bold uppercase mb-1">Bekleyen</p>
+                        <p class="text-2xl font-bold text-[#e2e8f8]" id="yap-stat-pending">0</p>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
+                    <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)]">
+                        <input type="text" id="yapilacaklar-search" placeholder="🔍 Görevlerde ara..." oninput="debouncedRenderYapilacaklar()" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                    </div>
+                    <div class="flex-1 p-0 overflow-y-auto pb-32">
+                        <table class="w-full text-left text-sm whitespace-nowrap">
+                            <thead class="sticky top-0 bg-[#0c1228] z-20">
+                                <tr class="text-[#6b7394] uppercase text-xs">
+                                    <th class="p-4 font-bold w-12 text-center">Durum</th>
+                                    <th class="p-4 font-bold">Görev</th>
+                                    <th class="p-4 font-bold">Deney</th>
+                                    <th class="p-4 font-bold">Plan Tarihi</th>
+                                    <th class="p-4 font-bold">Atanan / Yapan</th>
+                                    <th class="p-4 font-bold w-16 text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-yapilacaklar-list" class="divide-y divide-[#1e2d4a]">
+                                <!-- JS injects here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>

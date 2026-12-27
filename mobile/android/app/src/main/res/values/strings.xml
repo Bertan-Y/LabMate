@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LabMate</string>
+    <string name="home_title">LABMATE PROJECTS</string>
+    <string name="app_version">V2.0.0 Premium</string>
+    <string name="search_projects">Search projects...</string>
+    <string name="no_projects_found">No Projects Found</string>
+    <string name="create_new_project">Create New Project</string>
+    <string name="enter_project_name">Enter a name for your project:</string>
+    <string name="project_name_hint">Ex: Genetic Research</string>
+    <string name="create">Create</string>
+    <string name="cancel">Cancel</string>
+    <string name="project_start_date">Started: %s</string>
+    <string name="files_count">%d Files</string>
+    <string name="progress_summary">%1$d/%2$d completed · %3$d%%</string>
+    <string name="pending_tasks_count">%1$d pending tasks</string>
+    <string name="logs">Logs</string>
+    <string name="settings">Settings</string>
+
+    <!-- Editor -->
+    <string name="viewer">Viewer</string>
+    <string name="editor">Editor</string>
+    <string name="read_only">Read-Only</string>
+    <string name="image_viewer">Image Viewer</string>
+    <string name="edit">Edit</string>
+    <string name="save_changes">SAVE CHANGES</string>
+    <string name="editable">Editable</string>
+    <string name="read_only_view">Read-Only Viewing</string>
+    <string name="insert_citation">Insert Citation</string>
+    <string name="select_citation">Select a reference to insert:</string>
+    <string name="no_citations_found">No .bib files found in project.</string>
+
+    <!-- File Tab -->
+    <string name="files">FILES</string>
+    <string name="search_folder">Search in current folder...</string>
+    <string name="root_directory">Root Directory</string>
+    <string name="go_back">Go Back (%s)</string>
+    <string name="create_folder">Create Folder</string>
+    <string name="add_file">Add File</string>
+    <string name="folder_name">Folder Name</string>
+    <string name="rename">Rename</string>
+    <string name="move">Move</string>
+    <string name="delete">Delete</string>
+    <string name="new_name">New Name</string>
+    <string name="save">Save</string>
+    <string name="anomaly_detected_count">Potential anomaly/error detected (%d items)</string>
+    <string name="raw_view">Raw Text</string>
+    <string name="table_view">Table View</string>
+    <string name="markdown_preview">Markdown Preview</string>
+    <string name="version_history">Version History</string>
+    <string name="select_version_restore">Select the version you want to restore:</string>
+    <string name="file_restored">File restored.</string>
+    <string name="close">Close</string>
+    <string name="no_table_data">No table data found.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">SETTINGS</string>
+    <string name="appearance">APPEARANCE</string>
+    <string name="dark_theme">Dark Theme</string>
+    <string name="dark_theme_desc">Use dark colors throughout the app</string>
+    <string name="project_actions">PROJECT ACTIONS</string>
+    <string name="join_project">Join Project</string>
+    <string name="join_project_desc">Join someone else\'s project with a password</string>
+    <string name="project_encryption">Project Encryption</string>
+    <string name="project_encryption_desc">New projects will be encrypted with AES-256-GCM</string>
+    <string name="sharing_settings">Project Sharing Settings</string>
+    <string name="sharing_settings_desc">Default sharing and encryption settings</string>
+    <string name="account_cloud">ACCOUNT AND CLOUD</string>
+    <string name="connect_drive">Connect to Google Drive</string>
+    <string name="connect_drive_desc">Sign in to sync files</string>
+    <string name="drive_connected">Google Drive Connected</string>
+    <string name="account_info">Account: %s</string>
+    <string name="unknown">Unknown</string>
+    <string name="logout">Log Out</string>
+    <string name="logout_desc">Disconnect Drive and sign out</string>
+    <string name="join_project_prompt">Enter shared project code/password:</string>
+    <string name="join_project_hint">Ex: LAB-123-ABC</string>
+    <string name="join">Join</string>
+
+    <string name="language">Language</string>
+    <string name="turkish">Turkish</string>
+    <string name="english">English</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="google_drive">Google Drive</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+
+    <string name="tab_files">Files</string>
+    <string name="tab_samples">Samples</string>
+    <string name="tab_notebook">Lab Notebook</string>
+    <string name="tab_experiments">Experiments</string>
+    <string name="tab_procedures">Procedures</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_inventory">Lab Inventory</string>
+    <!-- Faz 10d — Procedure share / copy -->
+    <string name="share_copy_to_project">Copy to Another Project</string>
+    <string name="share_copy_title">Copy Procedure to Another Project</string>
+    <string name="share_select_targets">Select the target projects you own or participate in:</string>
+    <string name="share_no_targets">No other project is available to copy into.</string>
+    <string name="share_procedure_count">%d procedures</string>
+    <string name="share_selected_count">%d project(s) selected</string>
+    <string name="share_confirm">Copy (%d)</string>
+    <string name="share_cancel">Cancel</string>
+    <string name="share_result_title">Copy Result</string>
+    <string name="share_result_success">Copied to %d project(s)</string>
+    <string name="share_result_none">The procedure could not be copied to any project.</string>
+    <string name="share_skip_proje_bulunamadi">Project not found</string>
+    <string name="share_skip_kendine">Cannot be copied into itself</string>
+    <string name="share_skip_gecersiz">Invalid target</string>
+    <string name="share_skip_uye">You are not a member of this project</string>
+    <string name="share_skip_bozuk">Procedure list is corrupt</string>
+    <string name="share_skip_hata">Error</string>
+
+    <!-- Home screen widgets -->
+    <string name="widget_yapilacaklar_label">Tasks</string>
+    <string name="widget_projeler_label">Projects</string>
+    <string name="widget_ornek_tara_label">Scan Sample</string>
+    <string name="widget_timer_label">Active Timer</string>
+    <string name="widget_calc_label">Quick Calc</string>
+    <string name="widget_today_label">Today</string>
+    <string name="widget_gorev_yok">No tasks yet</string>
+    <string name="widget_proje_yok">No projects yet</string>
+</resources>

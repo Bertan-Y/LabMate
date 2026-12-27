@@ -1,0 +1,25 @@
+        <div id="emergency-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+            <div class="glass-panel-2 rounded-lg border border-[#ff5451]/50 flex flex-col overflow-hidden w-full max-w-md shadow-[0_0_30px_rgba(255,84,81,0.2)]">
+                <div class="p-4 border-b border-white/5 bg-[#ff5451]/10 flex justify-between items-center shrink-0">
+                    <h2 class="font-headline-md text-[18px] text-[#ff5451] flex items-center gap-2 font-bold">
+                        <span class="text-xl">⚠️</span> ACİL DURUM
+                    </h2>
+                    <button onclick="toggleEmergencyModal(false)" class="bg-[#ff5451] text-white rounded p-1 hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-xl font-bold">close</span>
+                    </button>
+                </div>
+                <div class="p-4 flex flex-col gap-4 bg-[#080e1e]/90">
+                    <div>
+                        <label class="block text-[#e2e8f8] text-xs font-bold mb-2">Acil Durum</label>
+                        <input type="text" id="emergency-type" class="w-full bg-[#111a30] border border-[#ff5451]/30 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#ff5451] text-[#e2e8f8]" placeholder="Acil durum tipini girin...">
+                    </div>
+                    <div>
+                        <label class="block text-[#e2e8f8] text-xs font-bold mb-2">Açıklama (Zorunlu)</label>
+                        <textarea id="emergency-desc" rows="3" class="w-full bg-[#111a30] border border-[#ff5451]/30 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#ff5451] text-[#e2e8f8]" placeholder="Durumu açıklayın..."></textarea>
+                    </div>
+                    <button onclick="submitEmergency()" class="w-full py-2 bg-[#ff5451] text-white font-bold rounded shadow-[0_0_15px_rgba(255,84,81,0.4)] hover:shadow-[0_0_25px_rgba(255,84,81,0.6)] transition-all">
+                        TÜM ÜYELERE BİLDİR
+                    </button>
+                </div>
+            </div>
+        </div>

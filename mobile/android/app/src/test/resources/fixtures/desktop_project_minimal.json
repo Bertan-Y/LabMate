@@ -1,0 +1,20 @@
+{
+    "id": "b7c1d4e9f023",
+    "ad": "Yeni Proje",
+    "baslangic": "2026-09-26",
+    "arastirmacilar": "Dr. Elif Demir",
+    "drive_id": "",
+    "dosyalar": [],
+    "todo_list": [],
+    "lab_defteri": [],
+    "prosedur_listesi": [],
+    "islem_gecmisi": [],
+    "uyeler": [
+        {
+            "ad": "Elif Demir",
+            "unvan": "Dr.",
+            "email": null,
+            "rol": "owner"
+        }
+    ]
+}

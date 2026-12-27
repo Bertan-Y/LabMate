@@ -1,0 +1,28 @@
+    <div id="run-pros-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/80">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-2xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">play_circle</span> <span id="run-pros-ad">Prosedür Çalıştırma</span>
+                </h2>
+                <button onclick="prosRunKapat()" class="bg-[#ff5451] text-white p-1.5 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-lg font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-5 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <div id="run-pros-malzeme" class="flex flex-wrap gap-2 text-xs"></div>
+                <div>
+                    <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-2">Tamamlanan Adımlar</h3>
+                    <div id="run-pros-tamam" class="space-y-1"></div>
+                </div>
+                <div class="border-t border-[#1e2d4a] pt-4">
+                    <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-2">Aktif Adım</h3>
+                    <div id="run-pros-aktif"></div>
+                </div>
+                <div id="run-pros-ozet" class="hidden"></div>
+            </div>
+            <div class="p-4 border-t border-white/5 bg-[#0c1228] flex justify-end gap-3 shrink-0">
+                <button id="run-pros-ilerlet" onclick="prosRunIlerlet()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">İlerlet</button>
+                <button onclick="prosRunKapat()" class="px-4 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-sm font-bold border-none">Kapat</button>
+            </div>
+        </div>
+    </div>

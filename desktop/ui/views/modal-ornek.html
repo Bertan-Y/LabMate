@@ -1,0 +1,113 @@
+        <div id="ornek-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+            <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-2xl shadow-[0_0_30px_rgba(79,219,200,0.15)] max-h-[90vh]">
+                <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                    <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                        <span class="material-symbols-outlined text-[#4fdbc8]">science</span> <span id="ornek-modal-title">Örnek Kaydı</span>
+                    </h2>
+                    <button onclick="toggleOrnekModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-xl font-bold">close</span>
+                    </button>
+                </div>
+                <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto">
+                    <input type="hidden" id="ornek-id">
+                    
+                    <!-- Basic Info -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Örnek Adı/ID *</label>
+                            <input type="text" id="ornek-ad" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                        <div class="col-span-2 md:col-span-1">
+                            <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Örnek Kodu</label>
+                            <input type="text" id="ornek-kod" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: SMPL-001">
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Tipi</label>
+                            <select id="ornek-tip" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                <option value="Bilinmeyen">Bilinmeyen</option>
+                                <option value="Kan">Kan</option>
+                                <option value="Doku">Doku</option>
+                                <option value="Plazma">Plazma</option>
+                                <option value="İdrar">İdrar</option>
+                                <option value="DNA/RNA">DNA/RNA</option>
+                                <option value="Protein">Protein</option>
+                                <option value="Diğer">Diğer</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2">
+                            <div class="flex-1">
+                                <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Miktar</label>
+                                <input type="text" id="ornek-miktar" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div class="w-24">
+                                <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Birim</label>
+                                <select id="ornek-birim" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-2 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                    <option value="µL">µL</option>
+                                    <option value="mL">mL</option>
+                                    <option value="L">L</option>
+                                    <option value="mg">mg</option>
+                                    <option value="g">g</option>
+                                    <option value="kg">kg</option>
+                                    <option value="adet">adet</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Saklama Koşulu</label>
+                            <select id="ornek-saklama" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                <option value="Oda Sıcaklığı">Oda Sıcaklığı</option>
+                                <option value="+4°C">+4°C</option>
+                                <option value="-20°C">-20°C</option>
+                                <option value="-80°C">-80°C</option>
+                                <option value="Sıvı Azot">Sıvı Azot</option>
+                                <option value="Belirtilmemiş" selected>Belirtilmemiş</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Lokasyon</label>
+                            <input type="text" id="ornek-lokasyon" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Dinamik Ölçümler -->
+                    <div class="mt-2 pt-4 border-t border-[#1e2d4a]">
+                        <h3 class="text-sm font-bold text-[#00d4aa] mb-3">── Dinamik Ölçümler ──</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">pH</label>
+                                <input type="text" id="ornek-ph" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Tuzluluk</label>
+                                <input type="text" id="ornek-tuzluluk" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Sıcaklık</label>
+                                <input type="text" id="ornek-sicaklik" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">% Oksijen</label>
+                                <input type="text" id="ornek-oksijen" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notlar -->
+                    <div class="mt-2 pt-4 border-t border-[#1e2d4a]">
+                        <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Notlar</label>
+                        <textarea id="ornek-not" rows="3" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-3 mt-4">
+                        <button onclick="toggleOrnekModal(false)" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">İptal</button>
+                        <button onclick="submitOrnek()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+                    </div>
+                </div>
+            </div>
+        </div>

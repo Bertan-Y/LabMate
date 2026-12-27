@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Metin Hizalama"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Yatay:"
+            android:layout_marginTop="8dp" />
+        <Spinner
+            android:id="@+id/spinnerHorizontalAlign"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dikey:"
+            android:layout_marginTop="8dp" />
+        <Spinner
+            android:id="@+id/spinnerVerticalAlign"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Girinti:"
+            android:layout_marginTop="8dp" />
+        <EditText
+            android:id="@+id/etIndent"
+            android:layout_width="60dp"
+            android:layout_height="wrap_content"
+            android:inputType="number"
+            android:text="0" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#DDDDDD"
+            android:layout_marginVertical="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Metin Kontrolü"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/cbWrapText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Metni kaydır" />
+
+        <CheckBox
+            android:id="@+id/cbShrinkToFit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Küçült sığdır" />
+
+        <CheckBox
+            android:id="@+id/cbMergeCells"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Hücreleri birleştir" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="#DDDDDD"
+            android:layout_marginVertical="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Yönlendirme"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Derece:" />
+            <EditText
+                android:id="@+id/etRotation"
+                android:layout_width="60dp"
+                android:layout_height="wrap_content"
+                android:inputType="numberSigned"
+                android:text="0" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

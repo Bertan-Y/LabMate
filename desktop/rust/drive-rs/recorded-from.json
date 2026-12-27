@@ -1,0 +1,4004 @@
+{
+  "unit": "core/drive.py",
+  "files": 4,
+  "fingerprint": "8e04c8932176c7fb",
+  "file_sha256": {
+    "core/drive.py": "a890737f1283c053b832a6698f3eebff5182994a96c5179c17120d2ad3a4411e",
+    "core/uyeler.py": "abfb15fff3aab46d6f415336e1f19ab4c4b43da13a11fcc06e381eb254a5547f",
+    "encryption.py": "958c39d5ab1b3061e337647353fc1a17227e0e7e28e829cf7e3d6e23c3a8347c",
+    "zero_trust.py": "0f1b65d4fdb1e01d1e1583a6f88e1afa26fa6d40ca6336c2cb5813611577c173"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "0ba05f1dbfb5bf0ed211813a416818830ddbe80a7178be88bf9d62ab813f0355",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Europe/Istanbul"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "tr_TR.UTF-8"
+  },
+  "cases": 4981,
+  "cases_hash": "3584afa76ac5a976",
+  "coverage": {
+    "lines": 1669,
+    "reached": 406,
+    "files": [
+      {
+        "file": "core/drive.py",
+        "lines": 1669,
+        "reached": 406,
+        "missed": "19-20, 98, 135, 190, 200-202, 205-210, 219, 221-224, 237-239, 242-251, 256-258, 260-268, 270-272, 340, 357-358, 364, 411, 413, 417, 419, 434-442, 461-462, 472, 633-634, 686-687, 690-691, 695-697, 701-710, 712-717, 719-724, 726-740, 751-752, 754, 758, 760-768, 770-771, 775-777, 781, 785-790, 793-799, 802-805, 815-825, 828-829, 834-835, 844-848, 852-862, 866-869, 879-888, 899-907, 909-913, 915-917, 919, 922-936, 938, 947-958, 961, 963-964, 966-967, 969, 971-975, 978-980, 984-987, 989-1010, 1012-1036, 1038-1047, 1050, 1052-1058, 1061-1077, 1080-1089, 1097-1100, 1103-1109, 1111-1112, 1114-1128, 1131-1148, 1151-1155, 1157-1180, 1197-1200, 1203-1215, 1217-1221, 1223-1229, 1233-1245, 1247-1257, 1259-1261, 1263-1278, 1281-1335, 1337-1339, 1347-1352, 1355-1364, 1385-1393, 1397-1399, 1401-1411, 1414-1416, 1418-1426, 1430-1445, 1447-1449, 1451-1458, 1460-1463, 1478, 1480-1485, 1487-1490, 1492, 1494, 1505-1516, 1530-1542, 1551-1556, 1559-1560, 1562, 1568-1572, 1575-1576, 1579-1582, 1585-1587, 1589, 1593-1597, 1599-1604, 1606-1612, 1614-1617, 1619-1629, 1631-1637, 1640-1656, 1666-1674, 1676-1680, 1682-1684, 1686-1699, 1701, 1705-1713, 1715-1719, 1721-1723, 1725-1738, 1740, 1743-1753, 1755-1760, 1762, 1764-1772, 1774-1796, 1798-1818, 1822-1840, 1843-1848, 1850-1862, 1864-1873, 1876-1885, 1887-1901, 1904-1909, 1912-1922, 1924-1941, 1944-1964, 1976-1979, 1982-1989, 1991-2004, 2007-2017, 2020-2031, 2051-2053, 2056-2058, 2060-2075, 2077-2087, 2089-2091, 2093, 2096-2107, 2109, 2112-2124, 2127-2139, 2142-2159, 2164-2167, 2169-2175, 2177-2180, 2182-2189, 2191-2204, 2208-2223, 2227-2228, 2230-2238, 2240-2249, 2253-2278"
+      }
+    ]
+  },
+  "generated": 4981,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "reach": {
+    "outcomes": 1246,
+    "reached": 245,
+    "unreached": [
+      {
+        "file": "core/drive.py",
+        "line": 19,
+        "column": 1,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 74,
+        "column": 32,
+        "condition": "e.get(\"is_deleted\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 82,
+        "column": 32,
+        "condition": "e.get(\"is_deleted\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 82,
+        "column": 74,
+        "condition": "k in deleted",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 86,
+        "column": 20,
+        "condition": "k in order",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 97,
+        "column": 16,
+        "condition": "isinstance(p, dict)",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 99,
+        "column": 20,
+        "condition": "p.get(\"_deleted_file_ids\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 100,
+        "column": 20,
+        "condition": "p.get(\"deleted_file_ids\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 134,
+        "column": 16,
+        "condition": "isinstance(p, dict)",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 187,
+        "column": 9,
+        "condition": "entry.get(\"id\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 188,
+        "column": 8,
+        "condition": "k in (None, \"\")",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 199,
+        "column": 12,
+        "condition": "v is not None",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 201,
+        "column": 5,
+        "condition": "except (TypeError, ValueError)",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 204,
+        "column": 8,
+        "condition": "isinstance(sg, str)",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 209,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 218,
+        "column": 16,
+        "condition": "isinstance(p, dict)",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 220,
+        "column": 19,
+        "condition": "p.get(\"deleted_procedure_ids\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 233,
+        "column": 74,
+        "condition": "str(x).strip()",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 254,
+        "column": 16,
+        "condition": "isinstance(entry, dict)",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 314,
+        "column": 31,
+        "condition": "merged[k] in (None, \"\", [], {})",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 335,
+        "column": 49,
+        "condition": "base.get(\"procedures\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 335,
+        "column": 17,
+        "condition": "base.get(\"prosedur_listesi\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 336,
+        "column": 51,
+        "condition": "other.get(\"procedures\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 336,
+        "column": 18,
+        "condition": "other.get(\"prosedur_listesi\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 339,
+        "column": 8,
+        "condition": "\"procedures\" in base",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 339,
+        "column": 32,
+        "condition": "\"procedures\" in other",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 357,
+        "column": 5,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 363,
+        "column": 12,
+        "condition": "is_usable_local_path(path)",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 409,
+        "column": 18,
+        "condition": "entry.get(\"storage_policy\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 410,
+        "column": 8,
+        "condition": "policy in LOCAL_MARK_STORAGE_POLICIES",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 412,
+        "column": 8,
+        "condition": "policy == \"FORCE_CLOUD\"",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 416,
+        "column": 12,
+        "condition": "val is True",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 418,
+        "column": 12,
+        "condition": "isinstance(val, str)",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 432,
+        "column": 8,
+        "condition": "dt is None",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 436,
+        "column": 5,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 441,
+        "column": 5,
+        "condition": "except OSError",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 452,
+        "column": 8,
+        "condition": "os.name != \"nt\"",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 453,
+        "column": 50,
+        "condition": "path[0].isalpha()",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 461,
+        "column": 5,
+        "condition": "except (OSError, ValueError)",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 471,
+        "column": 8,
+        "condition": "is_usable_local_path(path)",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 477,
+        "column": 20,
+        "condition": "base in (\".\", \"..\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 509,
+        "column": 28,
+        "condition": "m > best",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 614,
+        "column": 64,
+        "condition": "isinstance(e, dict)",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 617,
+        "column": 19,
+        "condition": "girdi.get(\"ad\")",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 622,
+        "column": 40,
+        "condition": "str(e.get(\"pid\") or \"\") == pid",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 622,
+        "column": 44,
+        "condition": "e.get(\"pid\")",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 632,
+        "column": 29,
+        "condition": "hedef[\"rol\"] != mevcut.get(\"rol\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 651,
+        "column": 23,
+        "condition": "u.get(\"ad\")",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 653,
+        "column": 24,
+        "condition": "u.get(\"rol\")",
+        "never": "false"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 682,
+        "column": 32,
+        "condition": "mevcut_govde.get(\"uyeler\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 683,
+        "column": 36,
+        "condition": "yeni_govde.get(\"uyeler\")",
+        "never": "true"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 798,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 847,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 860,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 868,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 886,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 912,
+        "column": 17,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 956,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 987,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 992,
+        "column": 17,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1000,
+        "column": 21,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1020,
+        "column": 25,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1022,
+        "column": 29,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1025,
+        "column": 21,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1067,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1073,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1087,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1121,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1157,
+        "column": 21,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1217,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1256,
+        "column": 21,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1274,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1289,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1294,
+        "column": 13,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1299,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1306,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1313,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1320,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1325,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1331,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1337,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1362,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1402,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1456,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1462,
+        "column": 13,
+        "condition": "except OSError",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1600,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1610,
+        "column": 13,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1634,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1679,
+        "column": 17,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1718,
+        "column": 17,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1752,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1759,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1792,
+        "column": 29,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1805,
+        "column": 13,
+        "condition": "except HttpError as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1814,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1830,
+        "column": 9,
+        "condition": "except HttpError as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1836,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1869,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1907,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1939,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1957,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1992,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2015,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2029,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2068,
+        "column": 13,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2086,
+        "column": 17,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2122,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2137,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2157,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2202,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2221,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2247,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2274,
+        "column": 17,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2276,
+        "column": 9,
+        "condition": "except Exception as e",
+        "never": "run"
+      },
+      {
+        "file": "encryption.py",
+        "line": 112,
+        "column": 9,
+        "condition": "except (binascii.Error, ValueError, TypeError) as exc",
+        "never": "run"
+      },
+      {
+        "file": "encryption.py",
+        "line": 125,
+        "column": 9,
+        "condition": "except Exception as exc",
+        "never": "run"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 61,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 75,
+        "column": 9,
+        "condition": "except Exception",
+        "never": "run"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 91,
+        "column": 13,
+        "condition": "except Exception",
+        "never": "run"
+      }
+    ],
+    "never_evaluated": [
+      {
+        "file": "core/drive.py",
+        "line": 204,
+        "column": 32,
+        "condition": "len(sg) == 10",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 222,
+        "column": 16,
+        "condition": "s",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 222,
+        "column": 22,
+        "condition": "s not in seen",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 237,
+        "column": 19,
+        "condition": "entry.get(\"id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 238,
+        "column": 19,
+        "condition": "entry.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 239,
+        "column": 17,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 239,
+        "column": 25,
+        "condition": "eid in deleted",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 239,
+        "column": 45,
+        "condition": "ead",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 239,
+        "column": 53,
+        "condition": "ead in deleted",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 242,
+        "column": 19,
+        "condition": "entry.get(\"id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 243,
+        "column": 19,
+        "condition": "entry.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 245,
+        "column": 23,
+        "condition": "existing.get(\"id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 246,
+        "column": 23,
+        "condition": "existing.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 247,
+        "column": 24,
+        "condition": "xid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 247,
+        "column": 16,
+        "condition": "eid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 247,
+        "column": 32,
+        "condition": "eid == xid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 249,
+        "column": 24,
+        "condition": "xad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 249,
+        "column": 16,
+        "condition": "ead",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 249,
+        "column": 32,
+        "condition": "ead == xad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 254,
+        "column": 43,
+        "condition": "is_deleted(entry)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 257,
+        "column": 12,
+        "condition": "match_idx == -1",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 263,
+        "column": 20,
+        "condition": "is_base",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 263,
+        "column": 32,
+        "condition": "entry_ts > cur_ts",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 263,
+        "column": 54,
+        "condition": "entry_ts > 0.0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 266,
+        "column": 24,
+        "condition": "k not in new_entry",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 266,
+        "column": 46,
+        "condition": "new_entry[k] in (None, \"\", [], {})",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 271,
+        "column": 24,
+        "condition": "k not in cur",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 271,
+        "column": 40,
+        "condition": "cur[k] in (None, \"\", [], {})",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 318,
+        "column": 80,
+        "condition": "x not in (None, \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 418,
+        "column": 37,
+        "condition": "val.strip().lower() in _TRUTHY_MARK_VALUES",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 432,
+        "column": 26,
+        "condition": "local_path",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 493,
+        "column": 12,
+        "condition": "(cloud_dt.timestamp() - float(local_mtime)) > tolerance",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 682,
+        "column": 69,
+        "condition": "isinstance(u, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 683,
+        "column": 71,
+        "condition": "isinstance(u, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 686,
+        "column": 18,
+        "condition": "u.get(\"email\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 687,
+        "column": 29,
+        "condition": "ep",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 690,
+        "column": 31,
+        "condition": "u.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 691,
+        "column": 29,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 696,
+        "column": 16,
+        "condition": "k",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 696,
+        "column": 22,
+        "condition": "k not in diziindeks",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 701,
+        "column": 18,
+        "condition": "u.get(\"email\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 702,
+        "column": 18,
+        "condition": "u.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 703,
+        "column": 27,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 703,
+        "column": 16,
+        "condition": "ep",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 707,
+        "column": 12,
+        "condition": "ek",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 707,
+        "column": 19,
+        "condition": "ek in diziindeks",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 709,
+        "column": 14,
+        "condition": "ak",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 709,
+        "column": 21,
+        "condition": "ak in diziindeks",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 712,
+        "column": 12,
+        "condition": "idx is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 715,
+        "column": 30,
+        "condition": "u.get(\"unvan\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 717,
+        "column": 24,
+        "condition": "str(u.get(\"rol\") or \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 717,
+        "column": 28,
+        "condition": "u.get(\"rol\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 722,
+        "column": 20,
+        "condition": "k",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 722,
+        "column": 26,
+        "condition": "k not in diziindeks",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 727,
+        "column": 23,
+        "condition": "str(hedef.get(\"email\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 727,
+        "column": 12,
+        "condition": "ep",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 727,
+        "column": 27,
+        "condition": "hedef.get(\"email\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 730,
+        "column": 23,
+        "condition": "str(hedef.get(\"ad\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 730,
+        "column": 12,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 730,
+        "column": 27,
+        "condition": "hedef.get(\"ad\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 733,
+        "column": 21,
+        "condition": "u.get(\"unvan\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 734,
+        "column": 26,
+        "condition": "str(hedef.get(\"unvan\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 734,
+        "column": 12,
+        "condition": "unvan",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 734,
+        "column": 30,
+        "condition": "hedef.get(\"unvan\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 737,
+        "column": 19,
+        "condition": "u.get(\"rol\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 738,
+        "column": 24,
+        "condition": "str(hedef.get(\"rol\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 738,
+        "column": 12,
+        "condition": "rol",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 738,
+        "column": 28,
+        "condition": "hedef.get(\"rol\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 761,
+        "column": 16,
+        "condition": "existing.get(\"project_id\") == project_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 761,
+        "column": 61,
+        "condition": "existing.get(\"action\") == action",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 766,
+        "column": 21,
+        "condition": "data",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 776,
+        "column": 43,
+        "condition": "e.get(\"project_id\") == project_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 776,
+        "column": 81,
+        "condition": "e.get(\"action\") == action",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 787,
+        "column": 16,
+        "condition": "e.get(\"project_id\") == project_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 787,
+        "column": 54,
+        "condition": "e.get(\"action\") == action",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 793,
+        "column": 16,
+        "condition": "os.path.exists(self._queue_path)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 824,
+        "column": 12,
+        "condition": "log_callback",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 835,
+        "column": 20,
+        "condition": "x in s",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 852,
+        "column": 12,
+        "condition": "self.service is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 854,
+        "column": 35,
+        "condition": "DRIVE_MEVCUT",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 854,
+        "column": 16,
+        "condition": "self._creds",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 879,
+        "column": 12,
+        "condition": "self._media_service is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 881,
+        "column": 35,
+        "condition": "DRIVE_MEVCUT",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 881,
+        "column": 16,
+        "condition": "self._creds",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 900,
+        "column": 16,
+        "condition": "self._api_lock.acquire(timeout=API_LOCK_BEKLEME)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 904,
+        "column": 16,
+        "condition": "self.service is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 919,
+        "column": 16,
+        "condition": "t.is_alive()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 925,
+        "column": 16,
+        "condition": "error[0]",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 927,
+        "column": 41,
+        "condition": "isinstance(err, HttpError)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 927,
+        "column": 20,
+        "condition": "raise_http_error",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 930,
+        "column": 20,
+        "condition": "self._is_conn_error(err)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 932,
+        "column": 24,
+        "condition": "_retry",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 947,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 952,
+        "column": 16,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 961,
+        "column": 16,
+        "condition": "lb_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 963,
+        "column": 50,
+        "condition": "d[\"id\"] == lb_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 964,
+        "column": 16,
+        "condition": "node",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 966,
+        "column": 12,
+        "condition": "node.get(\"drive_id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 972,
+        "column": 12,
+        "condition": "new_d_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 978,
+        "column": 16,
+        "condition": "DRIVE_MEVCUT",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 985,
+        "column": 26,
+        "condition": "os.path.exists(TOKEN_FILE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 985,
+        "column": 16,
+        "condition": "force",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 990,
+        "column": 16,
+        "condition": "os.path.exists(TOKEN_FILE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 995,
+        "column": 33,
+        "condition": "creds.valid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 995,
+        "column": 20,
+        "condition": "creds",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 996,
+        "column": 48,
+        "condition": "creds.refresh_token",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 996,
+        "column": 30,
+        "condition": "creds.expired",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 996,
+        "column": 20,
+        "condition": "creds",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1003,
+        "column": 24,
+        "condition": "creds",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1004,
+        "column": 28,
+        "condition": "os.path.exists(CREDENTIALS_FILE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1039,
+        "column": 20,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1044,
+        "column": 20,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1045,
+        "column": 24,
+        "condition": "len(files) > 1",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1055,
+        "column": 24,
+        "condition": "r2 is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1065,
+        "column": 24,
+        "condition": "about",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1075,
+        "column": 20,
+        "condition": "self._is_conn_error(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1081,
+        "column": 16,
+        "condition": "os.path.exists(TOKEN_FILE)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1097,
+        "column": 36,
+        "condition": "folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1097,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1104,
+        "column": 20,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1105,
+        "column": 24,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1112,
+        "column": 20,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1114,
+        "column": 41,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1114,
+        "column": 24,
+        "condition": "attempt == 0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1122,
+        "column": 20,
+        "condition": "self._is_conn_error(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1124,
+        "column": 24,
+        "condition": "attempt == 0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1131,
+        "column": 36,
+        "condition": "folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1131,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1136,
+        "column": 15,
+        "condition": "kuyruk",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1138,
+        "column": 16,
+        "condition": "derinlik >= max_depth",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1144,
+        "column": 49,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1144,
+        "column": 28,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1158,
+        "column": 28,
+        "condition": "self._is_conn_error(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1163,
+        "column": 24,
+        "condition": "res is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1165,
+        "column": 28,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1167,
+        "column": 20,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1170,
+        "column": 27,
+        "condition": "res.get(\"files\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1172,
+        "column": 28,
+        "condition": "gid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1172,
+        "column": 35,
+        "condition": "gid in gorulen",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1178,
+        "column": 24,
+        "condition": "sayfa",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1197,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1206,
+        "column": 41,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1206,
+        "column": 20,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1221,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1225,
+        "column": 29,
+        "condition": "res.get(\"files\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1227,
+        "column": 20,
+        "condition": "page_token",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1233,
+        "column": 16,
+        "condition": "file_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1236,
+        "column": 41,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1236,
+        "column": 20,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1251,
+        "column": 35,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1253,
+        "column": 32,
+        "condition": "fh.tell() > 50 * 1024 * 1024",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1263,
+        "column": 20,
+        "condition": "t.is_alive()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1267,
+        "column": 20,
+        "condition": "hata[0] is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1269,
+        "column": 20,
+        "condition": "durum[\"buyuk\"]",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1276,
+        "column": 20,
+        "condition": "self._is_conn_error(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1281,
+        "column": 16,
+        "condition": "raw",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1287,
+        "column": 16,
+        "condition": "cozulmus",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1287,
+        "column": 29,
+        "condition": "cozulmus != raw",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1304,
+        "column": 16,
+        "condition": "isinstance(meta, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1308,
+        "column": 16,
+        "condition": "pid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1315,
+        "column": 12,
+        "condition": "pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1324,
+        "column": 19,
+        "condition": "ayarlari_yukle().get(\"master_password_plain\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1327,
+        "column": 12,
+        "condition": "pwd",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1347,
+        "column": 36,
+        "condition": "folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1347,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1357,
+        "column": 21,
+        "condition": "(res or {}).get(\"files\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1357,
+        "column": 22,
+        "condition": "res",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1358,
+        "column": 16,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1360,
+        "column": 45,
+        "condition": "fid",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1360,
+        "column": 20,
+        "condition": "isinstance(fid, str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1385,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1387,
+        "column": 17,
+        "condition": "parent_folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1388,
+        "column": 16,
+        "condition": "hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1405,
+        "column": 12,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1408,
+        "column": 17,
+        "condition": "res.get(\"files\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1409,
+        "column": 16,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1411,
+        "column": 12,
+        "condition": "len(files) > 1",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1418,
+        "column": 21,
+        "condition": "sorted( (f for f in files if isinstance(f, dict)), key=lambd...",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1419,
+        "column": 38,
+        "condition": "isinstance(f, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1420,
+        "column": 35,
+        "condition": "f.get(\"[hidden]\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1424,
+        "column": 12,
+        "condition": "veri is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1426,
+        "column": 24,
+        "condition": "isinstance(veri, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1430,
+        "column": 36,
+        "condition": "isinstance(dizin_dict, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1430,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1432,
+        "column": 17,
+        "condition": "parent_folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1433,
+        "column": 16,
+        "condition": "hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1443,
+        "column": 16,
+        "condition": "mevcut",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1452,
+        "column": 16,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1482,
+        "column": 20,
+        "condition": "_dizin_kilit.acquire(timeout=DIZIN_KILIT_BEKLEME)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1507,
+        "column": 24,
+        "condition": "alindi",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1510,
+        "column": 20,
+        "condition": "mevcut is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1514,
+        "column": 24,
+        "condition": "degisti",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1533,
+        "column": 24,
+        "condition": "alindi",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1536,
+        "column": 20,
+        "condition": "mevcut is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1540,
+        "column": 24,
+        "condition": "fark",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1551,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1554,
+        "column": 20,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1562,
+        "column": 25,
+        "condition": "p.get(\"shared_drive_folder_id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1569,
+        "column": 12,
+        "condition": "did",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1571,
+        "column": 45,
+        "condition": "remote",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1571,
+        "column": 16,
+        "condition": "isinstance(remote, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1580,
+        "column": 16,
+        "condition": "found",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1589,
+        "column": 12,
+        "condition": "did",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1593,
+        "column": 16,
+        "condition": "target_folder",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1602,
+        "column": 20,
+        "condition": "res is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1612,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1619,
+        "column": 16,
+        "condition": "target_folder",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1627,
+        "column": 16,
+        "condition": "r",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1629,
+        "column": 48,
+        "condition": "new_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1629,
+        "column": 20,
+        "condition": "isinstance(new_id, str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1633,
+        "column": 62,
+        "condition": "new_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1633,
+        "column": 34,
+        "condition": "isinstance(new_id, str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1640,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1645,
+        "column": 12,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1649,
+        "column": 12,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1653,
+        "column": 12,
+        "condition": "r2 is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1668,
+        "column": 16,
+        "condition": "self._media_lock.acquire(timeout=lock_timeout)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1686,
+        "column": 16,
+        "condition": "t.is_alive()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1690,
+        "column": 16,
+        "condition": "error[0]",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1692,
+        "column": 20,
+        "condition": "isinstance(err, HttpError)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1695,
+        "column": 20,
+        "condition": "self._is_conn_error(err)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1707,
+        "column": 16,
+        "condition": "self._media_lock.acquire(timeout=lock_timeout)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1725,
+        "column": 16,
+        "condition": "t.is_alive()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1729,
+        "column": 16,
+        "condition": "error[0]",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1731,
+        "column": 20,
+        "condition": "isinstance(err, HttpError)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1734,
+        "column": 20,
+        "condition": "self._is_conn_error(err)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1743,
+        "column": 16,
+        "condition": "self._ensure_media_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1744,
+        "column": 16,
+        "condition": "os.path.exists(local_path)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1745,
+        "column": 14,
+        "condition": "name",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1756,
+        "column": 16,
+        "condition": "progress_callback",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1764,
+        "column": 54,
+        "condition": "mt",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1771,
+        "column": 24,
+        "condition": "media_svc",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1774,
+        "column": 62,
+        "condition": "mt",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1778,
+        "column": 36,
+        "condition": "callable(next_chunk_fn)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1779,
+        "column": 20,
+        "condition": "is_resumable_req",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1781,
+        "column": 27,
+        "condition": "response is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1783,
+        "column": 42,
+        "condition": "isinstance(chunk_res, tuple)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1783,
+        "column": 28,
+        "condition": "failed",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1783,
+        "column": 74,
+        "condition": "len(chunk_res) != 2",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1787,
+        "column": 28,
+        "condition": "status is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1799,
+        "column": 20,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1807,
+        "column": 20,
+        "condition": "status in (403, 429)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1822,
+        "column": 36,
+        "condition": "file_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1822,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1827,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1832,
+        "column": 16,
+        "condition": "status == 404",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1832,
+        "column": 33,
+        "condition": "\"[hidden]\" in str(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1837,
+        "column": 16,
+        "condition": "\"[hidden]\" in str(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1837,
+        "column": 40,
+        "condition": "\"404\" in str(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1843,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1845,
+        "column": 25,
+        "condition": "email",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1851,
+        "column": 24,
+        "condition": "hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1851,
+        "column": 16,
+        "condition": "res",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1852,
+        "column": 29,
+        "condition": "res.get(\"permissions\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1853,
+        "column": 28,
+        "condition": "isinstance(izin, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1855,
+        "column": 24,
+        "condition": "str(izin.get(\"type\") or \"\").strip().lower() != \"user\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1855,
+        "column": 28,
+        "condition": "izin.get(\"type\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1857,
+        "column": 24,
+        "condition": "str(izin.get(\"[hidden]\") or \"\").strip().casefold() == hedef",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1857,
+        "column": 28,
+        "condition": "izin.get(\"[hidden]\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1865,
+        "column": 16,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1870,
+        "column": 16,
+        "condition": "\"[hidden]\" in str(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1870,
+        "column": 45,
+        "condition": "\"409\" in str(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1876,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1881,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1885,
+        "column": 20,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1895,
+        "column": 23,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1897,
+        "column": 20,
+        "condition": "fh.tell() > 50 * 1024 * 1024",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1904,
+        "column": 16,
+        "condition": "isinstance(content, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1912,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1914,
+        "column": 22,
+        "condition": "target_folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1918,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1922,
+        "column": 20,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1932,
+        "column": 23,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1934,
+        "column": 20,
+        "condition": "fh.tell() > 50 * 1024 * 1024",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1944,
+        "column": 16,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1946,
+        "column": 41,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1946,
+        "column": 20,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1951,
+        "column": 20,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1952,
+        "column": 41,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1952,
+        "column": 24,
+        "condition": "attempt == 0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1958,
+        "column": 20,
+        "condition": "self._is_conn_error(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1960,
+        "column": 24,
+        "condition": "attempt == 0",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1976,
+        "column": 36,
+        "condition": "folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1976,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1995,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1998,
+        "column": 23,
+        "condition": "res.get(\"files\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1999,
+        "column": 44,
+        "condition": "f.get(\"id\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 1999,
+        "column": 20,
+        "condition": "isinstance(f, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2002,
+        "column": 20,
+        "condition": "page_token",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2007,
+        "column": 36,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2007,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2011,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2020,
+        "column": 52,
+        "condition": "rev_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2020,
+        "column": 36,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2020,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2025,
+        "column": 16,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2051,
+        "column": 16,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2056,
+        "column": 16,
+        "condition": "self._api_lock.acquire(timeout=API_LOCK_BEKLEME)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2062,
+        "column": 41,
+        "condition": "self._ensure_service()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2062,
+        "column": 20,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2070,
+        "column": 20,
+        "condition": "self._is_conn_error(e)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2081,
+        "column": 31,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2083,
+        "column": 28,
+        "condition": "fh.tell() > 100 * 1024 * 1024",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2093,
+        "column": 16,
+        "condition": "t.is_alive()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2099,
+        "column": 16,
+        "condition": "hata[0] is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2102,
+        "column": 20,
+        "condition": "self._is_conn_error(err)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2105,
+        "column": 16,
+        "condition": "durum[\"buyuk\"]",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2112,
+        "column": 36,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2112,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2118,
+        "column": 16,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2127,
+        "column": 52,
+        "condition": "rev_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2127,
+        "column": 36,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2127,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2135,
+        "column": 23,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2142,
+        "column": 36,
+        "condition": "drive_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2142,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2153,
+        "column": 16,
+        "condition": "r is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2164,
+        "column": 36,
+        "condition": "parent_folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2164,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2172,
+        "column": 16,
+        "condition": "res_existing is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2182,
+        "column": 16,
+        "condition": "existing",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2185,
+        "column": 20,
+        "condition": "r_update is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2194,
+        "column": 20,
+        "condition": "r_create is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2208,
+        "column": 36,
+        "condition": "parent_folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2208,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2213,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2227,
+        "column": 36,
+        "condition": "folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2227,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2233,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2242,
+        "column": 16,
+        "condition": "r_del_folder is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2253,
+        "column": 36,
+        "condition": "parent_folder_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2253,
+        "column": 16,
+        "condition": "self.service",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2261,
+        "column": 16,
+        "condition": "res is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/drive.py",
+        "line": 2270,
+        "column": 31,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 12,
+        "column": 12,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 16,
+        "column": 12,
+        "condition": "temiz.lower().startswith(on_ek.lower())",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 24,
+        "column": 12,
+        "condition": "metin.lower().startswith(on_ek.lower())",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 27,
+        "column": 16,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 33,
+        "column": 21,
+        "condition": "str(s).strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 33,
+        "column": 12,
+        "condition": "s",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 38,
+        "column": 16,
+        "condition": "parca",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 46,
+        "column": 12,
+        "condition": "isinstance(u, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 48,
+        "column": 16,
+        "condition": "u.get(\"ad\", \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 52,
+        "column": 12,
+        "condition": "uyeler",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 54,
+        "column": 55,
+        "condition": "display_ad(u)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 62,
+        "column": 12,
+        "condition": "isinstance(u, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 64,
+        "column": 14,
+        "condition": "u.get(\"ad\", \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 65,
+        "column": 17,
+        "condition": "u.get(\"unvan\", \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 66,
+        "column": 12,
+        "condition": "unvan",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 66,
+        "column": 21,
+        "condition": "unvan.lower() == \"öğrenci\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 72,
+        "column": 12,
+        "condition": "isinstance(ayarlar, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 74,
+        "column": 8,
+        "condition": "str(ayarlar.get(\"user_name\", \"\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 74,
+        "column": 12,
+        "condition": "ayarlar.get(\"user_name\", \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 75,
+        "column": 20,
+        "condition": "ayarlar.get(\"user_title\", \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 80,
+        "column": 12,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 86,
+        "column": 21,
+        "condition": "b",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 86,
+        "column": 12,
+        "condition": "a",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 90,
+        "column": 22,
+        "condition": "nb",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 90,
+        "column": 12,
+        "condition": "na",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 92,
+        "column": 8,
+        "condition": "str(a).strip() == str(b).strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 94,
+        "column": 12,
+        "condition": "na == nb",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 98,
+        "column": 12,
+        "condition": "isinstance(uyeler, list)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 99,
+        "column": 26,
+        "condition": "uyeler is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 100,
+        "column": 14,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 101,
+        "column": 17,
+        "condition": "unvan",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 102,
+        "column": 41,
+        "condition": "email",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 103,
+        "column": 23,
+        "condition": "email_temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 103,
+        "column": 12,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 107,
+        "column": 16,
+        "condition": "isinstance(u, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 109,
+        "column": 23,
+        "condition": "u.get(\"email\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 110,
+        "column": 28,
+        "condition": "u_email",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 110,
+        "column": 12,
+        "condition": "email_temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 110,
+        "column": 40,
+        "condition": "u_email.lower() == email_temiz.lower()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 113,
+        "column": 19,
+        "condition": "ad_eslesir(str(u.get(\"ad\", \"\") or \"\"), ad)",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 113,
+        "column": 12,
+        "condition": "ad",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 113,
+        "column": 34,
+        "condition": "u.get(\"ad\", \"\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 116,
+        "column": 8,
+        "condition": "kayit is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 120,
+        "column": 22,
+        "condition": "email_temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 121,
+        "column": 20,
+        "condition": "rol",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 124,
+        "column": 28,
+        "condition": "str(kayit.get(\"email\") or \"\").strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 124,
+        "column": 8,
+        "condition": "email_temiz",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 124,
+        "column": 32,
+        "condition": "kayit.get(\"email\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 126,
+        "column": 8,
+        "condition": "unvan",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 128,
+        "column": 8,
+        "condition": "rol",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 128,
+        "column": 16,
+        "condition": "str(kayit.get(\"rol\") or \"\") != \"owner\"",
+        "never": "evaluated"
+      },
+      {
+        "file": "core/uyeler.py",
+        "line": 128,
+        "column": 20,
+        "condition": "kayit.get(\"rol\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 101,
+        "column": 37,
+        "condition": "isinstance(encrypted_b64, (str, bytes))",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 101,
+        "column": 16,
+        "condition": "encrypted_b64",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 103,
+        "column": 36,
+        "condition": "isinstance(password, str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 103,
+        "column": 12,
+        "condition": "password is None",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 106,
+        "column": 46,
+        "condition": "isinstance(encrypted_b64, str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 107,
+        "column": 16,
+        "condition": "b64_input",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 116,
+        "column": 12,
+        "condition": "len(combined) < 44",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 145,
+        "column": 12,
+        "condition": "self.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 149,
+        "column": 18,
+        "condition": "res",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 150,
+        "column": 34,
+        "condition": "files",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 155,
+        "column": 54,
+        "condition": "file_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 162,
+        "column": 12,
+        "condition": "file_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 164,
+        "column": 16,
+        "condition": "self.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 173,
+        "column": 16,
+        "condition": "self.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 181,
+        "column": 16,
+        "condition": "file_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 184,
+        "column": 42,
+        "condition": "pmk_hex",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 193,
+        "column": 19,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 207,
+        "column": 12,
+        "condition": "self.is_encrypted",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 209,
+        "column": 20,
+        "condition": "pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 214,
+        "column": 12,
+        "condition": "self.is_encrypted",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 216,
+        "column": 20,
+        "condition": "pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 234,
+        "column": 16,
+        "condition": "pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 246,
+        "column": 12,
+        "condition": "self.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 258,
+        "column": 12,
+        "condition": "self.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 272,
+        "column": 19,
+        "condition": "done",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 279,
+        "column": 12,
+        "condition": "self.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 310,
+        "column": 16,
+        "condition": "pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 323,
+        "column": 12,
+        "condition": "file_id",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 325,
+        "column": 16,
+        "condition": "project_id in keys_data",
+        "never": "evaluated"
+      },
+      {
+        "file": "encryption.py",
+        "line": 331,
+        "column": 20,
+        "condition": "self.drive_io.key_sync.drive_manager",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 27,
+        "column": 42,
+        "condition": "hex_str",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 48,
+        "column": 17,
+        "condition": "line",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 49,
+        "column": 16,
+        "condition": "line",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 52,
+        "column": 16,
+        "condition": "line.startswith(\"UNENCRYPTED:\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 54,
+        "column": 18,
+        "condition": "self.pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 60,
+        "column": 27,
+        "condition": "isinstance(rec, dict)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 66,
+        "column": 16,
+        "condition": "os.path.exists(self.log_path)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 70,
+        "column": 52,
+        "condition": "ln.strip()",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 73,
+        "column": 65,
+        "condition": "rec[\"hash\"]",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 73,
+        "column": 28,
+        "condition": "isinstance(rec.get(\"hash\"), str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 73,
+        "column": 20,
+        "condition": "rec",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 82,
+        "column": 20,
+        "condition": "os.path.exists(self.log_path)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 89,
+        "column": 28,
+        "condition": "rec is not None",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 103,
+        "column": 58,
+        "condition": "rec_hash",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 103,
+        "column": 24,
+        "condition": "isinstance(raw_entry, str)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 105,
+        "column": 20,
+        "condition": "\"prev_hash\" in rec",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 107,
+        "column": 28,
+        "condition": "hmac.compare_digest(prev_h, expected_prev)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 113,
+        "column": 24,
+        "condition": "hmac.compare_digest(calc_hash, rec_hash)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 143,
+        "column": 16,
+        "condition": "self.pmk",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 174,
+        "column": 16,
+        "condition": "self.app_settings.get(\"master_password_hash\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 203,
+        "column": 16,
+        "condition": "pw",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 209,
+        "column": 12,
+        "condition": "self.is_setup",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 217,
+        "column": 31,
+        "condition": "self.app_settings.get(\"master_password_hash\")",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 218,
+        "column": 32,
+        "condition": "hmac.compare_digest(pw_hash, stored_hash)",
+        "never": "evaluated"
+      },
+      {
+        "file": "zero_trust.py",
+        "line": 218,
+        "column": 16,
+        "condition": "stored_hash",
+        "never": "evaluated"
+      }
+    ],
+    "tried": 3600,
+    "kept": 21,
+    "stopped": "it took more than 20 seconds, so another run may keep other inputs (RUST_ANYTHING_SEARCH_TIME sets the limit)"
+  },
+  "runtime": {
+    "program": "python3",
+    "version": "Python 3.12.3"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/drive-rs",
+      "--from-tests",
+      "--",
+      "venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/test_drive_sync.py",
+      "tests/test_foreign_paths.py",
+      "tests/test_dizin_shared_with_me.py",
+      "tests/test_deney_merge_koruma.py",
+      "-q"
+    ],
+    "cwd": "../.."
+  }
+}

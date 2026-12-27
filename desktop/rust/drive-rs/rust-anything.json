@@ -1,0 +1,560 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "core/drive.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "drive-rs",
+  "exports": [
+    {
+      "name": "file_entry_key",
+      "file": "core/drive.py",
+      "line": 26,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "merge_file_entries",
+      "file": "core/drive.py",
+      "line": 39,
+      "params": [
+        {
+          "name": "local_entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "remote_entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "deleted_ids",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "todo_entry_key",
+      "file": "core/drive.py",
+      "line": 105,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "todo_updated_at",
+      "file": "core/drive.py",
+      "line": 115,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "merge_todo_lists",
+      "file": "core/drive.py",
+      "line": 144,
+      "params": [
+        {
+          "name": "base_entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "other_entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "deleted_ids",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "procedure_entry_key",
+      "file": "core/drive.py",
+      "line": 183,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "procedure_updated_at",
+      "file": "core/drive.py",
+      "line": 193,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "merge_procedure_lists",
+      "file": "core/drive.py",
+      "line": 228,
+      "params": [
+        {
+          "name": "base_entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "other_entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "deleted_ids",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "merge_project_data",
+      "file": "core/drive.py",
+      "line": 281,
+      "params": [
+        {
+          "name": "base",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "other",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "sanitize_foreign_file_paths",
+      "file": "core/drive.py",
+      "line": 345,
+      "params": [
+        {
+          "name": "entries",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parse_drive_time",
+      "file": "core/drive.py",
+      "line": 369,
+      "params": [
+        {
+          "name": "cloud_dt_str",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "wants_local_copy",
+      "file": "core/drive.py",
+      "line": 399,
+      "params": [
+        {
+          "name": "entry",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "apply_cloud_mtime",
+      "file": "core/drive.py",
+      "line": 423,
+      "params": [
+        {
+          "name": "local_path",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "modified_time_str",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "is_usable_local_path",
+      "file": "core/drive.py",
+      "line": 445,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "local_cache_target",
+      "file": "core/drive.py",
+      "line": 465,
+      "params": [
+        {
+          "name": "path",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "name",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "uploads_dir",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "needs_pull",
+      "file": "core/drive.py",
+      "line": 487,
+      "params": [
+        {
+          "name": "local_mtime",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "cloud_dt",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "tolerance",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false,
+          "default": "60.0",
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "newest_local_project_mtime",
+      "file": "core/drive.py",
+      "line": 496,
+      "params": [
+        {
+          "name": "pid",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "projects_dir",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "pid_from_project_json_name",
+      "file": "core/drive.py",
+      "line": 555,
+      "params": [
+        {
+          "name": "name",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "dizin_girdisi_olustur",
+      "file": "core/drive.py",
+      "line": 569,
+      "params": [
+        {
+          "name": "proje",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "rol",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "dizin_girdisi_ekle",
+      "file": "core/drive.py",
+      "line": 592,
+      "params": [
+        {
+          "name": "dizin",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "girdi",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "uyeler_dizini_olustur",
+      "file": "core/drive.py",
+      "line": 643,
+      "params": [
+        {
+          "name": "uyeler",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "uyeler_dizini_birlestir",
+      "file": "core/drive.py",
+      "line": 658,
+      "params": [
+        {
+          "name": "mevcut_govde",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "yeni_govde",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "PendingSyncQueue",
+      "file": "core/drive.py",
+      "line": 745,
+      "reason": "class: reads the environment (`os.path.expanduser`): the recording would hold this machine's value"
+    },
+    {
+      "name": "DriveManager",
+      "file": "core/drive.py",
+      "line": 808,
+      "reason": "class: `@log.setter` method `log`, `@property` method `log`, inherits from QObject, public attribute `folder_id` set by `__init__`, public attribute `folder_id` set by `cikis_yap`, public attribute `folder_id` set by `giris_yap`, public attribute `service` set by `__init__`, public attribute `service` set by `_ensure_service`, public attribute `service` set by `_reset_service`, public attribute `service` set by `cikis_yap`, public attribute `service` set by `giris_yap`, public class attribute `FOLDER`, public class attribute `SCOPES`"
+    }
+  ]
+}

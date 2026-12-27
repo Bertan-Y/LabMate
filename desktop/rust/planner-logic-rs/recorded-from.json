@@ -1,0 +1,84 @@
+{
+  "unit": "planner_logic.py",
+  "files": 1,
+  "fingerprint": "799f3b067fae90b7",
+  "file_sha256": {
+    "planner_logic.py": "1e6d7ac42c22f59842796b299fb92958af4a612bc026d4f423e0891a4d72ec19"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "0ba05f1dbfb5bf0ed211813a416818830ddbe80a7178be88bf9d62ab813f0355",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": "UTC",
+    "pinned": true
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "tr_TR.UTF-8"
+  },
+  "cases": 2532,
+  "cases_hash": "9e3ab03341bb7e44",
+  "coverage": {
+    "lines": 66,
+    "reached": 66,
+    "files": [
+      {
+        "file": "planner_logic.py",
+        "lines": 66,
+        "reached": 66,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 2532,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "reach": {
+    "outcomes": 48,
+    "reached": 47,
+    "unreached": [
+      {
+        "file": "planner_logic.py",
+        "line": 48,
+        "column": 58,
+        "condition": "hedef != \"\"",
+        "never": "false"
+      }
+    ],
+    "never_evaluated": [],
+    "tried": 2040,
+    "kept": 26
+  },
+  "runtime": {
+    "program": "python3",
+    "version": "Python 3.12.3"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "--pin-clock",
+      "rust/planner-logic-rs",
+      "--from-tests",
+      "--",
+      "venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/test_planner_logic.py",
+      "-q"
+    ],
+    "cwd": "../.."
+  }
+}

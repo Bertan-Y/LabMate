@@ -1,0 +1,107 @@
+    <div id="lab-defteri-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-4xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">edit_note</span> <span id="lab-defteri-modal-title">Yeni Lab Defteri Notu</span>
+                </h2>
+                <button onclick="toggleLabDefteriModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <input type="hidden" id="lab-defteri-original-id" value="">
+                <input type="hidden" id="lab-defteri-original-tarih" value="">
+                
+                <div class="flex gap-2 p-2 bg-[#111a30] border border-[#1e2d4a] rounded-lg items-center overflow-x-auto">
+                    <span class="text-xs text-[#6b7394] font-bold uppercase mr-2 whitespace-nowrap">Hızlı Ekle:</span>
+                    
+                    <button onclick="document.getElementById('ld-prosedur-select-container').classList.toggle('hidden')" class="px-2 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">receipt_long</span> Prosedür
+                    </button>
+                    
+                    <button onclick="document.getElementById('ld-dosya-select-container').classList.toggle('hidden')" class="px-2 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">attachment</span> Dosya
+                    </button>
+                    
+                    <button onclick="document.getElementById('ld-deney-select-container').classList.toggle('hidden')" class="px-2 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">science</span> Deney Düzenek
+                    </button>
+                    
+                    <div class="h-6 w-px bg-[#1e2d4a] mx-1"></div>
+                    
+                    <button onclick="document.getElementById('ld-resim-select-container').classList.toggle('hidden')" class="px-2 py-1.5 bg-[rgba(192,132,252,0.1)] border border-[#c084fc]/30 text-[#c084fc] rounded hover:bg-[#c084fc] hover:text-[#1e1e1e] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">image</span> Resim
+                    </button>
+                    
+                    <button onclick="uploadLabDefteriAudio()" class="px-2 py-1.5 bg-[rgba(96,165,250,0.1)] border border-[#60a5fa]/30 text-[#60a5fa] rounded hover:bg-[#60a5fa] hover:text-[#1e1e1e] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">audio_file</span> Ses Yükle
+                    </button>
+                    
+                    <button id="btn-ld-mic" onclick="toggleLabDefteriMic()" class="px-3 py-1.5 bg-[rgba(255,84,81,0.1)] border border-[#ff5451]/30 text-[#ff5451] rounded hover:bg-[#ff5451] hover:text-[#fff] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">mic</span> <span id="ld-mic-text">Mikrofon</span>
+                    </button>
+                </div>
+                
+                <!-- Seçim Alanları (Gizli by default) -->
+                <div id="ld-prosedur-select-container" class="hidden flex gap-2">
+                    <select id="ld-prosedur-select" aria-label="Eklenecek prosedür" class="flex-1 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none"></select>
+                    <button onclick="addLabDefteriEk('prosedur')" title="Prosedür ekle — stok düşümü sorulur" class="bg-[#4fdbc8] text-[#0a2a26] px-3 rounded hover:brightness-110 font-bold text-sm">Ekle</button>
+                </div>
+                <div id="ld-dosya-select-container" class="hidden flex gap-2">
+                    <select id="ld-dosya-select" aria-label="Eklenecek dosya" class="flex-1 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none"></select>
+                    <button onclick="addLabDefteriEk('dosya')" class="bg-[#4fdbc8] text-[#0a2a26] px-3 rounded hover:brightness-110 font-bold text-sm">Ekle</button>
+                </div>
+                <div id="ld-deney-select-container" class="hidden flex gap-2">
+                    <select id="ld-deney-select" aria-label="Eklenecek deney düzenleği" class="flex-1 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        <!-- Dummy since we don't have deneyler array available easily here, but we will populate if exists -->
+                    </select>
+                    <button onclick="addLabDefteriEk('deney')" class="bg-[#4fdbc8] text-[#0a2a26] px-3 rounded hover:brightness-110 font-bold text-sm">Ekle</button>
+                </div>
+                <div id="ld-resim-select-container" class="hidden flex gap-2">
+                    <button onclick="uploadLabDefteriImage()" class="px-3 py-2 bg-[rgba(192,132,252,0.1)] border border-[#c084fc]/30 text-[#c084fc] rounded hover:bg-[#c084fc] hover:text-[#1e1e1e] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">upload_file</span> Yerden seç
+                    </button>
+                    <button onclick="ldDriveResimSec()" class="px-3 py-2 bg-[rgba(96,165,250,0.1)] border border-[#60a5fa]/30 text-[#60a5fa] rounded hover:bg-[#60a5fa] hover:text-[#1e1e1e] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[16px]">cloud</span> Drive'dan seç
+                    </button>
+                </div>
+                
+                <!-- Ekler Listesi -->
+                <div id="ld-ekler-container" class="flex flex-wrap gap-2 empty:hidden"></div>
+
+                <div>
+                    <label for="lab-defteri-tarih" class="block text-xs text-[#6b7394] mb-1.5 font-bold uppercase">Tarih / Saat</label>
+                    <input type="datetime-local" id="lab-defteri-tarih" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-2 font-bold uppercase">Not İçeriği *</label>
+                    <textarea id="lab-defteri-icerik" rows="8" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Notunuzu veya gözlemlerinizi buraya yazın..."></textarea>
+                </div>
+            </div>
+            <div class="p-4 border-t border-white/5 bg-[#0c1228] flex justify-end gap-3 shrink-0">
+                <button onclick="toggleLabDefteriModal(false)" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">İptal</button>
+                <button onclick="submitLabDefteri()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ld-drive-resim-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60">
+        <div role="dialog" aria-modal="true" aria-labelledby="ld-drive-resim-title" class="glass-panel-2 rounded-lg border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-lg max-h-[80vh] shadow-[0_0_30px_rgba(96,165,250,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 id="ld-drive-resim-title" class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#60a5fa]">cloud</span> Drive'dan Resim Seç
+                </h2>
+                <button onclick="ldDriveResimKapat()" aria-label="Kapat" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-4 flex flex-col gap-2 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <p id="ld-drive-resim-durum" role="status" aria-live="polite" class="text-xs text-[#6b7394] min-h-[16px]"></p>
+                <div id="ld-drive-resim-liste" class="flex flex-col gap-1.5 empty:hidden"></div>
+            </div>
+            <div class="p-4 border-t border-white/5 bg-[#0c1228] flex justify-end shrink-0">
+                <button onclick="ldDriveResimKapat()" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">Kapat</button>
+            </div>
+        </div>
+    </div>

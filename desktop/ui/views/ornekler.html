@@ -1,0 +1,59 @@
+        <div id="view-ornekler" class="view-panel hidden flex-1 p-4 lg:p-6 overflow-y-auto relative flex flex-col">
+            
+            <div class="w-full max-w-[1600px] mx-auto gap-6 relative z-10 flex flex-col flex-1">
+                <div class="glass-panel p-4 rounded cyber-border flex justify-between items-center shrink-0 relative z-50">
+                    <h2 class="font-bold flex items-center gap-2 text-lg text-[#e2e8f8]">
+                        <span class="material-symbols-outlined text-[#facc15]">science</span> 
+                        <span id="ornekler-title">Örnek Yönetimi</span>
+                    </h2>
+                    <div class="flex gap-2 items-center">
+                        <div id="ornek-selection-actions" class="hidden flex items-center gap-2 mr-2 border-r border-[#1e2d4a] pr-4">
+                            <button onclick="exportSelectedOrnekler()" class="px-3 py-1.5 bg-[#60a5fa] text-[#0a192f] rounded hover:brightness-110 shadow-[0_0_10px_rgba(96,165,250,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                                <span class="material-symbols-outlined text-[18px]">export_notes</span> Seçilenleri Dışa Aktar
+                            </button>
+                            <button onclick="printSelectedLabels()" class="px-3 py-1.5 bg-[#c084fc] text-[#2a0f3d] rounded hover:brightness-110 shadow-[0_0_10px_rgba(192,132,252,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                                <span class="material-symbols-outlined text-[18px]">print</span> Seçilenleri Yazdır
+                            </button>
+                            <button onclick="cancelOrnekSelection()" class="px-2 py-1.5 bg-[#ff5451] text-white rounded hover:brightness-110 transition-colors text-sm font-bold flex items-center justify-center cursor-pointer" title="Seçimi İptal Et">
+                                <span class="material-symbols-outlined text-[18px]">close</span>
+                            </button>
+                        </div>
+                        <button onclick="if(window.pyBackend) window.pyBackend.import_ornekler_html()" class="px-3 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">upload_file</span> İçe Aktar
+                        </button>
+                        <button onclick="exportAllOrnekler()" class="px-3 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">download</span> Tümünü Dışa Aktar
+                        </button>
+                        <button onclick="toggleOrnekModal(true)" class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer ml-2">
+                            <span>+ Yeni Örnek</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
+                    <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)]">
+                        <input type="text" id="ornekler-search" placeholder="🔍 Örneklerde ara..." oninput="debouncedRenderOrnekler()" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                    </div>
+                    <div class="flex-1 p-0 overflow-y-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-[#6b7394] uppercase bg-[#111a30] border-b border-[#1e2d4a]">
+                                <tr>
+                                    <th class="px-4 py-3 w-10 text-center hidden" id="th-ornek-select">
+                                        <input type="checkbox" id="chk-ornek-all" onchange="toggleAllOrnekler(this)" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]">
+                                    </th>
+                                    <th class="px-6 py-3">Örnek Adı</th>
+                                    <th class="px-6 py-3">Kod</th>
+                                    <th class="px-6 py-3">Tip</th>
+                                    <th class="px-6 py-3">Miktar</th>
+                                    <th class="px-6 py-3">Tarih</th>
+                                    <th class="px-6 py-3 text-right">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-ornekler-list" class="uv-cv">
+                                <!-- JS tarafından doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>

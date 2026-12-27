@@ -1,0 +1,57 @@
+name: Desktop CI (Linux / macOS / Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  syntax-and-tests:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.11"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Linux Qt system libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 libdbus-1-3
+
+      - name: Syntax check all Desktop Python files
+        working-directory: desktop
+        run: |
+          python -m compileall -q app0.9.py core ui_utils.py encryption.py zero_trust.py planner_logic.py solution_calc.py qr_procedure_share.py search_matcher.py share.py zotero_connector.py latex_editor.py export_tools.py table_importer.py git_manager.py labmate_engine.py update_manager.py
+
+      - name: Install core test dependencies
+        working-directory: desktop
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth
+
+      - name: Run Desktop pytest suite (offscreen)
+        working-directory: desktop
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          pytest tests/ -q

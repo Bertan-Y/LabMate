@@ -1,0 +1,40 @@
+        <div id="export-preview-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center bg-black/75">
+            <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-5xl shadow-[0_0_30px_rgba(79,219,200,0.15)] max-h-[90vh]">
+                <div class="p-4 border-b border-[#1e2d4a] bg-[#0c1228] flex justify-between items-center shrink-0">
+                    <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                        <span class="material-symbols-outlined text-[#60a5fa]">table_view</span> Dışa Aktarım Ön İzlemesi
+                    </h2>
+                    <div class="flex gap-4 items-center">
+                        <input type="text" id="export-filename" value="ornekler" class="bg-[#111a30] border border-[#1e2d4a] rounded px-2 py-1 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none text-right">
+                        <select id="export-format" class="bg-[#111a30] border border-[#1e2d4a] rounded px-2 py-1 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            <option value=".xlsx">Excel (.xlsx)</option>
+                            <option value=".csv">CSV (.csv)</option>
+                            <option value=".ods">LibreOffice (.ods)</option>
+                        </select>
+                        <button onclick="toggleExportPreviewModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                            <span class="material-symbols-outlined text-xl font-bold">close</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-2 bg-[#0c1228] text-xs text-[#facc15] border-b border-[#1e2d4a] px-4 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">info</span>
+                    Sütun isimlerini değiştirmek için başlığa çift tıklayın. Sadece dışa aktarılacak dosyaya etki edecektir.
+                </div>
+                <div class="flex-1 p-0 overflow-y-auto overflow-x-auto bg-[#080e1e]/90">
+                    <table class="w-full text-sm text-left border-collapse whitespace-nowrap">
+                        <thead class="text-xs text-[#6b7394] uppercase bg-[#111a30]">
+                            <tr id="export-preview-header">
+                                <!-- Headers injected here -->
+                            </tr>
+                        </thead>
+                        <tbody id="export-preview-body">
+                            <!-- Rows injected here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 border-t border-[#1e2d4a] bg-[#0c1228] flex justify-end gap-3">
+                    <button onclick="toggleExportPreviewModal(false)" class="px-4 py-2 bg-transparent border border-[#ff5451] text-[#ff5451] hover:bg-[rgba(255,84,81,0.1)] transition-colors rounded text-sm font-bold">İptal</button>
+                    <button onclick="executeExport()" class="px-4 py-2 bg-[#60a5fa] text-[#0a192f] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(96,165,250,0.3)]">Dosyayı Oluştur</button>
+                </div>
+            </div>
+        </div>

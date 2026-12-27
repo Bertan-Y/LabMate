@@ -1,0 +1,275 @@
+{
+    "id": "a3f9c21b7e04",
+    "ad": "PCR Optimizasyonu",
+    "baslangic": "2026-03-02",
+    "durum": "Aktif",
+    "son_guncelleme": "2026-09-26",
+    "arastirmacilar": "Dr. Elif Demir, Kerem Aydın",
+    "uyeler": [
+        {
+            "ad": "Elif Demir",
+            "unvan": "Dr.",
+            "email": "elif.demir@ornek-lab.edu.tr",
+            "rol": "owner"
+        },
+        {
+            "ad": "Kerem Aydın",
+            "unvan": "Öğrenci",
+            "email": "kerem.aydin@ornek-lab.edu.tr",
+            "rol": "member"
+        }
+    ],
+    "drive_id": "1QwErTyUiOpAsDfGhJkLzXcVbN123456",
+    "shared_drive_folder_id": "1SharedDriveFolderId00000000000000",
+    "dosyalar": [
+        {
+            "id": "f0a1b2c3d4e5",
+            "type": "folder",
+            "name": "Veriler",
+            "path": "",
+            "parent": "root"
+        },
+        {
+            "id": "d7e8f9a0b1c2",
+            "type": "file",
+            "name": "sonuc_tablosu.csv",
+            "path": "/home/elif/.local/share/LabMate/uploads/9f3ab11c7d2e.csv",
+            "parent": "f0a1b2c3d4e5",
+            "last_opened_at": "2026-09-24T10:12:44.118902",
+            "access_count": 7,
+            "storage_policy": "FORCE_LOCAL",
+            "is_evicted": false,
+            "drive_id": "1CsvDriveFileId0000000000000000001",
+            "metadata": {
+                "uploaded_by": "Elif Demir",
+                "device_type": "Bilgisayar",
+                "uploaded_at": "12.03.2026 09:41",
+                "last_modified_by": "Kerem Aydın",
+                "tags": [
+                    "PCR",
+                    "optimizasyon"
+                ],
+                "references": [],
+                "comments": [
+                    {
+                        "author": "Dr. Elif Demir",
+                        "text": "3. koşulu tekrarla",
+                        "date": "24.09.2026 10:15",
+                        "status": "active"
+                    }
+                ]
+            }
+        },
+        {
+            "id": "e1f2a3b4c5d6",
+            "type": "file",
+            "name": "deney_raporu.tex",
+            "path": "C:\\Users\\Eren\\AppData\\Roaming\\LabMate\\uploads\\deney_raporu.tex",
+            "parent": "root",
+            "last_opened_at": null,
+            "access_count": 0,
+            "storage_policy": "AUTO",
+            "is_evicted": true,
+            "drive_id": "1TexDriveFileId0000000000000000002",
+            "metadata": {
+                "uploaded_by": "Kerem Aydın",
+                "device_type": "Bilgisayar",
+                "uploaded_at": "18.04.2026 14:02",
+                "last_modified_by": "Kerem Aydın",
+                "tags": [
+                    "rapor"
+                ],
+                "references": [],
+                "comments": []
+            }
+        },
+        {
+            "id": "b5c6d7e8f9a0",
+            "type": "file",
+            "name": "gel_raporu.xlsx",
+            "path": "/home/elif/.local/share/LabMate/uploads/2b7c9d41e5aa.xlsx",
+            "parent": "root",
+            "last_opened_at": null,
+            "access_count": 0,
+            "storage_policy": "FORCE_CLOUD",
+            "is_evicted": false,
+            "drive_id": "1XlsxDriveFileId000000000000000003"
+        }
+    ],
+    "todo_list": [
+        {
+            "id": "c0ffee12ab34",
+            "task": "Astar konsantrasyonlarını tara",
+            "desc": "0.1–0.6 µM arası 6 nokta",
+            "due_date": "2026-10-03T09:00",
+            "reminders": [
+                "2026-10-02T18:00"
+            ],
+            "assigned_to": [
+                "Kerem Aydın"
+            ],
+            "completed": false,
+            "completed_by": "",
+            "notified": [],
+            "updated_at": 1790000000.0
+        },
+        {
+            "id": "d1ea2beef567",
+            "task": "Negatif kontrol koşulunu tekrarla",
+            "desc": "",
+            "due_date": "2026-09-20T14:00",
+            "reminders": [],
+            "assigned_to": [
+                "Elif Demir"
+            ],
+            "completed": true,
+            "completed_by": "Elif Demir",
+            "notified": [],
+            "updated_at": 1789000000.0
+        }
+    ],
+    "deleted_todo_ids": [
+        "dead01beef56"
+    ],
+    "_deleted_file_ids": [
+        "fa4e0d1ded01"
+    ],
+    "lab_defteri": [
+        {
+            "id": "6c1a2b3d4e5f",
+            "tur": "text",
+            "icerik": "Termosikler 1. denemede 58 °C banyoda kaldı; 2. deneme 55 °C ile tekrarlandı.",
+            "kimler": "Dr. Elif Demir",
+            "tarih": "2026-04-02 11:23:45",
+            "undeletable": true,
+            "is_emergency": true
+        },
+        {
+            "id": "7d2b3c4e5f6a",
+            "tur": "text",
+            "icerik": "DNA miktarı Nanodrop ile ölçüldü: 42 ng/µL.",
+            "kimler": "Kerem Aydın",
+            "tarih": "2026-04-03 09:10:00"
+        }
+    ],
+    "prosedur_listesi": [
+        {
+            "ad": "Sterilizasyon",
+            "bagli_deney_id": "deney_77",
+            "env_id": "env_kaynak",
+            "son_guncelleme": "2026-04-04",
+            "icerik": "Kaynak prosedür gövdesi",
+            "malzemeler": [
+                {
+                    "name": "Etil Alkol",
+                    "amount": "70",
+                    "unit": "%",
+                    "env_id": "e1"
+                },
+                {
+                    "name": "Peçete",
+                    "amount": "5",
+                    "unit": "adet",
+                    "env_id": "e2"
+                }
+            ],
+            "adimlar": [
+                {
+                    "baslik": "Hazırlık",
+                    "icerik": "Masayı temizle"
+                },
+                {
+                    "baslik": "Uygulama",
+                    "icerik": "Sterilize et"
+                }
+            ],
+            "updated_at": 1770000000
+        }
+    ],
+    "deneyler": [
+        {
+            "id": "8e3c4d5f6a7b",
+            "ad": "Astar Taraması",
+            "planlananBitis": "20.10.2026",
+            "arastirmacilar": [
+                "Elif Demir",
+                "Kerem Aydın"
+            ],
+            "duzenekler": {
+                "siseler": [],
+                "tupler": [],
+                "plateler": []
+            },
+            "bagli_ornekler": [
+                "SMPL-001"
+            ],
+            "prosedur_listesi": [],
+            "defter": [
+                {
+                    "tarih": "2026-09-26",
+                    "kimler": "Kerem Aydın",
+                    "icerik": "1. tur tamamlandı."
+                }
+            ]
+        }
+    ],
+    "ornekler": [
+        {
+            "id": "9f4d5e6a7b8c",
+            "ad": "Hasta 12 - Plazma",
+            "kod": "SMPL-001",
+            "tip": "Plazma",
+            "miktar": "500",
+            "birim": "µL",
+            "saklama_kosulu": "-20°C",
+            "lokasyon": "Dolap 2 / Çekmece B",
+            "ph": "",
+            "tuzluluk": "",
+            "sicaklik": "",
+            "oksijen": "",
+            "notlar": "Hasta onayı alındı.",
+            "tarih": "2026-04-05"
+        }
+    ],
+    "islem_gecmisi": [
+        {
+            "tarih": "26.09.2026 10:03:11",
+            "kim": "Dr. Elif Demir",
+            "action": "GOREV_TAMAMLANDI",
+            "target": "Negatif kontrol koşulunu tekrarla",
+            "detay": "Görev: Negatif kontrol koşulunu tekrarla",
+            "cihaz": "Bilgisayar",
+            "previousHash": "0000000000000000",
+            "currentHash": "3f786850e387550fdab836ed7e6dc881de23001b3f786850e387550f",
+            "isEmergency": false
+        },
+        {
+            "tarih": "26.09.2026 10:05:47",
+            "kim": "Dr. Elif Demir",
+            "action": "YORUM_EKLEME",
+            "target": "sonuc_tablosu.csv",
+            "detay": "'sonuc_tablosu.csv' dosyasına yorum eklendi: '3. koşulu tekrarla'",
+            "cihaz": "Bilgisayar",
+            "previousHash": "3f786850e387550fdab836ed7e6dc881de23001b3f786850e387550f",
+            "currentHash": "b1946ac92492d2347c6235b4d2611184b1946ac92492d2347c6235b4",
+            "isEmergency": false
+        }
+    ],
+    "generated_protocols": [
+        {
+            "text": "Astar taraması için 6 konsantrasyon noktası prepared.",
+            "timestamp": "2026-09-26T11:42:03.118902"
+        }
+    ],
+    "generated_abstracts": [
+        {
+            "text": "Bu çalışma, PCR koşullarının optimizasyonunu incelemektedir."
+        }
+    ],
+    "envanter_migrated": true,
+    "envanter_paylasim": {
+        "lab_klasor_id": "1LabEnvanterKlasor0000000000000001",
+        "proje_klasor_id": "1ProjeEnvanterKlasor000000000000001",
+        "envanter_kok_id": "1EnvanterKokKlasor00000000000000001"
+    }
+}

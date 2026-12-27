@@ -1,0 +1,15 @@
+        <div id="audit-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);">
+            <div class="glass-panel-2 rounded-lg neon-border flex flex-col overflow-hidden w-full max-w-2xl max-h-[80vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+                <div class="p-md border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                    <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[#4fdbc8]">history</span> İşlem Geçmişi
+                    </h2>
+                    <button onclick="toggleAuditModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-xl font-bold">close</span>
+                    </button>
+                </div>
+                <div class="flex-1 p-4 overflow-y-auto flex flex-col gap-3 font-code-snippet text-sm bg-[#080e1e]/80" id="audit-modal-content">
+                    <!-- JS injects here -->
+                </div>
+            </div>
+        </div>

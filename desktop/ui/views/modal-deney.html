@@ -1,0 +1,70 @@
+    <div id="deney-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-lg shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">science</span> <span id="deney-modal-title">Yeni Deney Başlat</span>
+                </h2>
+                <button onclick="toggleDeneyModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto max-h-[80vh]">
+                <input type="hidden" id="deney-id" value="">
+                
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Deney Adı *</label>
+                    <input type="text" id="deney-ad" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Deney adını giriniz">
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Planlanan Bitiş Tarihi *</label>
+                    <input type="text" id="deney-bitis" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 20.05.2026" inputmode="numeric" autocomplete="off">
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Başlangıç Tarihi</label>
+                    <input type="text" id="deney-tarih" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 15.03.2026" inputmode="numeric" autocomplete="off" aria-describedby="deney-tarih-ipucu">
+                    <p id="deney-tarih-ipucu" class="text-[10px] text-[#6b7394] mt-1">Biçim: gg.aa.yyyy (gün.ay.yıl)</p>
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Sorumlu</label>
+                    <select id="deney-sorumlu" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" aria-label="Deneyin sorumlusu">
+                        <option value="">— Seçiniz —</option>
+                    </select>
+                    <p class="text-[10px] text-[#6b7394] mt-1">Proje üyelerinden seçilir; seçim yapılmazsa alan boş kalır.</p>
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Araştırmacılar *</label>
+                    <div class="flex flex-col gap-2">
+                        <div class="flex gap-2">
+                            <select id="deney-arastirmaci-select" onchange="handleArastirmaciSelect()" class="flex-1 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                <option value="">Araştırmacı Seçin...</option>
+                            </select>
+                            <button onclick="addArastirmaciToDeney(false)" class="px-3 py-2 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold whitespace-nowrap">
+                                + Ekle
+                            </button>
+                        </div>
+                        <div id="deney-arastirmaci-diger-container" class="hidden flex gap-2">
+                            <input type="text" id="deney-arastirmaci-diger" class="flex-1 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Diğer araştırmacı adını girin...">
+                            <button onclick="addArastirmaciToDeney(true)" class="px-3 py-2 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold whitespace-nowrap">
+                                + Ekle
+                            </button>
+                        </div>
+                        <input type="text" id="deney-arastirmacilar" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Seçilen araştırmacılar burada virgülle listelenecek">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Durum</label>
+                    <select id="deney-durum" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        <option value="ACTIVE">Aktif (ACTIVE)</option>
+                        <option value="PAUSED">Duraklatıldı (PAUSED)</option>
+                        <option value="COMPLETED">Tamamlandı (COMPLETED)</option>
+                        <option value="FINISHED">Bitti (FINISHED)</option>
+                        <option value="CANCELLED">İptal Edildi (CANCELLED)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-3 mt-4">
+                    <button onclick="toggleDeneyModal(false)" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">İptal</button>
+                    <button onclick="submitDeney()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>

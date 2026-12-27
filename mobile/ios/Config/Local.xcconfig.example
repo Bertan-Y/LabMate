@@ -1,0 +1,11 @@
+// Copy this file to Local.xcconfig (git-ignored) and set your Apple Developer Team ID
+// and custom bundle identifier prefix before building for a physical iOS device.
+//
+// Usage:
+//   1. cp Config/Local.xcconfig.example Config/Local.xcconfig
+//   2. Replace YOUR_APPLE_TEAM_ID and com.example.labmate with your own values.
+//   3. Run `xcodegen generate` and open LabMate.xcodeproj in Xcode.
+
+DEVELOPMENT_TEAM = YOUR_APPLE_TEAM_ID
+PRODUCT_BUNDLE_IDENTIFIER = com.example.labmate.app
+CODE_SIGN_STYLE = Automatic

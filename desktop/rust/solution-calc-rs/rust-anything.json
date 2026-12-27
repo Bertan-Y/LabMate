@@ -1,0 +1,53 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "solution_calc.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "solution-calc-rs",
+  "exports": [
+    {
+      "name": "cozelti_hazirlama_hesapla",
+      "file": "solution_calc.py",
+      "line": 15,
+      "params": [
+        {
+          "name": "deger",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "birim",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "hacim_ml",
+          "ts_type": "number",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "mol_agirligi",
+          "ts_type": "number | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "positional_only": false
+        }
+      ],
+      "returns": "dict",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

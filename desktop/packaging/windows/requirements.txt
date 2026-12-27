@@ -1,0 +1,69 @@
+# ============================================
+# LabMate - Python Bağimlilikları (Windows / V0.9)
+# ============================================
+# Kanıt raporu: requirements-vs-imports.txt (grep özeti)
+#
+# Windows'a özel notlar:
+#   * PyAudio kurulumu Windows'ta derleme gerektirebilir. Alternatifler:
+#       1) pip install pipwin && pipwin install pyaudio
+#       2) Önceden derlenmiş wheel indirin:
+#          https://www.lfd.uci.edu/~gohlke/pythonlibs/#pyaudio
+#          (python -m pip install PyAudio‑<surum>‑cp311‑cp311‑win_amd64.whl)
+#   * pyinstaller>=6.0 SADECE build sırasında gereklidir; uygulama
+#     çalışma zamanında PyInstaller'a ihtiyaç duymaz.
+#   * secretstorage Linux'tadır (D-Bus Secret Service) — bu listeden
+#     ÇIKARILDI; Windows'ta keyring.backends.Windows kullanılır.
+# ============================================
+
+# === Core UI ===
+PyQt5>=5.15
+PyQtWebEngine>=5.15
+
+# === AI / Speech ===
+faster-whisper>=0.10
+# Windows notu: pipwin / gohlke wheel alternatifleri için başlıktaki nota bakın.
+pyaudio>=0.2.14
+
+# === Data ===
+pandas>=2.0
+# numpy doğrudan import edilir (mali_core.py: 'import pandas, numpy');
+# ayrıca pandas'ın zorunlu bağımlılığıdır — spec'te exclude edilmiyor.
+numpy>=1.24
+openpyxl>=3.1
+python-dateutil>=2.8
+
+# === Google Drive ===
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
+google-auth>=2.23
+
+# === Security ===
+keyring>=24.0
+# secretstorage>=3.3 ÇIKARILDI — Linux-only (grep: repo'da import YOK)
+cryptography>=41.0
+# encryption.py:4-6 (AESGCM, hashes, PBKDF2HMAC)
+argon2-cffi>=21.3
+# encryption.py:69-70 + import.py:419 (argon2 / argon2.low_level)
+
+# === Dosya / İçerik (v0.9 grep kanıtıyla eklendi) ===
+PyMuPDF>=1.23
+# core/window.py:1572 → import fitz (PDF metin çıkarma); pypdf KULLANILMIYOR
+python-docx>=1.1
+# labmate_engine.py:311 + core/window.py:1574 → import docx
+qrcode>=7.4
+# core/dialogs_project.py:2242 → import qrcode (QR paylaşımı)
+Pillow>=10.0
+# labmate_engine.py:299 → from PIL import Image; qrcode görsel üretimi için de gerekli
+
+# === System ===
+psutil>=5.9
+plyer>=2.1
+
+# === Encoding / TLS ===
+charset-normalizer>=3.3
+# Doğrudan import yok (grep); requests/google-api'nın dolaylı bağımlılığı — korundu
+certifi>=2023.7.22
+# import.py:14 → SSL_CERT_FILE ortam değişkeni (CA bundle)
+
+# === Build Tool (sadece build sırasında) ===
+pyinstaller>=6.0

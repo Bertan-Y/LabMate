@@ -1,0 +1,47 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/ios/**"
+      - ".github/workflows/ios-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "mobile/ios/**"
+      - ".github/workflows/ios-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  swiftpm-and-xcodegen:
+    name: SwiftPM & XcodeGen Check (macOS)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify C++ Native Core syntax
+        working-directory: mobile/ios
+        run: |
+          clang++ -std=c++17 -Wall -Wextra -Werror \
+            -I Sources/LabMateNativeCore/include \
+            -c Sources/LabMateNativeCore/native_core.cpp -o /tmp/native_core.o
+
+      - name: SwiftPM describe & build native core
+        working-directory: mobile/ios
+        run: |
+          swift package describe
+          swift build --target LabMateNativeCore
+
+      - name: Run SwiftPM unit tests
+        working-directory: mobile/ios
+        run: swift test
+
+      - name: Validate XcodeGen project generation
+        working-directory: mobile/ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          test -d LabMate.xcodeproj

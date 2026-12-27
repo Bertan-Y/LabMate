@@ -1,0 +1,98 @@
+    <div id="prosedur-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-3xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">edit_document</span> <span id="prosedur-modal-title">Yeni Prosedür</span>
+                </h2>
+                <button onclick="toggleProsedurModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-6 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <input type="hidden" id="pros-id" value="">
+                <input type="hidden" id="pros-original-ad" value="">
+                <input type="hidden" id="pros-bagli-deney-id" value="">
+
+                <!-- Hazır Birim Datalistleri (Kullanıcı dilediğini seçebilir veya serbestçe yazabilir) -->
+                <datalist id="pros-birim-datalist">
+                    <option value="µL">µL (Mikrolitre)</option>
+                    <option value="mL">mL (Mililitre)</option>
+                    <option value="L">L (Litre)</option>
+                    <option value="µg">µg (Mikrogram)</option>
+                    <option value="mg">mg (Miligram)</option>
+                    <option value="g">g (Gram)</option>
+                    <option value="kg">kg (Kilogram)</option>
+                    <option value="adet">adet</option>
+                    <option value="M">M (Molar)</option>
+                    <option value="mM">mM</option>
+                    <option value="µM">µM</option>
+                    <option value="%">%</option>
+                    <option value="%w/v">% w/v</option>
+                    <option value="%v/v">% v/v</option>
+                </datalist>
+
+                <datalist id="pros-olcum-birim-datalist">
+                    <option value="pH">pH</option>
+                    <option value="°C">°C (Sıcaklık)</option>
+                    <option value="OD600">OD600 (Absorbans)</option>
+                    <option value="OD">OD</option>
+                    <option value="mV">mV</option>
+                    <option value="rpm">rpm</option>
+                    <option value="µS/cm">µS/cm</option>
+                    <option value="mg/L">mg/L</option>
+                    <option value="g/L">g/L</option>
+                </datalist>
+                
+                <div>
+                    <label class="block text-xs text-[#6b7394] mb-1 font-bold uppercase">Prosedür Adı *</label>
+                    <input type="text" id="pros-ad" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Prosedür adı giriniz">
+                </div>
+                
+                <div class="border-t border-[#1e2d4a] pt-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs text-[#6b7394] font-bold uppercase">Malzeme Listesi (Reaktifler & Envanter)</label>
+                        <button type="button" onclick="addProsedurMalzemeRow()" class="px-2 py-1 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1">
+                            + Satır Ekle
+                        </button>
+                    </div>
+                    <div id="pros-malzemeler-container" class="space-y-2">
+                        <!-- Malzeme satırları buraya gelecek -->
+                    </div>
+                </div>
+                
+                <div class="border-t border-[#1e2d4a] pt-4">
+                    <div class="flex justify-between items-center mb-2 flex-wrap gap-2">
+                        <div>
+                            <label class="block text-xs text-[#6b7394] font-bold uppercase">Prosedür Adımları</label>
+                            <span class="text-[11px] text-[#8590b2]">Eylem, reaktif madde, ölçüm ve bekleme süresi adımları ekleyin</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="addProsedurAdimRow()" class="px-2.5 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1" title="Genel eylem veya işlem adımı">
+                                <span class="material-symbols-outlined text-[16px]">format_list_numbered</span> + Eylem
+                            </button>
+                            <button type="button" onclick="addProsedurSubstanceRow()" class="px-2.5 py-1.5 bg-[rgba(168,85,247,0.1)] border border-[#a855f7]/30 text-[#c084fc] rounded hover:bg-[#a855f7] hover:text-white transition-colors text-xs font-bold flex items-center gap-1" title="Reaktif / kimyasal / biyolojik madde ekleme">
+                                <span class="material-symbols-outlined text-[16px]">science</span> + Madde
+                            </button>
+                            <button type="button" onclick="addProsedurMeasurementRow()" class="px-2.5 py-1.5 bg-[rgba(59,130,246,0.1)] border border-[#3b82f6]/30 text-[#60a5fa] rounded hover:bg-[#3b82f6] hover:text-white transition-colors text-xs font-bold flex items-center gap-1" title="pH, absorbans, sıcaklık vb. ölçüm adımı">
+                                <span class="material-symbols-outlined text-[16px]">straighten</span> + Ölçüm
+                            </button>
+                            <button type="button" onclick="addProsedurWaitRow()" class="px-2.5 py-1.5 bg-[rgba(250,204,21,0.1)] border border-[#facc15]/30 text-[#facc15] rounded hover:bg-[#facc15] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1" title="Zamanlayıcılı bekleme veya inkübasyon süresi">
+                                <span class="material-symbols-outlined text-[16px]">timer</span> + Bekleme
+                            </button>
+                        </div>
+                    </div>
+                    <div id="pros-adimlar-container" class="space-y-2">
+                        <!-- Adım satırları buraya gelecek -->
+                    </div>
+                </div>
+                
+            </div>
+            <div class="p-4 border-t border-white/5 bg-[#0c1228] flex justify-end gap-3 shrink-0">
+                <button onclick="prosedurQrModaldanPaylas()" class="px-4 py-2 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/40 text-[#4fdbc8] hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors rounded text-sm font-bold flex items-center gap-1 cursor-pointer" title="Kayıtlı prosedürü QR ile paylaş">
+                    <span class="material-symbols-outlined text-[18px]">qr_code</span> Paylaş
+                </button>
+                <button onclick="toggleProsedurModal(false)" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">İptal</button>
+                <button onclick="submitProsedur()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+            </div>
+        </div>
+    </div>

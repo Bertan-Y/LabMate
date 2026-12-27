@@ -1,0 +1,18 @@
+    <div id="project-share-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/75">
+        <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-md shadow-[0_0_30px_rgba(79,219,200,0.15)] bg-[#0c1228]/95">
+            <div class="p-4 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex justify-between items-center">
+                <h3 class="font-bold flex items-center gap-2 text-[#4fdbc8]">
+                    <span class="material-symbols-outlined text-[20px]">vpn_key</span> Katılım Kodu
+                </h3>
+                <button onclick="showProjectShareModal(false)" class="text-[#b0b8d0] hover:text-[#ff5451] font-bold text-lg">✕</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-[#6b7394]">Arkadaşınızın projeye katılabilmesi için aşağıdaki tek kullanımlık kodu kopyalayıp gönderin. Bu kod sadece bir kez kullanılabilir.</p>
+                <textarea id="share-project-code" readonly rows="4" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-xs text-[#e2e8f8] focus:outline-none resize-none font-mono"></textarea>
+            </div>
+            <div class="p-4 border-t border-[#1e2d4a] flex justify-end gap-3 bg-[#0c1228]/50">
+                <button onclick="showProjectShareModal(false)" class="px-4 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-sm font-bold">Kapat</button>
+                <button onclick="copyShareCode()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kodu Kopyala</button>
+            </div>
+        </div>
+    </div>

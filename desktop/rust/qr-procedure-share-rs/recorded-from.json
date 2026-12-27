@@ -1,0 +1,104 @@
+{
+  "unit": "qr_procedure_share.py",
+  "files": 1,
+  "fingerprint": "775b39d8280d8271",
+  "file_sha256": {
+    "qr_procedure_share.py": "c08f223aba58b471d50f6e8af2b0d9f1c4263839775ea3b05fbc3b037f209f63"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "0ba05f1dbfb5bf0ed211813a416818830ddbe80a7178be88bf9d62ab813f0355",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Europe/Istanbul"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "tr_TR.UTF-8"
+  },
+  "cases": 252,
+  "cases_hash": "38e76578d01769b0",
+  "coverage": {
+    "lines": 76,
+    "reached": 73,
+    "files": [
+      {
+        "file": "qr_procedure_share.py",
+        "lines": 76,
+        "reached": 73,
+        "missed": "97, 103, 108"
+      }
+    ]
+  },
+  "generated": 252,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "reach": {
+    "outcomes": 27,
+    "reached": 23,
+    "unreached": [
+      {
+        "file": "qr_procedure_share.py",
+        "line": 74,
+        "column": 31,
+        "condition": "isinstance(uri_or_data, str)",
+        "never": "false"
+      },
+      {
+        "file": "qr_procedure_share.py",
+        "line": 96,
+        "column": 12,
+        "condition": "len(decompressed) > MAX_DECOMPRESSED_BYTES",
+        "never": "true"
+      },
+      {
+        "file": "qr_procedure_share.py",
+        "line": 102,
+        "column": 12,
+        "condition": "isinstance(data, dict)",
+        "never": "false"
+      },
+      {
+        "file": "qr_procedure_share.py",
+        "line": 107,
+        "column": 16,
+        "condition": "isinstance(s, dict)",
+        "never": "false"
+      }
+    ],
+    "never_evaluated": [],
+    "tried": 0,
+    "kept": 0
+  },
+  "runtime": {
+    "program": "python3",
+    "version": "Python 3.12.3"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/qr-procedure-share-rs",
+      "--from-tests",
+      "--",
+      "venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/test_qr_procedure_share.py",
+      "-q"
+    ],
+    "cwd": "../.."
+  }
+}

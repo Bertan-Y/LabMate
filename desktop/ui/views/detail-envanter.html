@@ -1,0 +1,91 @@
+    <div id="envanter-view-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-2xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold min-w-0">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">visibility</span>
+                    <span id="view-env-ad" class="truncate">Envanter Detayı</span>
+                    <span id="view-env-kapsam" class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 text-[#6b7394]">-</span>
+                </h2>
+                <div class="flex items-center gap-2 shrink-0 ml-3">
+                    <button id="view-env-edit-btn" class="bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] p-1.5 rounded-md hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors flex items-center justify-center" title="Düzenle">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                    </button>
+                    <button onclick="toggleEnvanterViewModal(false)" class="bg-[#ff5451] text-white p-1.5 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold" title="Kapat">
+                        <span class="material-symbols-outlined text-lg font-bold">close</span>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col gap-5 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Miktar</h3>
+                        <p class="text-sm font-bold text-[#e2e8f8]" id="view-env-miktar">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Birim</h3>
+                        <p class="text-sm font-bold text-[#e2e8f8]" id="view-env-birim">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">SKT</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-skt">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Saklama Koşulu</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-saklama">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Lokasyon</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-lokasyon">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Uyarı Eşiği</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-esik">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Tarih</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-tarih">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Sahip</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-sahip">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Molekül Ağırlığı (g/mol)</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-mw">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Formül</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-formul">-</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">CAS No</h3>
+                        <p class="text-sm text-[#b0b8d0]" id="view-env-cas">-</p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-1">Notlar</h3>
+                    <p class="text-sm text-[#b0b8d0] whitespace-pre-wrap" id="view-env-notlar">-</p>
+                </div>
+                <div class="border-t border-[#1e2d4a] pt-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase">Bağlı Projeler</h3>
+                        <button onclick="envBaglaPanelAc()" class="px-3 py-1 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1">
+                            + Proje Bağla
+                        </button>
+                    </div>
+                    <div id="env-bagla-panel" class="hidden mb-3 p-3 bg-[#111a30] border border-[#1e2d4a] rounded">
+                        <div id="env-bagla-listesi" class="flex flex-col gap-2 max-h-40 overflow-y-auto mb-3"></div>
+                        <div class="flex justify-end gap-2">
+                            <button onclick="envBaglaPanelKapat()" class="px-3 py-1.5 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-xs font-bold">İptal</button>
+                            <button onclick="envBagKaydet()" class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-xs font-bold">Kaydet</button>
+                        </div>
+                    </div>
+                    <div class="bg-[#111a30]/50 rounded cyber-border border border-[#1e2d4a]">
+                        <table class="w-full text-sm text-left">
+                            <tbody id="view-env-bagli-projeler"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,55 @@
+        <div id="view-envanter" class="view-panel hidden flex-1 p-4 lg:p-6 overflow-y-auto relative flex flex-col">
+
+            <div class="w-full max-w-[1600px] mx-auto gap-6 relative z-10 flex flex-col flex-1">
+                <div class="glass-panel p-4 rounded cyber-border flex justify-between items-center shrink-0 relative z-50 flex-wrap gap-3">
+                    <h2 class="font-bold flex items-center gap-2 text-lg text-[#e2e8f8]"><span class="material-symbols-outlined text-[#facc15]">science</span> <span id="envanter-title">Envanter Yöneticisi</span></h2>
+                    <div class="flex gap-3 items-center flex-wrap">
+                        <div class="flex items-center gap-2 text-xs">
+                            <span id="envanter-durum-metin" class="flex items-center gap-1 font-bold"></span>
+                            <span id="envanter-son-esitleme" class="text-[#6b7394]"></span>
+                        </div>
+                        <button onclick="esitleEnvanter()" class="px-3 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[rgba(79,219,200,0.2)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-[16px]">sync</span> Eşitle
+                        </button>
+                        <button onclick="toggleEnvanterModal(true)" class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span>+ Ekle</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
+                    <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex flex-col gap-3">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" id="env-tab-proje" onclick="setEnvanterSekme('proje')" class="px-3.5 py-2 rounded border border-[#1e2d4a] bg-[#111a30] text-[#b0b8d0] hover:text-[#e2e8f8] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer">
+                                <span>🔒 Proje Envanteri</span>
+                                <span id="env-count-proje" class="px-1.5 py-0.5 rounded bg-[#1e2d4a] text-[#e2e8f8] text-[10px] font-mono">0</span>
+                            </button>
+                            <button type="button" id="env-tab-lab" onclick="setEnvanterSekme('lab')" class="px-3.5 py-2 rounded border border-[#1e2d4a] bg-[#111a30] text-[#b0b8d0] hover:text-[#e2e8f8] text-xs font-bold flex items-center gap-2 transition-all cursor-pointer">
+                                <span>🌐 Lab Envanteri</span>
+                                <span id="env-count-lab" class="px-1.5 py-0.5 rounded bg-[#1e2d4a] text-[#e2e8f8] text-[10px] font-mono">0</span>
+                            </button>
+                        </div>
+                        <input type="text" id="envanter-search" placeholder="🔍 Envanterde ara..." oninput="debouncedRenderEnvanter()" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                    </div>
+                    <div class="flex-1 p-0 overflow-y-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-[#6b7394] uppercase bg-[#111a30] border-b border-[#1e2d4a]">
+                                <tr>
+                                    <th class="px-6 py-3">Kapsam</th>
+                                    <th class="px-6 py-3">Kimyasal / Malzeme Adı</th>
+                                    <th class="px-6 py-3">Miktar</th>
+                                    <th class="px-6 py-3">SKT</th>
+                                    <th class="px-6 py-3">Saklama Koşulu</th>
+                                    <th class="px-6 py-3">Konum</th>
+                                    <th class="px-6 py-3">Uyarı Eşiği</th>
+                                    <th class="px-6 py-3 text-right">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-envanter-list">
+                                <!-- JS tarafından doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>

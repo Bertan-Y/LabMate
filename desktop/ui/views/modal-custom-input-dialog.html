@@ -1,0 +1,16 @@
+    <div id="custom-input-dialog-modal" class="hidden fixed inset-0 z-[99998] flex items-center justify-center bg-black/80">
+        <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-md shadow-[0_0_50px_rgba(0,0,0,0.5)] bg-[#0c1228]/95">
+            <div class="p-4 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex items-center gap-2">
+                <span class="material-symbols-outlined text-[20px] text-[#4fdbc8]">edit</span>
+                <h3 id="custom-input-title" class="font-bold text-[#e2e8f8]">Girdi</h3>
+            </div>
+            <div class="p-6 space-y-4">
+                <label id="custom-input-label" class="block text-xs font-bold text-[#6b7394] uppercase mb-1 text-left"></label>
+                <input type="text" id="custom-input-field" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+            </div>
+            <div class="p-4 border-t border-[#1e2d4a] flex justify-end gap-3 bg-[#0c1228]/50">
+                <button onclick="closeCustomInput(false)" class="px-4 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-sm font-bold">İptal</button>
+                <button onclick="closeCustomInput(true)" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Tamam</button>
+            </div>
+        </div>
+    </div>

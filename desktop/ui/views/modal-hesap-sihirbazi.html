@@ -1,0 +1,163 @@
+    <div id="hesap-sihirbazi-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-2xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">calculate</span> Çözelti Hesap Sihirbazı
+                </h2>
+                <button onclick="hideHesapSihirbazi()" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold" title="Kapat">
+                    <span class="material-symbols-outlined text-xl font-bold">close</span>
+                </button>
+            </div>
+
+            <!-- Sekme başlıkları -->
+            <div class="px-4 pt-3 pb-2 border-b border-[#1e2d4a] bg-[#0c1228] flex flex-wrap gap-1.5 shrink-0" role="tablist" aria-label="Hesap türü">
+                <button type="button" id="hs-tab-btn-1" role="tab" aria-selected="true" onclick="hesapSekmeGoster(1)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-[rgba(79,219,200,0.15)] text-[#4fdbc8] border-[#4fdbc8]/40">Seyreltme (C1V1)</button>
+                <button type="button" id="hs-tab-btn-2" role="tab" aria-selected="false" onclick="hesapSekmeGoster(2)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">Molarite Tartım</button>
+                <button type="button" id="hs-tab-btn-3" role="tab" aria-selected="false" onclick="hesapSekmeGoster(3)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">Yüzde Çözelti</button>
+                <button type="button" id="hs-tab-btn-4" role="tab" aria-selected="false" onclick="hesapSekmeGoster(4)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">PCR MasterMix</button>
+                <button type="button" id="hs-tab-btn-5" role="tab" aria-selected="false" onclick="hesapSekmeGoster(5)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">Deney Notu</button>
+            </div>
+
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+
+                <!-- 1) Seyreltme -->
+                <div id="hs-sekme-1" role="tabpanel" class="flex flex-col gap-4">
+                    <p class="text-xs text-[#6b7394]">C1·V1 = C2V2 — üç değer girin; boş bırakılan alan hesaplanır.</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="hs-c1" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">C1 (Başlangıç Derişimi)</label>
+                            <div class="flex gap-2">
+                                <input type="number" step="any" min="0" id="hs-c1" class="flex-1 min-w-0 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Boş bırakılabilir">
+                                <select id="hs-c1-birim" aria-label="C1 birimi" class="w-20 bg-[#111a30] border border-[#1e2d4a] rounded px-2 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                    <option value="M" selected>M</option>
+                                    <option value="mM">mM</option>
+                                    <option value="µM">µM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="hs-v1" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">V1 (Alınan Hacim, mL)</label>
+                            <input type="number" step="any" min="0" id="hs-v1" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Boş bırakılabilir">
+                        </div>
+                        <div>
+                            <label for="hs-c2" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">C2 (Hedef Derişim)</label>
+                            <div class="flex gap-2">
+                                <input type="number" step="any" min="0" id="hs-c2" class="flex-1 min-w-0 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Boş bırakılabilir">
+                                <select id="hs-c2-birim" aria-label="C2 birimi" class="w-20 bg-[#111a30] border border-[#1e2d4a] rounded px-2 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                    <option value="M" selected>M</option>
+                                    <option value="mM">mM</option>
+                                    <option value="µM">µM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="hs-v2" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">V2 (Toplam Hacim, mL)</label>
+                            <input type="number" step="any" min="0" id="hs-v2" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Boş bırakılabilir">
+                        </div>
+                    </div>
+                    <button type="button" onclick="hesapC1V1Hesapla()" class="self-start px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">calculate</span> Hesapla
+                    </button>
+                    <div id="hs-c1v1-sonuc" aria-live="polite"></div>
+                </div>
+
+                <!-- 2) Molarite Tartım -->
+                <div id="hs-sekme-2" role="tabpanel" class="hidden flex flex-col gap-4">
+                    <p class="text-xs text-[#6b7394]">Derişim × hacim × MW → tartılacak miktar. MW eksikse hesap yapılmaz.</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="hs-mol-deger" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Derişim</label>
+                            <div class="flex gap-2">
+                                <input type="number" step="any" min="0" id="hs-mol-deger" class="flex-1 min-w-0 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 1.5">
+                                <select id="hs-mol-birim" aria-label="Derişim birimi" class="w-20 bg-[#111a30] border border-[#1e2d4a] rounded px-2 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                    <option value="M" selected>M</option>
+                                    <option value="mM">mM</option>
+                                    <option value="µM">µM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="hs-mol-hacim" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Hacim (mL)</label>
+                            <input type="number" step="any" min="0" id="hs-mol-hacim" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 100">
+                        </div>
+                        <div class="col-span-2">
+                            <label for="hs-mol-mw" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Molekül Ağırlığı (g/mol)</label>
+                            <input type="number" step="any" min="0" id="hs-mol-mw" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 58.44 (NaCl)">
+                        </div>
+                    </div>
+                    <button type="button" onclick="hesapMolariteHesapla()" class="self-start px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">calculate</span> Hesapla
+                    </button>
+                    <div id="hs-mol-sonuc" aria-live="polite"></div>
+                </div>
+
+                <!-- 3) Yüzde Çözelti -->
+                <div id="hs-sekme-3" role="tabpanel" class="hidden flex flex-col gap-4">
+                    <p class="text-xs text-[#6b7394]">%w/v → gram tartım; %v/v → mL/µL alınacak sıvı miktarı.</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="hs-yuzde-birim" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Çözelti Tipi</label>
+                            <select id="hs-yuzde-birim" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                <option value="%w/v" selected>% w/v (kütle/hacim)</option>
+                                <option value="%v/v">% v/v (hacim/hacim)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="hs-yuzde-deger" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Yüzde Değeri</label>
+                            <input type="number" step="any" min="0" id="hs-yuzde-deger" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 10">
+                        </div>
+                        <div class="col-span-2">
+                            <label for="hs-yuzde-hacim" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Toplam Hacim (mL)</label>
+                            <input type="number" step="any" min="0" id="hs-yuzde-hacim" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: 250">
+                        </div>
+                    </div>
+                    <button type="button" onclick="hesapYuzdeHesapla()" class="self-start px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">calculate</span> Hesapla
+                    </button>
+                    <div id="hs-yuzde-sonuc" aria-live="polite"></div>
+                </div>
+
+                <!-- 4) PCR MasterMix -->
+                <div id="hs-sekme-4" role="tabpanel" class="hidden flex flex-col gap-4">
+                    <p class="text-xs text-[#6b7394]">Eşit paylaşımlı basit tablo — 1 Rxn hacimleri tablodan düzenlenebilir.</p>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label for="hs-pcr-reaktan" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Reaktan Sayısı</label>
+                            <input type="number" step="1" min="1" max="64" id="hs-pcr-reaktan" value="4" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                        <div>
+                            <label for="hs-pcr-ornek" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Örnek Sayısı</label>
+                            <input type="number" step="1" min="1" id="hs-pcr-ornek" value="8" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                        <div>
+                            <label for="hs-pcr-hacim" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">1 Rxn Hacmi (µL)</label>
+                            <input type="number" step="any" min="0" id="hs-pcr-hacim" value="20" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                    </div>
+                    <button type="button" onclick="hesapPcrTabloKur()" class="self-start px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[18px]">calculate</span> Tabloyu Oluştur
+                    </button>
+                    <div id="hs-pcr-ozet" aria-live="polite"></div>
+                    <div id="hs-pcr-tablo" class="hidden bg-[#111a30]/50 border border-[#1e2d4a] rounded overflow-x-auto"></div>
+                </div>
+
+                <!-- 5) Deney Notu -->
+                <div id="hs-sekme-5" role="tabpanel" class="hidden flex flex-col gap-4">
+                    <p class="text-xs text-[#6b7394]">Yaptığınız hesaplar aşağıda toplanır; Markdown olarak panoya kopyalanabilir.</p>
+                    <div id="hs-not-liste" class="flex flex-col gap-2 max-h-56 overflow-y-auto"></div>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="hesapMarkdownUretVeKopyala()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]">content_copy</span> Markdown Notu Oluştur
+                        </button>
+                        <button type="button" onclick="hesapNotlariTemizle()" class="px-4 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded font-bold text-sm">Notları Temizle</button>
+                    </div>
+                    <label for="hs-not-metin" class="block text-xs text-[#6b7394] font-bold uppercase">Markdown Önizleme</label>
+                    <textarea id="hs-not-metin" rows="7" readonly class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-xs font-mono text-[#e2e8f8] focus:border-[#4fdbc8] outline-none resize-y" placeholder="Markdown çıktısı burada görünür..."></textarea>
+                </div>
+
+            </div>
+            <div class="p-4 border-t border-white/5 bg-[#0c1228] flex justify-end gap-3 shrink-0">
+                <button onclick="hideHesapSihirbazi()" class="px-4 py-2 bg-[#ff5451] text-white hover:bg-[#d83c39] transition-colors rounded text-sm font-bold">Kapat</button>
+            </div>
+        </div>
+    </div>

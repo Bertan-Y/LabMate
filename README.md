@@ -1,87 +1,287 @@
-🧪 LabMate: Laboratory & Project Management System
+<p align="center">
+  <img src="assets/LabMate.png" alt="LabMate Logo" width="140" />
+</p>
 
-📖 Overview
+<h1 align="center">🧪 LabMate</h1>
 
-LabMate is a comprehensive, Python-based desktop application designed to streamline scientific research workflows and laboratory management. It serves as a unified platform for tracking projects, maintaining electronic lab notebooks (ELN), managing Standard Operating Procedures (SOPs), and securing data through hybrid backup solutions.
+<p align="center">
+  <strong>Multi-Platform Electronic Lab Notebook (ELN), SOP Manager, Inventory & Scientific Research Suite</strong><br/>
+  <em>Linux • macOS • Windows • Android • iOS</em>
+</p>
 
-This project is developed with the philosophy of Free and Open Source Software (FOSS). We believe that scientific tools should be accessible, transparent, and modifiable by the community.
+<p align="center">
+  <a href="README.tr.md"><strong>🇹🇷 Türkçe Dokümantasyon</strong></a>
+</p>
 
-✨ Key Features
+<p align="center">
+  <img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg" alt="License: PolyForm Noncommercial 1.0.0" />
+  <img src="https://img.shields.io/badge/Desktop-Linux%20%7C%20macOS%20%7C%20Windows-informational.svg" alt="Desktop Platforms" />
+  <img src="https://img.shields.io/badge/Mobile-Android%20%7C%20iOS-success.svg" alt="Mobile Platforms" />
+  <img src="https://img.shields.io/badge/Security-Zero--Trust%20%7C%20AES--256--GCM-critical.svg" alt="Zero-Trust Security" />
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+" />
+  <img src="https://img.shields.io/badge/Kotlin-Compose%20%7C%20NDK-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin Android" />
+  <img src="https://img.shields.io/badge/Swift-6%20%7C%20SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift 6 iOS" />
+  <img src="https://img.shields.io/badge/Rust-Native%20Crates-000000?logo=rust&logoColor=white" alt="Rust Crates" />
+</p>
 
-🗂 Project Management: Create, track, and manage multiple research projects with assigned researchers and timelines.
+---
 
-📝 Electronic Lab Notebook (ELN): Record daily experiments with timestamped entries. Supports multi-user selection for collaborative experiments.
+## 📖 Overview
 
-📋 SOP Management: Create detailed Standard Operating Procedures with dynamic material lists and step-by-step instructions. includes version tracking.
+**LabMate** is a local-first, Zero-Trust laboratory and scientific research management platform built for students, researchers, and academic labs. It unifies **Electronic Lab Notebooks (ELN)**, **Standard Operating Procedures (SOPs)**, **Chemical & Equipment Inventory**, **Solution & Molarity Calculators**, **QR Procedure Sharing**, **LaTeX Scientific Authoring**, **Zotero Citation Integration**, **Offline Voice Notes**, **Darwin AI Assistance**, and **Encrypted Hybrid Backup (Local + Google Drive)** across desktop and mobile devices.
 
-☁️ Hybrid Backup System:
+---
 
-Local Backup: Automatically mirrors data to a specified local directory (USB, OneDrive folder, etc.).
+## 🌍 Platforms & Feature Matrix
 
-Cloud Integration: Native support for Google Drive API to securely upload encrypted backup files.
+| Platform | Tech Stack | Core Capabilities | Packaging / Distribution |
+|---|---|---|---|
+| **Linux** | Python 3.11+, PyQt5 + QtWebEngine, Rust crates | Full ELN, SOP, Inventory, LaTeX editor, PDF.js, Zotero, Darwin AI, Faster-Whisper STT, Google Drive sync, Git snapshots | Portable launcher & PyInstaller `onedir` bundle |
+| **macOS** | Python 3.11+, PyQt5 + QtWebEngine, Keychain, Rust crates | Full Desktop feature parity with native macOS Keychain secret storage | PyInstaller `.app` bundle (`LabMate.icns`) |
+| **Windows** | Python 3.11+, PyQt5 + QtWebEngine, Credential Locker | Full Desktop feature parity with Windows Credential Locker | PyInstaller + Inno Setup installer (`LabMateSetup.iss`) |
+| **Android** | Kotlin, Jetpack Compose (M3), Room, CameraX, Vosk, C++ NDK | Mobile ELN, SOP checklists, hands-free camera/voice workflows, QR/barcode scan, OCR, C++ NDK security core, OAuth2 REST Drive sync | Gradle APK / AAB (`minSdk 26`, `targetSdk 34`) |
+| **iOS** | Swift 6, SwiftUI, WidgetKit, SwiftPM, C++ Native Core | Native iOS 17+ app & WidgetKit extension, C ABI security core, Face ID / Keychain, OAuth2 callback (`labmate://oauth`) | XcodeGen (`project.yml`) & Swift Package Manager |
 
-📎 File Management: Attach and reference external files (PDFs, Images, Data Logs) directly within specific projects.
+---
 
-🛡️ Data Safety: "Safe Delete" protocols ensure data is backed up before any permanent deletion occurs.
+## 🗂️ Monorepo Structure
 
-🚀 Installation & Usage
+```text
+LabMate/
+├── assets/                          # Shared brand assets (LabMate.png)
+├── desktop/                         # Cross-platform Desktop App (Linux / macOS / Windows)
+│   ├── app0.9.py                    # Main desktop entry point
+│   ├── core/                        # Core Python modules (window, dialogs, sync, planner, etc.)
+│   ├── ui/                          # Modular HTML/CSS/JS views
+│   ├── latex/ & pdfjs/              # Built-in LaTeX & PDF viewer assets
+│   ├── rust/                        # 7 optional high-performance Rust crates (PyO3/FFI)
+│   │   ├── drive-rs/
+│   │   ├── envanter-store-rs/
+│   │   ├── planner-logic-rs/
+│   │   ├── qr-procedure-share-rs/
+│   │   ├── rag-index-rs/
+│   │   ├── search-matcher-rs/
+│   │   └── solution-calc-rs/
+│   ├── packaging/
+│   │   ├── linux/                   # LabMate.spec, labmate_launcher.sh, build_linux.sh
+│   │   ├── macos/                   # LabMate_macOS.spec, build_macos.sh
+│   │   └── windows/                 # build_windows.bat, labmate_windows.spec, LabMateSetup.iss
+│   ├── tests/                       # Pytest test suite
+│   ├── requirements.txt             # Clean cross-platform Python dependencies
+│   ├── credentials.json.example     # Google OAuth Desktop template
+│   └── ayarlar.json.example         # Default settings template
+├── mobile/
+│   ├── android/                     # Native Android app (Kotlin / Compose / C++ NDK)
+│   │   ├── app/                     # App source, Room DB, CameraX, Vosk, C++ security core
+│   │   ├── local.properties.example # SDK & Android OAuth Client ID template
+│   │   ├── keystore.properties.example # Release signing keystore template
+│   │   └── README.md
+│   └── ios/                         # Native iOS app (Swift 6 / SwiftUI / C++ Core)
+│       ├── Sources/                 # LabMateApp, LabMateUI, LabMateCore, LabMateNativeCore, Widgets
+│       ├── Tests/                   # SwiftPM unit tests
+│       ├── Config/Local.xcconfig.example # Apple Team ID & Bundle ID override template
+│       ├── Package.swift
+│       └── project.yml              # XcodeGen specification
+├── .github/workflows/               # CI pipelines (Desktop Linux/macOS/Windows, Android, iOS)
+├── LICENSE                          # PolyForm Noncommercial License 1.0.0
+├── SECURITY.md                      # Bilingual Zero-Trust security policy
+└── CONTRIBUTING.md                  # Bilingual contribution guide
+```
 
-Prerequisites
+---
 
-Python 3.x
+## 🔐 Excluded Sensitive Files & How to Create Your Own Configuration
 
-Google Cloud Console credentials (optional, for Drive API features)
+> **Why are these files excluded?**  
+> Following **Zero-Trust** and open-source security best practices, **no OAuth client secrets, access tokens, API keys, release signing keystores, or personal settings** are ever committed to this repository or bundled into builds. Every user/lab generates and owns their own credentials locally.
 
-Steps
+### 1. Desktop — Google Drive Sync (`desktop/credentials.json` & `token.json`)
 
-Clone the repository:
+Google Drive sync is **optional**. LabMate works 100% offline without it. To enable Google Drive backup/sync with your own Google account:
 
-git clone [https://github.com/yourusername/LabMate.git](https://github.com/yourusername/LabMate.git)
-cd LabMate
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create (or select) a project.
+2. Go to **APIs & Services → Library**, search for **Google Drive API**, and click **Enable**.
+3. Go to **APIs & Services → OAuth consent screen**, configure it as **External** (or Internal for Workspace), and add your Google account under **Test users**.
+4. Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID**.
+5. Choose **Application type: Desktop app**, give it a name (e.g., `LabMate Desktop`), and click **Create**.
+6. Download the JSON file and save it as `desktop/credentials.json` (or copy [`desktop/credentials.json.example`](desktop/credentials.json.example) to `desktop/credentials.json` and fill in `client_id`, `project_id`, and `client_secret`).
+7. On first sign-in inside LabMate, a browser OAuth flow runs and automatically creates `token.json` locally with strict `0o600` (owner-read/write only) permissions.
 
+### 2. Desktop — User Settings (`desktop/ayarlar.json`)
 
-Install required dependencies:
+- `ayarlar.json` is **automatically created** on first launch with safe defaults.
+- If you want to pre-configure theme, language, GPU mode, or backup directory before first launch, copy [`desktop/ayarlar.json.example`](desktop/ayarlar.json.example) to `desktop/ayarlar.json` and edit it locally.
 
-pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+### 3. Desktop — Darwin AI / LLM API Keys
 
+- **No manual config file is needed.**
+- Open **Settings → Darwin AI** inside the application and enter your provider API key (OpenAI, Gemini, Anthropic, or local Ollama endpoint).
+- Keys are encrypted using **AES-256-GCM + Argon2id** and stored securely in your **OS Keyring** and/or encrypted local vault (`~/.mali/labmate/ai_vault.enc`).
 
-(Optional) For Google Drive integration, place your credentials.json file in the root directory.
+### 4. Desktop — Zotero Citation Integration
 
-Run the application:
+- **No API key file is required for local Zotero.**
+- LabMate automatically detects a running **Better BibTeX JSON-RPC** endpoint or reads your local Zotero SQLite database (`~/Zotero/zotero.sqlite`) in read-only mode.
 
-python LabMate_Final.py
+### 5. Android — `local.properties` & Release Keystore (`keystore.properties`)
 
+> **No Firebase / `google-services.json` is required.** Android uses standard OAuth 2.0 via Custom Tabs and pure OkHttp REST.
 
-🤝 Contributing & Freedom to Modify
+1. Copy [`mobile/android/local.properties.example`](mobile/android/local.properties.example) to `mobile/android/local.properties`:
+   ```bash
+   cp mobile/android/local.properties.example mobile/android/local.properties
+   ```
+2. Set `sdk.dir` to your local Android SDK path (Android Studio fills this automatically).
+3. *(Optional, for Google Drive sync)* In Google Cloud Console → **Credentials → Create OAuth client ID → Android**:
+   - **Package name:** `com.labmate.app`
+   - **SHA-1 certificate fingerprint:** run `./gradlew signingReport` inside `mobile/android/`
+   - Enable **Google Drive API**, then paste the generated Client ID into `mobile/android/local.properties` as `labmate.oauth.clientId=...`.
+4. *(Optional, for Release APK/AAB signing)* Generate your own keystore and create `keystore.properties`:
+   ```bash
+   cd mobile/android
+   keytool -genkey -v -keystore labmate-release.jks -alias labmate \
+     -keyalg RSA -keysize 4096 -validity 10000
+   cp keystore.properties.example keystore.properties
+   # Edit keystore.properties with your own passwords (never commit it)
+   ```
 
-LabMate is Free Software.
+### 6. iOS — Apple Development Team, Bundle ID & XcodeGen (`Local.xcconfig`)
 
-This means you are free to use, study, share, and modify the software. We strongly encourage students, researchers, and developers to fork this repository and customize it to fit their specific laboratory needs.
+1. Copy [`mobile/ios/Config/Local.xcconfig.example`](mobile/ios/Config/Local.xcconfig.example) to `mobile/ios/Config/Local.xcconfig`:
+   ```bash
+   cp mobile/ios/Config/Local.xcconfig.example mobile/ios/Config/Local.xcconfig
+   ```
+2. Set your own `DEVELOPMENT_TEAM` and `PRODUCT_BUNDLE_IDENTIFIER` (for physical devices, also select your Team under **Signing & Capabilities** for both `LabMate` and `LabMateWidgetsExtension` targets in Xcode).
+3. Generate the Xcode project with `xcodegen generate`.
 
-Whether you want to add a chemical inventory module, integrate with other APIs, or simply improve the UI—your contributions are welcome!
+---
 
-How to Contribute
+## 🚀 Installation & Build Guides (All 5 Platforms)
 
-Fork the Project.
+### 🐧 Linux (Desktop)
 
-Create your Feature Branch (git checkout -b feature/AmazingFeature).
+```bash
+git clone https://github.com/Bertan-Y/LabMate.git
+cd LabMate/desktop
 
-Commit your Changes (git commit -m 'Add some AmazingFeature').
+# System dependencies (Debian/Ubuntu example)
+sudo apt-get update
+sudo apt-get install -y python3-venv python3-dev portaudio19-dev libgl1 libxkbcommon-x11-0
 
-Push to the Branch (git push origin feature/AmazingFeature).
+# Python virtual environment
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
 
-Open a Pull Request.
+# Run from source
+./labmate_launcher.sh
+# Or directly:
+python3 app0.9.py
 
-🚧 Development Status
+# Run test suite (headless)
+QT_QPA_PLATFORM=offscreen pytest tests/ -q
 
-Current Version: v0.1 (Alpha)
+# Build standalone Linux bundle (PyInstaller)
+./packaging/linux/build_linux.sh
+```
 
-Please note that LabMate is currently under active development. While the core features are functional, you may encounter bugs or incomplete features. We are working regularly to improve stability and add new functionalities.
+### 🍎 macOS (Desktop)
 
-👤 Author
+```bash
+git clone https://github.com/Bertan-Y/LabMate.git
+cd LabMate/desktop
 
-Bertan Yurteri
+# Optional: PortAudio for microphone/voice notes
+brew install portaudio
 
-Contact: bertanyurteri1069@gmail.com
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
 
-Disclaimer: This software is provided "as is", without warranty of any kind.
+# Run from source
+python3 app0.9.py
+
+# Build macOS .app bundle
+./packaging/macos/build_macos.sh
+# Output: desktop/dist/LabMate.app
+```
+
+### 🪟 Windows (Desktop)
+
+```powershell
+git clone https://github.com/Bertan-Y/LabMate.git
+cd LabMate\desktop
+
+python -m venv venv
+venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r packaging\windows\requirements.txt
+
+# Run from source
+python app0.9.py
+
+# Build Windows executable & Inno Setup installer
+packaging\windows\build_windows.bat
+# Optional: compile packaging\windows\LabMateSetup.iss with Inno Setup
+```
+
+### 🤖 Android (Mobile)
+
+**Prerequisites:** JDK 17, Android SDK 34, Android NDK & CMake 3.22.1.
+
+```bash
+cd LabMate/mobile/android
+cp local.properties.example local.properties
+# Edit local.properties with your sdk.dir (and optional labmate.oauth.clientId)
+
+# Run unit tests
+./gradlew testDebugUnitTest
+
+# Build Debug APK
+./gradlew assembleDebug
+
+# Build Release APK
+./gradlew assembleRelease
+```
+
+### 📱 iOS (Mobile — macOS + Xcode 16+)
+
+**Prerequisites:** macOS with Xcode 16+ (iOS 17+ SDK, Swift 6) and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+
+```bash
+cd LabMate/mobile/ios
+cp Config/Local.xcconfig.example Config/Local.xcconfig
+
+# Generate Xcode project & open in Xcode
+xcodegen generate
+open LabMate.xcodeproj
+
+# Command-line simulator build
+xcodebuild -project LabMate.xcodeproj \
+  -scheme LabMate \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  build
+
+# SwiftPM native core & unit tests
+swift build --target LabMateNativeCore
+swift test
+```
+
+---
+
+## 📜 License & Commercial Use
+
+LabMate is distributed under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE), SPDX: `PolyForm-Noncommercial-1.0.0`).
+
+- ✅ **Allowed (Free):** Personal use, educational use, academic research, university laboratories, non-profit research, studying, modifying, and sharing non-commercial derivatives.
+- ❌ **Prohibited:** **Commercial use, commercial modification, commercial SaaS hosting, or commercial redistribution** is strictly prohibited without a separate commercial license from the copyright holder (**Bertan Yurteri**).
+
+For commercial licensing inquiries, institutional enterprise agreements, or partnership requests, please open a discussion or reach out via the repository owner's GitHub profile: **[Bertan-Y](https://github.com/Bertan-Y)**.
+
+---
+
+<p align="center">
+  Built with care for open scientific research by <strong>Bertan Yurteri</strong>.
+</p>

@@ -1,0 +1,49 @@
+        <div id="view-deneyler" class="view-panel hidden flex-1 p-4 lg:p-6 overflow-y-auto relative flex flex-col">
+            
+            <div class="w-full max-w-[1600px] mx-auto gap-6 relative z-10 flex flex-col flex-1">
+                <div class="glass-panel p-4 rounded cyber-border flex justify-between items-center shrink-0 relative z-50 flex-wrap gap-3">
+                    <h2 class="font-bold flex items-center gap-2 text-lg text-[#e2e8f8]">
+                        <span class="material-symbols-outlined text-[#4fdbc8]">science</span>
+                        <span id="deneyler-title">Deneyler</span>
+                        <span id="deneyler-toplam" class="text-[10px] px-2 py-0.5 rounded-full bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] font-bold whitespace-nowrap" aria-label="Toplam deney sayısı">0</span>
+                    </h2>
+                    <div class="flex gap-2 items-center">
+                        <button onclick="toggleDeneyModal(true)" class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">add</span>
+                            <span>Yeni Deney</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
+                    <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex flex-wrap items-center gap-3">
+                        <input type="text" id="deneyler-search" placeholder="🔍 Deneylerde ara..." oninput="debouncedRenderDeneyler()" aria-label="Deneylerde ara" class="flex-1 min-w-[200px] bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                        <div class="flex items-center gap-1.5 flex-wrap" role="group" aria-label="Durum filtresi">
+                            <button type="button" data-durum-filtre="all" aria-pressed="true" onclick="deneyFiltreAyarla('all')" class="deney-filtre-cip px-2.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer bg-[#4fdbc8] text-[#0a2a26] border-[#4fdbc8] shadow-[0_0_10px_rgba(79,219,200,0.3)]">Tümü</button>
+                            <button type="button" data-durum-filtre="ACTIVE" aria-pressed="false" onclick="deneyFiltreAyarla('ACTIVE')" class="deney-filtre-cip px-2.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer bg-[#111a30] text-[#b0b8d0] border-[#1e2d4a] hover:text-[#e2e8f8] hover:border-[#4fdbc8]/50">Aktif</button>
+                            <button type="button" data-durum-filtre="PAUSED" aria-pressed="false" onclick="deneyFiltreAyarla('PAUSED')" class="deney-filtre-cip px-2.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer bg-[#111a30] text-[#b0b8d0] border-[#1e2d4a] hover:text-[#e2e8f8] hover:border-[#4fdbc8]/50">Duraklatıldı</button>
+                            <button type="button" data-durum-filtre="FINISHED" aria-pressed="false" onclick="deneyFiltreAyarla('FINISHED')" class="deney-filtre-cip px-2.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer bg-[#111a30] text-[#b0b8d0] border-[#1e2d4a] hover:text-[#e2e8f8] hover:border-[#4fdbc8]/50">Bitti</button>
+                            <button type="button" data-durum-filtre="CANCELLED" aria-pressed="false" onclick="deneyFiltreAyarla('CANCELLED')" class="deney-filtre-cip px-2.5 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer bg-[#111a30] text-[#b0b8d0] border-[#1e2d4a] hover:text-[#e2e8f8] hover:border-[#4fdbc8]/50">İptal</button>
+                        </div>
+                        <span id="deneyler-sayac" class="text-xs text-[#6b7394] font-bold whitespace-nowrap" aria-live="polite">0 deney</span>
+                    </div>
+                    <div class="flex-1 p-0 overflow-y-auto overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-[#6b7394] uppercase bg-[#111a30] border-b border-[#1e2d4a]">
+                                <tr>
+                                    <th class="px-6 py-3">Deney Adı</th>
+                                    <th class="px-6 py-3">Sorumlu</th>
+                                    <th class="px-6 py-3">Durum</th>
+                                    <th class="px-6 py-3">Planlanan Bitiş</th>
+                                    <th class="px-6 py-3">Başlangıç</th>
+                                    <th class="px-6 py-3 text-right">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-deneyler-list" class="uv-cv">
+                                <!-- JS tarafından doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  allowBackup="false" olduğu için projects/ include'u bilerek yoktur:
+  Android Keystore anahtarları cihazlar arası taşınamaz, şifreli dosyalar
+  geri yüklemede okunamazdı (çelişki kaldırıldı).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+    </cloud-backup>
+    <device-transfer>
+    </device-transfer>
+</data-extraction-rules>

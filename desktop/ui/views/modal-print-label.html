@@ -1,0 +1,64 @@
+        <div id="print-label-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/75">
+            <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-4xl shadow-[0_0_30px_rgba(79,219,200,0.15)] max-h-[90vh]">
+                <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                    <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                        <span class="material-symbols-outlined text-[#c084fc]">print</span> Etiket Yazdır
+                    </h2>
+                    <button onclick="togglePrintLabelModal(false)" class="bg-[#ff5451] text-white p-1 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-xl font-bold">close</span>
+                    </button>
+                </div>
+                <div class="flex flex-1 min-h-[400px]">
+                    <!-- Sidebar Controls -->
+                    <div class="w-64 border-r border-[#1e2d4a] bg-[#0c1228] p-4 flex flex-col gap-6 overflow-y-auto">
+                        <div>
+                            <label class="block text-xs text-[#6b7394] mb-2 font-bold uppercase">Etiket Boyutu</label>
+                            <div class="flex flex-col gap-2">
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-[#e2e8f8] hover:text-[#4fdbc8]">
+                                    <input type="radio" name="label_size" value="sise" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]" checked onchange="updateLabelPreview()">
+                                    Şişe (Büyük)
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-[#e2e8f8] hover:text-[#4fdbc8]">
+                                    <input type="radio" name="label_size" value="tup" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]" onchange="updateLabelPreview()">
+                                    Test Tüpü (Orta)
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-[#e2e8f8] hover:text-[#4fdbc8]">
+                                    <input type="radio" name="label_size" value="ependorf" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]" onchange="updateLabelPreview()">
+                                    Ependorf (Küçük)
+                                </label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-[#6b7394] mb-2 font-bold uppercase">Kodlama Türü</label>
+                            <div class="flex flex-col gap-2">
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-[#e2e8f8] hover:text-[#4fdbc8]">
+                                    <input type="radio" name="label_code_type" value="qr" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]" checked onchange="updateLabelPreview()">
+                                    QR Kod
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-[#e2e8f8] hover:text-[#4fdbc8]">
+                                    <input type="radio" name="label_code_type" value="barcode" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]" onchange="updateLabelPreview()">
+                                    Barkod
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer text-sm text-[#e2e8f8] hover:text-[#4fdbc8]">
+                                    <input type="radio" name="label_code_type" value="text" class="accent-[#4fdbc8] bg-[#0c1228] border-[#1e2d4a]" onchange="updateLabelPreview()">
+                                    Sadece Kod (Metin)
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mt-auto">
+                            <button onclick="executePrint()" class="w-full py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center justify-center gap-2">
+                                <span class="material-symbols-outlined text-[18px]">print</span> Yazdır
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview Area -->
+                    <div class="flex-1 bg-[#dbe2fd] p-8 flex flex-col items-center overflow-y-auto" id="print-preview-container">
+                        <div class="text-sm font-bold text-[#6b7394] mb-4 w-full text-left">Ön İzleme (Sayfa)</div>
+                        <div id="print-page-wrapper" class="bg-white shadow-lg w-full max-w-[21cm] min-h-[29.7cm] flex flex-wrap content-start p-4 gap-2">
+                            <!-- JS Injects Labels Here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

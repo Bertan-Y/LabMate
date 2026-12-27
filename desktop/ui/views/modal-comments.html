@@ -1,0 +1,17 @@
+    <div id="comments-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+        <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-lg h-[600px] shadow-[0_0_40px_rgba(79,219,200,0.15)] bg-[#0c1228]/95">
+            <div class="p-4 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex justify-between items-center shrink-0">
+                <h3 class="font-bold flex items-center gap-2 text-[#4fdbc8]">
+                    <span class="material-symbols-outlined text-[20px]">chat</span> Dosya Yorumları: <span id="comments-file-name" class="text-white">Dosya</span>
+                </h3>
+                <button onclick="closeCommentsModal()" class="bg-[#e53935] hover:bg-[#c62828] text-white font-bold text-sm px-2.5 py-1 rounded transition-colors">✕</button>
+            </div>
+            <div id="comments-list" class="flex-1 p-6 overflow-y-auto space-y-4">
+                <!-- Comments injected dynamically -->
+            </div>
+            <div class="p-4 border-t border-[#1e2d4a] bg-[#0c1228]/50 flex gap-2 shrink-0">
+                <textarea id="comment-new-text" placeholder="Yorum yazın... (Shift+Enter yeni satır)" class="flex-1 bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none resize-none h-[44px]"></textarea>
+                <button onclick="submitNewComment()" class="px-4 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold flex items-center justify-center">Gönder</button>
+            </div>
+        </div>
+    </div>

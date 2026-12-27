@@ -1,0 +1,100 @@
+{
+    "id": "f18bridge001",
+    "ad": "Köprü Faz 18",
+    "baslangic": "2026-10-01",
+    "durum": "Aktif",
+    "arastirmacilar": "Dr. Test Kullanıcı",
+    "lab_defteri": [
+        {
+            "id": "note-f18-0001",
+            "tur": "text",
+            "icerik": "Masaüstü not defteri girdisi — köprü round-trip kanıtı.",
+            "kimler": "Dr. Test Kullanıcı",
+            "tarih": "2026-10-01 09:15:00",
+            "undeletable": false,
+            "is_emergency": false,
+            "ekler": []
+        },
+        {
+            "id": "note-f18-0002",
+            "tur": "text",
+            "icerik": "Acil durum kaydı — silinemez.",
+            "kimler": "Sistem",
+            "tarih": "2026-10-01 10:00:00",
+            "undeletable": true,
+            "is_emergency": true
+        }
+    ],
+    "prosedur_listesi": [
+        {
+            "ad": "Sterilizasyon",
+            "bagli_deney_id": "deney_77",
+            "env_id": "env_kaynak",
+            "son_guncelleme": "2026-09-30",
+            "icerik": "Kaynak prosedür gövdesi",
+            "malzemeler": [
+                {"name": "Etil Alkol", "amount": "70", "unit": "%", "env_id": "e1"},
+                {"name": "Peçete", "amount": "5", "unit": "adet", "env_id": "e2"}
+            ],
+            "adimlar": [
+                {"baslik": "Hazırlık", "icerik": "Masayı temizle"},
+                {"baslik": "Uygulama", "icerik": "Sterilize et"}
+            ],
+            "updated_at": 1770000000
+        }
+    ],
+    "dosyalar": [],
+    "todo_list": [
+        {
+            "id": "t18bridge01",
+            "task": "Astar konsantrasyonlarını tara",
+            "desc": "0.1–0.6 µM arası 6 nokta",
+            "due_date": "2026-10-03T09:00",
+            "reminders": ["2026-10-02T18:00"],
+            "assigned_to": ["Kerem Aydın", "Elif Demir"],
+            "completed": false,
+            "completed_by": "",
+            "notified": [],
+            "updated_at": 1790000000.0
+        },
+        {
+            "id": "t18bridge02",
+            "task": "Negatif kontrol koşulunu tekrarla",
+            "desc": "",
+            "due_date": "2026-09-20T14:00",
+            "reminders": [],
+            "assigned_to": ["Elif Demir"],
+            "completed": true,
+            "completed_by": "Elif Demir",
+            "notified": [],
+            "updated_at": 1789000000.0
+        }
+    ],
+    "deleted_todo_ids": ["dead01beef56"],
+    "uyeler": [
+        {
+            "ad": "Test Kullanıcı",
+            "unvan": "Dr.",
+            "email": "test@ornek-lab.edu.tr",
+            "rol": "owner"
+        }
+    ],
+    "islem_gecmisi": [
+        {
+            "tarih": "01.10.2026 09:00:00",
+            "kim": "Dr. Test Kullanıcı",
+            "action": "PROJE_OLUSTURULDU",
+            "target": "Köprü Faz 18",
+            "detay": "Faz 18 köprü fixture",
+            "cihaz": "Bilgisayar",
+            "previousHash": "0000000000000000",
+            "currentHash": "f18f18f18f18f18f18f18f18f18f18f18f18f18f",
+            "isEmergency": false
+        }
+    ],
+    "envanter_paylasim": {
+        "lab_klasor_id": "1LabEnvanterKlasorF180000000000001",
+        "proje_klasor_id": "1ProjeEnvanterKlasorF1800000000001",
+        "envanter_kok_id": "1EnvanterKokKlasorF180000000000001"
+    }
+}

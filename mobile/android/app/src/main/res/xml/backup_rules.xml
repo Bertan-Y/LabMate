@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  allowBackup="false" olduğu için yedekleme kapalıdır. projects/ klasörü
+  bilerek include edilmez: Keystore anahtarları taşınamadığından geri
+  yüklenen şifreli dosyalar asla okunamazdı (çelişki kaldırıldı).
+-->
+<full-backup-content>
+</full-backup-content>

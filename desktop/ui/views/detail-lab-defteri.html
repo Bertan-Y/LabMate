@@ -1,0 +1,30 @@
+    <div id="lab-defteri-view-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-3xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">visibility</span> <span id="view-lab-defteri-tarih">Not Detayı</span>
+                </h2>
+                <div class="flex items-center gap-2">
+                    <span id="view-lab-defteri-yazar" class="text-xs text-[#6b7394] font-bold uppercase mr-4">Yazar</span>
+                    <button id="view-lab-defteri-edit-btn" class="bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] p-1.5 rounded-md hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors flex items-center justify-center" title="Düzenle">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                    </button>
+                    <button onclick="toggleLabDefteriViewModal(false)" class="bg-[#ff5451] text-white p-1.5 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-lg font-bold">close</span>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col gap-6 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <div class="text-sm text-[#e2e8f8] whitespace-pre-wrap" id="view-lab-defteri-icerik">
+                    <!-- İçerik -->
+                </div>
+                
+                <div id="view-lab-defteri-ekler" class="border-t border-[#1e2d4a] pt-4 hidden">
+                    <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-2">Bağlantılar & Ekler</h3>
+                    <div id="view-lab-defteri-ekler-list" class="flex flex-wrap gap-2">
+                        <!-- Ekler -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,50 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "qr_procedure_share.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "qr-procedure-share-rs",
+  "exports": [
+    {
+      "name": "encode_procedure_qr_uri",
+      "file": "qr_procedure_share.py",
+      "line": 26,
+      "params": [
+        {
+          "name": "procedure",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "decode_procedure_qr_uri",
+      "file": "qr_procedure_share.py",
+      "line": 66,
+      "params": [
+        {
+          "name": "uri_or_data",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "dict | undefined",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": []
+}

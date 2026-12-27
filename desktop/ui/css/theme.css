@@ -1,0 +1,23 @@
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #080e1e; color: #e2e8f8; overflow: hidden; }
+        .glass-panel { background: rgba(12, 18, 40, 0.94); border: 1px solid rgba(79, 219, 200, 0.12); }
+        .neon-text { color: #4fdbc8; text-shadow: 0 0 10px rgba(79,219,200,0.5); }
+        .cyber-border { border: 1px solid rgba(79, 219, 200, 0.3); }
+        .cyber-hover:hover { border-color: #4fdbc8; box-shadow: 0 0 15px rgba(79,219,200,0.2); transition: border-color 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel-2 { background-color: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .neon-border { border-color: rgba(79, 219, 200, 0.3); box-shadow: inset 0 0 10px rgba(79, 219, 200, 0.05); }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0c1228; }
+        ::-webkit-scrollbar-thumb { background: #1e2d4a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4fdbc8; }
+        .uv-cv { content-visibility: auto; contain-intrinsic-size: 600px; }
+        .uv-guide-item { transition: background-color 100ms ease, border-color 100ms ease; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }

@@ -1,0 +1,15 @@
+# Yerel yapılandırma ve sırlar — asla commit edilmez.
+local.properties
+*.jks
+*.keystore
+keystore.properties
+
+# Derleme çıktıları ve yerel artıklar.
+.gradle/
+build/
+app/build/
+.cxx/
+app/.cxx/
+captures/
+*.apk
+*.aab

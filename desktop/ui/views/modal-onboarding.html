@@ -1,0 +1,84 @@
+    <div id="onboarding-wizard-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:120;align-items:center;justify-content:center;background:#070b19;">
+        <div class="glass-panel rounded border border-[#4fdbc8]/30 flex flex-col overflow-hidden w-full max-w-xl shadow-[0_0_40px_rgba(79,219,200,0.2)] bg-[#0c1228]/95">
+            <div class="p-6 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)]">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl">🧬</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-[#4fdbc8] tracking-wide">LabMate Kurulum Sihirbazı</h2>
+                        <p class="text-xs text-[#6b7394]">LIMS & ELN Güvenli Veri Yönetim Sistemi</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-8 min-h-[300px] flex flex-col justify-center">
+                <!-- Step 1 -->
+                <div id="onboarding-step-1" class="onboarding-step space-y-4">
+                    <h3 class="text-lg font-bold text-[#e2e8f8]">LabMate'e Hoş Geldiniz</h3>
+                    <p class="text-sm text-[#b0b8d0] leading-relaxed">
+                        LabMate; 21 CFR Part 11 uyumluluğu, kriptografik denetim izleri (Audit Trail) ve Zero-Knowledge bulut yedeklemesi sunan güvenli bir laboratuvar asistanıdır.
+                    </p>
+                    <p class="text-sm text-[#b0b8d0] leading-relaxed">
+                        Başlamadan önce, profil bilgilerinizi oluşturacağız ve verilerinizi şifrelemek için kullanılacak ana anahtar parolanızı belirleyeceğiz.
+                    </p>
+                </div>
+                
+                <!-- Step 2 -->
+                <div id="onboarding-step-2" class="onboarding-step hidden space-y-4">
+                    <h3 class="text-lg font-bold text-[#e2e8f8]">Araştırmacı Profili</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1">Unvan</label>
+                            <select id="onb-title" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                <option value="">Seçiniz...</option>
+                                <option value="Prof. Dr.">Prof. Dr.</option>
+                                <option value="Doç. Dr.">Doç. Dr.</option>
+                                <option value="Dr. Öğr. Üyesi">Dr. Öğr. Üyesi</option>
+                                <option value="Dr.">Dr.</option>
+                                <option value="Arş. Gör.">Arş. Gör.</option>
+                                <option value="Öğr. Gör.">Öğr. Gör.</option>
+                                <option value="Uzm.">Uzm.</option>
+                                <option value="Öğrenci">Öğrenci</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1">İsim Soyisim *</label>
+                            <input type="text" id="onb-name" placeholder="Araştırmacı Adı" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1">ORCID / Sicil No</label>
+                            <input type="text" id="onb-orcid" placeholder="0000-0000-0000-0000" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1">Kurum / Laboratuvar</label>
+                            <input type="text" id="onb-inst" placeholder="Üniversite veya Lab Adı" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 3 -->
+                <div id="onboarding-step-3" class="onboarding-step hidden space-y-4">
+                    <h3 class="text-lg font-bold text-[#e2e8f8]">Güvenlik & Şifreleme</h3>
+                    <div>
+                        <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1">Master Şifre * (Elektronik İmza)</label>
+                        <input type="password" id="onb-master-pwd" placeholder="Uygulama Master Şifresi" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                        <p class="text-[10px] text-[#6b7394] mt-1">Bu şifre, hem verilerinizi şifrelemek hem de 21 CFR Part 11 elektronik imza işlemlerinde kullanılacaktır. Kaybetmeyin!</p>
+                    </div>
+                    <div class="p-3 bg-[#111a30] border border-[#1e2d4a] rounded flex items-center gap-3">
+                        <input type="checkbox" id="onb-enc" checked class="w-4 h-4 text-[#4fdbc8] bg-transparent border-[#1e2d4a] rounded focus:ring-0">
+                        <div>
+                            <p class="text-xs font-bold text-[#e2e8f8]">Yerel Verileri Şifrele (AES-256-GCM)</p>
+                            <p class="text-[10px] text-[#6b7394]">Tüm yerel veritabanı ve laboratuvar dosyaları diske şifreli yazılır.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-[#1e2d4a] flex justify-between bg-[#0c1228]/50">
+                <button id="btn-onboarding-prev" onclick="prevOnboardingStep()" class="hidden px-4 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-sm font-bold">Geri</button>
+                <div class="flex-1"></div>
+                <button id="btn-onboarding-next" onclick="nextOnboardingStep()" class="px-5 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">İleri</button>
+            </div>
+        </div>
+    </div>

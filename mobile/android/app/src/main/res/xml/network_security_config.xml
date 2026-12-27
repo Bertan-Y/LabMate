@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Tüm uygulama için HTTP (şifresiz) trafiğini KESİN OLARAK yasakla -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Google API Bağlantıları için Sertifika İğneleme (Certificate Pinning)
+
+         Pin'ler gerçek Google sertifikalarından SPKI SHA-256 olarak hesaplanmıştır
+         (2026-10-03 doğrulama: `openssl s_client -connect www.googleapis.com:443`
+         zinciri + https://i.pki.goog/{r1,r4,we1,we2,gsr1}.crt).
+         Bir pin-set içindeki pinlerden **herhangi biri** eşleşirse bağlantı kabul edilir;
+         hiçbiri eşleşmezse bağlantı reddedilir. Bu nedenle kök + güncel ara CA
+         pin birlikte tutulur (Google zinciri kökü göndermeyebilir).
+         Yeniden doğrulama: yıllık — Google kök anahtar döngüsüne girerse pin'ler
+         güncellenmelidir (aksi halde Drive/OAuth uçlarına erişim kesilir). -->
+    <domain-config>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">accounts.google.com</domain>
+
+        <pin-set expiration="2028-12-31">
+            <!-- GTS Root R1 (self-signed, SPKI: hxqRlPTu...) -->
+            <pin digest="SHA-256">hxqRlPTu1bMS/0DITB1SSu0vd4u/8l8TjPgfaAp63Gc=</pin>
+            <!-- GTS Root R4 (canlı zincirde görülen çapraz imzalı kök, SPKI: mEflZT5e...) -->
+            <pin digest="SHA-256">mEflZT5enoR1FuXLgYYGqnVEoZvmf9c2bVBpiOjYQ0c=</pin>
+            <!-- GlobalSign Root CA (Google köklerinin çapraz imza kaynağı, yedek pin) -->
+            <pin digest="SHA-256">K87oWBWM9UZfyddvDfoxL+8lpNyoUB2ptGtn0fv6G2Q=</pin>
+            <!-- GTS WE2 ara CA (canlı zincir, SPKI: vh78KSg1...) -->
+            <pin digest="SHA-256">vh78KSg1Ry4NaqGDV10w/cTb9VH3BQUZoCWNa93W/EY=</pin>
+            <!-- GTS WE1 ara CA (SPKI: kIdp6NNE...) -->
+            <pin digest="SHA-256">kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=</pin>
+        </pin-set>
+    </domain-config>
+</network-security-config>

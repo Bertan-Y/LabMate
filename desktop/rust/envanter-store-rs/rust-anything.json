@@ -1,0 +1,184 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "core/envanter_store.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "envanter-store-rs",
+  "exports": [
+    {
+      "name": "eid_normalize",
+      "file": "core/envanter_store.py",
+      "line": 45,
+      "params": [
+        {
+          "name": "eid",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "hedef_yolu",
+      "file": "core/envanter_store.py",
+      "line": 167,
+      "params": [
+        {
+          "name": "hedef",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "gorunur",
+      "file": "core/envanter_store.py",
+      "line": 306,
+      "params": [
+        {
+          "name": "kayit",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "proje_pid",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        },
+        {
+          "name": "user_name",
+          "ts_type": "string",
+          "optional": true,
+          "rest": false,
+          "default": "\"\"",
+          "positional_only": false
+        },
+        {
+          "name": "kullanicinin_projeleri",
+          "ts_type": "set | undefined",
+          "optional": true,
+          "rest": false,
+          "default": "None",
+          "positional_only": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "uyari_gerekir",
+      "file": "core/envanter_store.py",
+      "line": 332,
+      "params": [
+        {
+          "name": "kayit",
+          "ts_type": "dict",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "sifirla_cache",
+      "file": "core/envanter_store.py",
+      "line": 73,
+      "reason": "uses state outside its arguments (`global`): a port would own a second copy"
+    },
+    {
+      "name": "tumunu_oku",
+      "file": "core/envanter_store.py",
+      "line": 271,
+      "reason": "uses state outside its arguments (`global`): a port would own a second copy"
+    },
+    {
+      "name": "dusme_hedefi",
+      "file": "core/envanter_store.py",
+      "line": 342,
+      "reason": "calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "azalt",
+      "file": "core/envanter_store.py",
+      "line": 382,
+      "reason": "calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "ekle",
+      "file": "core/envanter_store.py",
+      "line": 411,
+      "reason": "calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "guncelle",
+      "file": "core/envanter_store.py",
+      "line": 478,
+      "reason": "calls `_eid_bul`, which calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "sil",
+      "file": "core/envanter_store.py",
+      "line": 553,
+      "reason": "calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "tombstone",
+      "file": "core/envanter_store.py",
+      "line": 571,
+      "reason": "calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "bagla",
+      "file": "core/envanter_store.py",
+      "line": 598,
+      "reason": "calls `_eid_bul`, which calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "cikar_bag",
+      "file": "core/envanter_store.py",
+      "line": 612,
+      "reason": "calls `_eid_bul`, which calls `tumunu_oku`, which calls `_disktenoku`, which calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "migrate_projects_to_store",
+      "file": "core/envanter_store.py",
+      "line": 626,
+      "reason": "calls `_dosyadan_oku`, which calls `_dosya_kontrol`, which reads the environment (`os.path.realpath`): the recording would hold this machine's value"
+    },
+    {
+      "name": "ENV_ROOT",
+      "file": "core/envanter_store.py",
+      "line": 31,
+      "reason": "made by calling `join` when the module loads, so it may be a function"
+    }
+  ]
+}

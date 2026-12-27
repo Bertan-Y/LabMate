@@ -1,0 +1,41 @@
+    <div id="prosedur-view-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-3xl max-h-[90vh] shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">visibility</span> <span id="view-pros-ad">Prosedür Detayı</span>
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button id="view-pros-start-btn" onclick="prosBaslatTikla()" class="bg-[rgba(79,219,200,0.15)] border border-[#4fdbc8]/50 text-[#4fdbc8] px-2.5 p-1.5 rounded-md hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors flex items-center justify-center gap-1 font-bold text-sm" title="Başlat">
+                        <span class="material-symbols-outlined text-lg">play_arrow</span> Başlat
+                    </button>
+                    <button id="view-pros-edit-btn" class="bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] p-1.5 rounded-md hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors flex items-center justify-center" title="Düzenle">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                    </button>
+                    <button onclick="toggleProsedurViewModal(false)" class="bg-[#ff5451] text-white p-1.5 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-lg font-bold">close</span>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 flex flex-col gap-6 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-2">Malzeme Listesi</h3>
+                        <ul id="view-pros-malzemeler" class="list-disc list-inside text-sm text-[#e2e8f8] space-y-1">
+                            <!-- JS Inject -->
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-2">Detaylar</h3>
+                        <p class="text-sm text-[#e2e8f8]"><span class="text-[#6b7394]">Son Güncelleme:</span> <span id="view-pros-date">-</span></p>
+                    </div>
+                </div>
+                
+                <div class="border-t border-[#1e2d4a] pt-4">
+                    <h3 class="text-xs text-[#6b7394] font-bold uppercase mb-4">Adımlar (Şema)</h3>
+                    <div id="view-pros-timeline" class="relative pl-6 space-y-6 before:absolute before:inset-0 before:ml-2.5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-300 before:to-transparent">
+                        <!-- JS Inject Timeline -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

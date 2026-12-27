@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link href="file:///android_asset/editor/quill.snow.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #editor-wrapper {
+            background-color: white;
+            width: 100%;
+            max-width: 850px; /* Standard Document Width */
+            min-height: 297mm; /* A4 Ratio */
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin: 20px;
+            padding: 0;
+            box-sizing: border-box;
+            border: 1px solid #d1d1d1;
+        }
+        #editor-container {
+            height: auto;
+            min-height: 297mm;
+            border: none !important;
+        }
+        .ql-toolbar.ql-snow {
+            display: none; /* Using Native Android Toolbar */
+        }
+        .ql-container.ql-snow {
+            border: none !important;
+            font-size: 11pt;
+        }
+        .ql-editor {
+            padding: 2cm 2.5cm !important; /* Standard Document Margins */
+            min-height: 297mm;
+            line-height: 1.5;
+        }
+        .ql-editor p { margin-bottom: 0.5em; }
+
+        /* LibreOffice style highlighting */
+        .ql-editor ::selection {
+            background: #b3d7ff;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 600px) {
+            body { background-color: white; }
+            #editor-wrapper {
+                margin: 0;
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+            }
+            .ql-editor { padding: 20px !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="editor-wrapper">
+        <div id="editor-container"></div>
+    </div>
+    <script src="file:///android_asset/editor/quill.min.js"></script>
+    <script>
+        var quill = new Quill('#editor-container', {
+            theme: 'snow',
+            modules: {
+                toolbar: false
+            },
+            placeholder: 'Belge içeriğini buraya yazın...'
+        });
+
+        // Depolanmış XSS koruması: proje/dosya içeriği (paylaşılan belge, içe aktarılan
+        // docx/html) innerHTML ile DOM'a girmeden önce tehlikeli etiket, olay yöneticisi
+        // ve javascript:/data:text/html URL'leri temizlenir.
+        function sanitizeHtml(html) {
+            var tpl = document.createElement('div');
+            tpl.innerHTML = String(html === null || html === undefined ? '' : html);
+            var banned = tpl.querySelectorAll('script,iframe,object,embed,link,meta,base,form,input,textarea,button,select,frame,frameset');
+            for (var i = 0; i < banned.length; i++) {
+                var n = banned[i];
+                if (n.parentNode) n.parentNode.removeChild(n);
+            }
+            var all = tpl.querySelectorAll('*');
+            for (var j = 0; j < all.length; j++) {
+                var el = all[j];
+                var attrs = [];
+                for (var k = 0; k < el.attributes.length; k++) attrs.push(el.attributes[k]);
+                for (var a = 0; a < attrs.length; a++) {
+                    var name = attrs[a].name.toLowerCase();
+                    var value = String(attrs[a].value || '');
+                    if (name.indexOf('on') === 0) {
+                        el.removeAttribute(attrs[a].name);
+                    } else if ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action' || name === 'formaction') &&
+                               /^\s*(javascript|vbscript|data:text\/html|file|intent|blob):/i.test(value)) {
+                        el.removeAttribute(attrs[a].name);
+                    }
+                }
+            }
+            return tpl.innerHTML;
+        }
+
+        function setHtml(html) {
+            quill.root.innerHTML = sanitizeHtml(html);
+        }
+
+        function getHtml() {
+            return quill.root.innerHTML;
+        }
+
+        function setReadOnly(isReadOnly) {
+            if (isReadOnly) {
+                quill.disable();
+            } else {
+                quill.enable();
+            }
+        }
+
+        function execCommand(command, value) {
+            if (command === 'bold') quill.format('bold', !quill.getFormat().bold);
+            else if (command === 'italic') quill.format('italic', !quill.getFormat().italic);
+            else if (command === 'underline') quill.format('underline', !quill.getFormat().underline);
+            else if (command === 'list') quill.format('list', value);
+            else if (command === 'align') quill.format('align', value);
+            else if (command === 'header') quill.format('header', value);
+            else if (command === 'clean') quill.removeFormat();
+            else if (command === 'size') quill.format('size', value);
+            else if (command === 'insertImage') {
+                const range = quill.getSelection();
+                if (range) {
+                    quill.insertEmbed(range.index, 'image', value);
+                }
+            }
+            else if (command === 'insertHtml') {
+                const range = quill.getSelection();
+                if (range) {
+                    // setHtml ile aynı sanitizasyon: script/on*/javascript: temizlenmeden
+                    // yapıştırma yapılmaz (Quill'in kendi temizleyicisi yeterli sayılmaz).
+                    quill.clipboard.dangerouslyPasteHTML(range.index, sanitizeHtml(value));
+                }
+            }
+        }
+
+        quill.on('text-change', function() {
+            if (window.Android) {
+                window.Android.onContentChanged(quill.root.innerHTML);
+            }
+        });
+    </script>
+</body>
+</html>

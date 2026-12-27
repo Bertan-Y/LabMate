@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayoutFont"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <com.google.android.material.tabs.TabItem android:text="Yazı Tipi" />
+        <com.google.android.material.tabs.TabItem android:text="Efektler" />
+    </com.google.android.material.tabs.TabLayout>
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPagerFont"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Preview Area -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:background="#F0F0F0"
+        android:padding="8dp">
+        <TextView
+            android:id="@+id/tvFontPreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="Örnek Metin — The quick brown fox"
+            android:textSize="18sp"
+            android:background="@color/white" />
+    </FrameLayout>
+
+    <Button
+        android:id="@+id/btnApplyFont"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Uygula"
+        android:layout_margin="16dp" />
+
+</LinearLayout>

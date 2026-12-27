@@ -1,0 +1,270 @@
+        <!-- Akademik Özet Üret (Darwin AI / MCP) Modal -->
+        <div id="ozet-uret-modal" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-labelledby="ozet-modal-title">
+            <div class="bg-[#0c1228] border border-[#4fdbc8]/35 rounded-xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden text-[#e2e8f8]">
+                <!-- Modal Header -->
+                <div class="px-5 py-4 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] via-[#111a30] to-[rgba(79,219,200,0.08)] flex items-center justify-between gap-3 shrink-0">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-lg bg-[rgba(79,219,200,0.12)] border border-[#4fdbc8]/40 flex items-center justify-center text-lg shrink-0">✨</div>
+                        <div class="min-w-0">
+                            <h2 id="ozet-modal-title" class="text-base font-bold text-[#e2e8f8] flex items-center gap-2 truncate">
+                                <span>Akademik Özet Üret</span>
+                                <span id="ozet-active-project-name" class="text-xs font-medium px-2 py-0.5 rounded bg-[#111a30] border border-[#4fdbc8]/30 text-[#4fdbc8] truncate max-w-[220px]">Aktif Proje</span>
+                            </h2>
+                            <p class="text-xs text-[#6b7394]">Darwin v3.0 akademik standartlarında Türkçe Özet, İngilizce Abstract ve Anahtar Kelimeler</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeOzetUretModal()" class="p-1.5 rounded-lg bg-[#111a30] border border-[#1e2d4a] text-[#6b7394] hover:text-[#e2e8f8] hover:border-[#4fdbc8]/50 transition-colors cursor-pointer shrink-0" title="Kapat">
+                        <span class="material-symbols-outlined text-[20px]">close</span>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="flex-1 overflow-y-auto p-5 space-y-5">
+                    <!-- 2 Büyük Seçim Kartı / Sekme -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="tablist">
+                        <button type="button" id="ozet-tab-btn-api" role="tab" aria-selected="true" onclick="switchOzetTab('api')" class="text-left p-4 rounded-lg border-2 border-[#4fdbc8] bg-[rgba(79,219,200,0.10)] shadow-md transition-colors cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-[#4fdbc8] flex items-center gap-2">🔑 API Key ile Üret</span>
+                                <span id="ozet-tab-badge-api" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#4fdbc8]/20 text-[#4fdbc8]">Aktif</span>
+                            </div>
+                            <p class="text-xs text-[#b0b8d0] leading-relaxed">Anthropic, OpenAI, Google Gemini veya özel OpenAI-uyumlu model ile tek tıkla özet üretip LaTeX editöründe açın.</p>
+                        </button>
+
+                        <button type="button" id="ozet-tab-btn-mcp" role="tab" aria-selected="false" onclick="switchOzetTab('mcp')" class="text-left p-4 rounded-lg border border-[#1e2d4a] bg-[#111a30] hover:border-[#4fdbc8]/50 transition-colors cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-sm font-bold text-[#e2e8f8] flex items-center gap-2">🔌 AI Uygulaması Bağla (MCP)</span>
+                                <span id="ozet-tab-badge-mcp" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#1e2d4a] text-[#6b7394]">Claude / Antigravity</span>
+                            </div>
+                            <p class="text-xs text-[#6b7394] leading-relaxed">API anahtarı olmadan Claude Desktop veya Antigravity'yi tek seferlik yerel MCP sunucusuna güvenle bağlayın.</p>
+                        </button>
+                    </div>
+
+                    <!-- Ortak Alan: Onaylanacak Proje Verileri (Darwin İzolasyonu) -->
+                    <div class="bg-[#111a30] border border-[#1e2d4a] rounded-lg p-4 space-y-4">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-[#4fdbc8] flex items-center gap-1.5">
+                                <span class="material-symbols-outlined text-[16px]">verified_user</span>
+                                Onaylanacak Proje Verileri (Darwin İzolasyonu)
+                            </h3>
+                            <span class="text-[11px] px-2 py-0.5 rounded bg-[#0c1228] border border-[#1e2d4a] text-[#6b7394]">Zero-Trust • Sadece Aktif Proje</span>
+                        </div>
+
+                        <!-- Notlar & Prosedürler -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center gap-2.5 p-2.5 rounded bg-[#0c1228] border border-[#1e2d4a] hover:border-[#4fdbc8]/40 cursor-pointer transition-colors">
+                                <input type="checkbox" id="ozet-include-notebook" class="accent-[#4fdbc8] w-4 h-4" checked>
+                                <span class="text-xs font-medium text-[#e2e8f8]">Lab Defteri Notlarını Dahil Et</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 p-2.5 rounded bg-[#0c1228] border border-[#1e2d4a] hover:border-[#4fdbc8]/40 cursor-pointer transition-colors">
+                                <input type="checkbox" id="ozet-include-procedures" class="accent-[#4fdbc8] w-4 h-4" checked>
+                                <span class="text-xs font-medium text-[#e2e8f8]">Prosedürleri Dahil Et</span>
+                            </label>
+                        </div>
+
+                        <!-- Proje Dosyaları Allowlist -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-[#e2e8f8]">Proje Dosyaları Allowlist</span>
+                                    <span id="ozet-selected-files-count" class="text-[11px] px-2 py-0.5 rounded bg-[#0c1228] border border-[#1e2d4a] text-[#4fdbc8] font-mono">0 seçili</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="ozetSelectAllFiles(true)" class="px-2.5 py-1 text-[11px] font-semibold rounded bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] hover:bg-[rgba(79,219,200,0.2)] transition-colors cursor-pointer">Tümünü Seç</button>
+                                    <button type="button" onclick="ozetSelectAllFiles(false)" class="px-2.5 py-1 text-[11px] font-semibold rounded bg-[#0c1228] border border-[#1e2d4a] text-[#6b7394] hover:text-[#e2e8f8] hover:border-[#4fdbc8]/40 transition-colors cursor-pointer">Temizle</button>
+                                </div>
+                            </div>
+                            <div id="ozet-files-allowlist" class="max-h-36 overflow-y-auto bg-[#0c1228] border border-[#1e2d4a] rounded-lg p-2 space-y-1">
+                                <p class="text-xs text-[#6b7394] py-2 text-center">Aktif proje dosyaları yükleniyor...</p>
+                            </div>
+                        </div>
+
+                        <!-- LaTeX Çıktı Modu -->
+                        <div class="space-y-2">
+                            <span class="block text-xs font-bold text-[#e2e8f8]">LaTeX Çıktı Modu</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label class="flex items-start gap-2.5 p-2.5 rounded bg-[#0c1228] border border-[#1e2d4a] hover:border-[#4fdbc8]/40 cursor-pointer transition-colors">
+                                    <input type="radio" name="ozet_latex_mode" value="abstract_only" class="accent-[#4fdbc8] mt-0.5" checked>
+                                    <span class="flex flex-col">
+                                        <span class="text-xs font-bold text-[#e2e8f8]">Akademik Özet / Abstract (.tex)</span>
+                                        <span class="text-[11px] text-[#6b7394]">Türkçe Özet + İngilizce Abstract + Anahtar Kelimeler</span>
+                                    </span>
+                                </label>
+                                <label class="flex items-start gap-2.5 p-2.5 rounded bg-[#0c1228] border border-[#1e2d4a] hover:border-[#4fdbc8]/40 cursor-pointer transition-colors">
+                                    <input type="radio" name="ozet_latex_mode" value="full_report" class="accent-[#4fdbc8] mt-0.5">
+                                    <span class="flex flex-col">
+                                        <span class="text-xs font-bold text-[#e2e8f8]">Tam Makale Şablonu (.tex)</span>
+                                        <span class="text-[11px] text-[#6b7394]">Mevcut tam rapor içinde \begin{abstract} doldurulmuş</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEKME 1: API Key ile Üret -->
+                    <div id="ozet-panel-api" class="bg-[#111a30] border border-[#1e2d4a] rounded-lg p-4 space-y-4">
+                        <!-- Kayıtlı Anahtar Bilgi Rozeti -->
+                        <div id="ozet-saved-key-banner" class="hidden p-3 rounded-lg bg-[rgba(79,219,200,0.08)] border border-[#4fdbc8]/35 flex items-center justify-between gap-3 flex-wrap">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="material-symbols-outlined text-[#4fdbc8] text-[20px] shrink-0">key</span>
+                                <div class="min-w-0">
+                                    <p id="ozet-saved-key-text" class="text-xs font-bold text-[#4fdbc8] truncate">Kayıtlı Anahtar Hazır</p>
+                                    <p id="ozet-saved-key-sub" class="text-[11px] text-[#b0b8d0] truncate">Ayarlardaki güvenli kasadan otomatik kullanılacak.</p>
+                                </div>
+                            </div>
+                            <button type="button" id="btn-ozet-toggle-custom-key" onclick="toggleOzetCustomKeyForm()" class="px-2.5 py-1 rounded text-xs font-semibold bg-[#0c1228] border border-[#1e2d4a] text-[#e2e8f8] hover:border-[#4fdbc8] transition-colors cursor-pointer shrink-0">
+                                Farklı anahtar gir
+                            </button>
+                        </div>
+
+                        <!-- Sağlayıcı / Model / API Anahtarı Formu -->
+                        <div id="ozet-api-form-fields" class="space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="ozet-api-provider" class="block text-[11px] font-bold text-[#6b7394] uppercase mb-1">Sağlayıcı</label>
+                                    <select id="ozet-api-provider" onchange="onOzetProviderChange()" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-xs text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                        <option value="anthropic">Anthropic (Claude)</option>
+                                        <option value="openai">OpenAI (GPT)</option>
+                                        <option value="gemini">Google Gemini</option>
+                                        <option value="custom">Özel / OpenAI-Uyumlu</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="ozet-api-model" class="block text-[11px] font-bold text-[#6b7394] uppercase mb-1">Model</label>
+                                    <select id="ozet-api-model" onchange="onOzetModelSelectChange()" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-xs text-[#e2e8f8] focus:border-[#4fdbc8] outline-none cursor-pointer"></select>
+                                    <input type="text" id="ozet-api-model-custom" placeholder="Özel model adı girin..." class="hidden mt-1.5 w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-xs text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                </div>
+                            </div>
+
+                            <div id="ozet-api-baseurl-wrap" class="hidden">
+                                <label for="ozet-api-baseurl" class="block text-[11px] font-bold text-[#6b7394] uppercase mb-1">Base URL (OpenAI-Uyumlu)</label>
+                                <input type="text" id="ozet-api-baseurl" placeholder="http://localhost:11434/v1/chat/completions" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-xs text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+
+                            <div>
+                                <label for="ozet-api-key" class="block text-[11px] font-bold text-[#6b7394] uppercase mb-1">API Anahtarı</label>
+                                <input type="password" id="ozet-api-key" autocomplete="off" placeholder="sk-... (Kayıtlı anahtarı kullanmak için boş bırakabilirsiniz)" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-xs text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+
+                            <label class="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" id="ozet-save-key-to-vault" class="accent-[#4fdbc8] w-4 h-4">
+                                <span class="text-xs text-[#b0b8d0]">Bu anahtarı Ayarlara da kaydet (güvenli kasa)</span>
+                            </label>
+                        </div>
+
+                        <!-- İlerleme Göstergesi -->
+                        <div id="ozet-api-progress" class="hidden p-3 rounded-lg bg-[#0c1228] border border-[#4fdbc8]/30 flex items-center gap-3">
+                            <div class="w-4 h-4 rounded-full border-2 border-[#4fdbc8] border-t-transparent animate-spin shrink-0"></div>
+                            <span id="ozet-api-progress-text" class="text-xs text-[#4fdbc8] font-medium">Darwin AI akademik özeti hazırlıyor...</span>
+                        </div>
+
+                        <!-- Sonuç / Hata Mesajı -->
+                        <div id="ozet-api-result-msg" class="hidden p-3 rounded-lg text-xs border"></div>
+
+                        <div class="grid grid-cols-1 gap-2.5">
+                            <button type="button" id="btn-ozet-api-start" onclick="startApiAbstract()" class="w-full py-2.5 px-3 bg-[#4fdbc8] text-[#0a2a26] font-bold rounded-lg hover:brightness-110 transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <span>✨</span> Akademik Özet Üret ve LaTeX'te Aç
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-[#6b7394] text-center">Seçili sağlayıcı ve API anahtarınızla akademik özet üretir.</p>
+                    </div>
+
+                    <!-- SEKME 2: AI Uygulaması Bağla (MCP) -->
+                    <div id="ozet-panel-mcp" class="hidden bg-[#111a30] border border-[#1e2d4a] rounded-lg p-4 space-y-4">
+                        <!-- Başlatma Alanı -->
+                        <div id="ozet-mcp-idle" class="space-y-3">
+                            <p class="text-xs text-[#b0b8d0] leading-relaxed">
+                                Yerel bilgisayarınızda yalnızca <code class="text-[#4fdbc8] font-mono">127.0.0.1</code> üzerinde çalışan, tek kullanımlık Bearer token korumalı geçici bir MCP sunucusu başlatılır. Claude Desktop veya Antigravity üzerinden özet üretildiğinde sonuç otomatik olarak LabMate projenize aktarılır.
+                            </p>
+                            <button type="button" id="btn-ozet-mcp-start" onclick="startMcpSession()" class="w-full py-2.5 bg-[#4fdbc8] text-[#0a2a26] font-bold rounded-lg hover:brightness-110 transition-colors text-sm flex items-center justify-center gap-2 cursor-pointer">
+                                <span>🔌</span> Tek Seferlik MCP Sunucusu Başlat
+                            </button>
+                        </div>
+
+                        <!-- Canlı MCP Oturumu Paneli -->
+                        <div id="ozet-mcp-live" class="hidden space-y-4">
+                            <!-- Canlı Durum Çubuğu -->
+                            <div class="p-3 rounded-lg bg-[#0c1228] border border-[#1e2d4a] flex items-center justify-between gap-3 flex-wrap">
+                                <div class="flex items-center gap-3">
+                                    <span id="ozet-mcp-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[rgba(250,204,21,0.15)] text-[#facc15] border border-[#facc15]/40">
+                                        <span class="w-2 h-2 rounded-full bg-[#facc15] animate-pulse"></span>
+                                        Bekliyor
+                                    </span>
+                                    <div class="flex items-center gap-1.5 text-xs text-[#b0b8d0]">
+                                        <span class="material-symbols-outlined text-[16px] text-[#6b7394]">timer</span>
+                                        <span>Kalan:</span>
+                                        <span id="ozet-mcp-countdown" class="font-mono font-bold text-[#4fdbc8]">15:00</span>
+                                    </div>
+                                </div>
+                                <button type="button" id="btn-ozet-mcp-stop" onclick="stopMcpSession()" class="px-3 py-1.5 rounded bg-[rgba(255,84,81,0.12)] border border-[#ff5451]/40 text-[#ff5451] hover:bg-[#ff5451] hover:text-white transition-colors text-xs font-bold cursor-pointer">
+                                    🛑 Oturumu Kapat (İptal)
+                                </button>
+                            </div>
+
+                            <!-- Antigravity (HTTP MCP) Config -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-[#e2e8f8] flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px] text-[#4fdbc8]">hub</span>
+                                        Antigravity (HTTP MCP) JSON Yapılandırması
+                                    </span>
+                                    <button type="button" onclick="copyOzetField('ozet-mcp-antigravity-config', this)" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#0c1228] border border-[#1e2d4a] text-[#4fdbc8] hover:border-[#4fdbc8] transition-colors cursor-pointer">
+                                        Kopyala
+                                    </button>
+                                </div>
+                                <textarea id="ozet-mcp-antigravity-config" readonly rows="5" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded-lg p-2.5 text-[11px] font-mono text-[#e2e8f8] focus:outline-none resize-none"></textarea>
+                            </div>
+
+                            <!-- Claude Desktop (stdio MCP) Config -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-[#e2e8f8] flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px] text-[#facc15]">terminal</span>
+                                        Claude Desktop (stdio MCP) JSON Yapılandırması
+                                    </span>
+                                    <button type="button" onclick="copyOzetField('ozet-mcp-claude-config', this)" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#0c1228] border border-[#1e2d4a] text-[#4fdbc8] hover:border-[#4fdbc8] transition-colors cursor-pointer">
+                                        Kopyala
+                                    </button>
+                                </div>
+                                <textarea id="ozet-mcp-claude-config" readonly rows="6" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded-lg p-2.5 text-[11px] font-mono text-[#e2e8f8] focus:outline-none resize-none"></textarea>
+
+                                <!-- Claude Desktop Otomatik Geçici Ekle / Temizle -->
+                                <div id="ozet-mcp-claude-actions" class="hidden flex items-center gap-2 flex-wrap pt-1">
+                                    <button type="button" id="btn-ozet-claude-install" onclick="installClaudeTempMcp()" class="px-3 py-1.5 rounded text-xs font-bold bg-[rgba(250,204,21,0.12)] border border-[#facc15]/40 text-[#facc15] hover:bg-[#facc15] hover:text-[#0c1228] transition-colors cursor-pointer">
+                                        ⚡ Claude Desktop'a Geçici Ekle
+                                    </button>
+                                    <button type="button" id="btn-ozet-claude-remove" onclick="removeClaudeTempMcp()" class="px-3 py-1.5 rounded text-xs font-bold bg-[#0c1228] border border-[#1e2d4a] text-[#b0b8d0] hover:border-[#4fdbc8] hover:text-[#4fdbc8] transition-colors cursor-pointer">
+                                        🧹 Geçici Kaydı Temizle
+                                    </button>
+                                    <span id="ozet-mcp-claude-msg" class="text-[11px] text-[#6b7394]"></span>
+                                </div>
+                            </div>
+
+                            <!-- Hazır İstem (Prompt) -->
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-[#e2e8f8] flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px] text-[#4fdbc8]">chat</span>
+                                        AI Uygulamasına Yapıştırılacak Hazır İstem (Prompt)
+                                    </span>
+                                    <button type="button" onclick="copyOzetField('ozet-mcp-prompt', this)" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-[#0c1228] border border-[#1e2d4a] text-[#4fdbc8] hover:border-[#4fdbc8] transition-colors cursor-pointer">
+                                        Kopyala
+                                    </button>
+                                </div>
+                                <textarea id="ozet-mcp-prompt" readonly rows="4" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded-lg p-2.5 text-xs text-[#e2e8f8] focus:outline-none resize-none"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- MCP Durum / Hata Mesajı -->
+                        <div id="ozet-mcp-result-msg" class="hidden p-3 rounded-lg text-xs border"></div>
+
+                        <!-- Tek Seferlik Güvenlik Notu -->
+                        <div class="p-3 rounded-lg bg-[#0c1228] border border-[#4fdbc8]/25 flex items-start gap-2.5">
+                            <span class="material-symbols-outlined text-[#4fdbc8] text-[18px] shrink-0 mt-0.5">shield_lock</span>
+                            <p class="text-[11px] text-[#b0b8d0] leading-relaxed">
+                                <strong class="text-[#e2e8f8]">Tek seferlik güvenlik notu:</strong> Yalnızca seçtiğiniz dosyalar salt-okunur paylaşılır; özet teslim edildiğinde sunucu otomatik kapanır.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>

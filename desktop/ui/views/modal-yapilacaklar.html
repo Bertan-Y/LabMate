@@ -1,0 +1,113 @@
+    <div id="yapilacaklar-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+        <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-md shadow-[0_0_30px_rgba(79,219,200,0.15)]">
+            <div class="bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.1)] p-4 border-b border-[#1e2d4a] flex justify-between items-center shrink-0">
+                <h2 class="font-bold flex items-center gap-2 text-lg text-[#e2e8f8]">
+                    <span class="material-symbols-outlined text-[#4fdbc8]">task</span> Görev Detayı
+                </h2>
+                <button onclick="toggleYapilacaklarModal(false)" class="bg-transparent border border-transparent text-[#6b7394] hover:text-[#ff5451] hover:bg-[rgba(255,84,81,0.1)] p-1 rounded transition-colors flex items-center justify-center">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left">
+                <input type="hidden" id="yap-modal-id" value="">
+                
+                <div>
+                    <label class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Ne Yapılacak? *</label>
+                    <input type="text" id="yap-modal-task" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]" placeholder="Görev başlığı">
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Görev Tanımı / Detaylar</label>
+                    <textarea id="yap-modal-desc" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]" rows="3" placeholder="Görev ile ilgili ek notlar..."></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Plan Tarihi</label>
+                        <input type="datetime-local" id="yap-modal-due" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                        <p class="text-[10px] text-[#6b7394] mt-1">Plan ve bitiş tarihi senkron tutulur.</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Görev Atama</label>
+                        <div class="relative">
+                            <button type="button" onclick="document.getElementById('yap-modal-assigned-dropdown').classList.toggle('hidden')" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8] text-left flex justify-between items-center cursor-pointer hover:border-[#4fdbc8] transition-colors">
+                                <span id="yap-modal-assigned-text" class="truncate pr-2">Kişi Seçin...</span>
+                                <span class="material-symbols-outlined text-sm shrink-0">expand_more</span>
+                            </button>
+                            <div id="yap-modal-assigned-dropdown" class="hidden absolute w-full mt-1 bg-[#0c1228] border border-[#4fdbc8]/50 rounded shadow-[0_0_15px_rgba(79,219,200,0.2)] z-50 max-h-48 overflow-y-auto">
+                                <!-- JS Injects Researchers here -->
+                            </div>
+                        </div>
+                        <div class="mt-2 flex items-center gap-2">
+                            <label for="yap-modal-other-check" class="flex items-center gap-2 cursor-pointer w-full p-1 hover:bg-[#1e2d4a] rounded transition-colors">
+                                <input type="checkbox" id="yap-modal-other-check" class="appearance-none w-4 h-4 border border-[#4fdbc8] rounded-sm bg-transparent checked:bg-[#4fdbc8] flex items-center justify-center relative outline-none cursor-pointer after:content-[''] after:hidden checked:after:block after:absolute after:w-1.5 after:h-2.5 after:border-r-2 after:border-b-2 after:border-[#0a2a26] after:rotate-45 after:-mt-0.5" onchange="document.getElementById('yap-modal-other-input').classList.toggle('hidden', !this.checked)">
+                                <span class="text-xs text-[#e2e8f8]">Diğer</span>
+                            </label>
+                        </div>
+                        <input type="text" id="yap-modal-other-input" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8] mt-2 hidden" placeholder="Diğer kişi (virgülle ayırın)">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="yap-modal-experiment" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Deney Bağlantısı</label>
+                    <select id="yap-modal-experiment" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                        <option value="">— Yok —</option>
+                        <!-- JS: aktif projenin deneyleri ile doldurulur -->
+                    </select>
+                </div>
+
+                <!-- Erteleme talebi: yalnız mevcut görevde ve "Ertele" ile açılır -->
+                <div id="yap-modal-ertele-satir" class="hidden">
+                    <button type="button" onclick="yapErtelemeBlokAc(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[rgba(250,204,21,0.1)] border border-[#facc15]/40 text-[#facc15] rounded hover:bg-[#facc15] hover:text-[#0a2a26] transition-colors text-xs font-bold">
+                        <span class="material-symbols-outlined text-sm">schedule</span> Ertele
+                    </button>
+                </div>
+
+                <div id="yap-modal-ertele-blok" class="hidden bg-[#111a30]/60 border border-[#facc15]/25 rounded p-3">
+                    <label class="block text-xs text-[#facc15] font-bold uppercase mb-2">
+                        <span class="material-symbols-outlined text-sm align-middle">event_busy</span> Erteleme Talebi
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="yap-modal-ertele-tarih" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Yeni Tarih</label>
+                            <input type="datetime-local" id="yap-modal-ertele-tarih" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#facc15] text-[#e2e8f8]">
+                        </div>
+                        <div>
+                            <label for="yap-modal-ertele-neden" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Mazeret</label>
+                            <textarea id="yap-modal-ertele-neden" rows="2" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#facc15] text-[#e2e8f8]" placeholder="Erteleme sebebi..."></textarea>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-[#6b7394] mt-2">Talep, deney sorumlusu veya görevi atayan kişi onaylayana kadar tarih değişmez.</p>
+                    <button type="button" onclick="yapErtelemeTalebiGonder()" class="mt-2 w-full px-3 py-2 bg-[#facc15] text-[#0a2a26] rounded hover:bg-[#eab308] transition-colors font-bold text-sm">Talebi Gönder</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Hatırlatıcılar (Bitiş Tarihine Göre)</label>
+                    <div class="flex flex-wrap gap-4 text-sm text-[#e2e8f8]">
+                        <label class="flex items-center gap-2 cursor-pointer p-1 hover:bg-[#1e2d4a] rounded transition-colors">
+                            <input type="checkbox" value="1h" class="yap-modal-reminder appearance-none w-4 h-4 border border-[#4fdbc8] rounded-sm bg-transparent checked:bg-[#4fdbc8] flex items-center justify-center relative outline-none cursor-pointer after:content-[''] after:hidden checked:after:block after:absolute after:w-1.5 after:h-2.5 after:border-r-2 after:border-b-2 after:border-[#0a2a26] after:rotate-45 after:-mt-0.5">
+                            <span>1 Saat Önce</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer p-1 hover:bg-[#1e2d4a] rounded transition-colors">
+                            <input type="checkbox" value="1d" class="yap-modal-reminder appearance-none w-4 h-4 border border-[#4fdbc8] rounded-sm bg-transparent checked:bg-[#4fdbc8] flex items-center justify-center relative outline-none cursor-pointer after:content-[''] after:hidden checked:after:block after:absolute after:w-1.5 after:h-2.5 after:border-r-2 after:border-b-2 after:border-[#0a2a26] after:rotate-45 after:-mt-0.5">
+                            <span>1 Gün Önce</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer p-1 hover:bg-[#1e2d4a] rounded transition-colors">
+                            <input type="checkbox" value="1w" class="yap-modal-reminder appearance-none w-4 h-4 border border-[#4fdbc8] rounded-sm bg-transparent checked:bg-[#4fdbc8] flex items-center justify-center relative outline-none cursor-pointer after:content-[''] after:hidden checked:after:block after:absolute after:w-1.5 after:h-2.5 after:border-r-2 after:border-b-2 after:border-[#0a2a26] after:rotate-45 after:-mt-0.5">
+                            <span>1 Hafta Önce</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer p-1 hover:bg-[#1e2d4a] rounded transition-colors">
+                            <input type="checkbox" value="1M" class="yap-modal-reminder appearance-none w-4 h-4 border border-[#4fdbc8] rounded-sm bg-transparent checked:bg-[#4fdbc8] flex items-center justify-center relative outline-none cursor-pointer after:content-[''] after:hidden checked:after:block after:absolute after:w-1.5 after:h-2.5 after:border-r-2 after:border-b-2 after:border-[#0a2a26] after:rotate-45 after:-mt-0.5">
+                            <span>1 Ay Önce</span>
+                        </label>
+                    </div>
+                </div>
+                
+            </div>
+            <div class="bg-[#0c1228] p-4 border-t border-[#1e2d4a] flex justify-end gap-2 shrink-0">
+                <button onclick="toggleYapilacaklarModal(false)" class="bg-[#ff5451] text-white px-4 py-2 rounded font-bold text-sm hover:bg-[#d83c39] transition-colors">İPTAL</button>
+                <button onclick="saveYapilacak()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.3)] transition-colors font-bold text-sm">KAYDET</button>
+            </div>
+        </div>
+    </div>

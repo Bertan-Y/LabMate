@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LabMate V0.8.2 - HTML UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#4fdbc8",
+                        "data-blue": "#8083ff",
+                        "surface-bright": "#31394e",
+                        "on-surface-variant": "#c7c5d0",
+                        "surface-container-highest": "#2d3449",
+                        "surface-variant": "#2d3449",
+                        "warning-red": "#ff5451",
+                        "glass-bg": "rgba(30, 41, 59, 0.4)",
+                        "surface-container": "#171f33",
+                        "surface-panel": "#1e293b",
+                        "on-surface": "#dbe2fd",
+                        "surface-container-lowest": "#060d20",
+                        "outline-variant": "#46464f",
+                        "surface-container-low": "#131b2e",
+                        "surface-dim": "#0b1326",
+                        "background": "#0b1326",
+                        "surface": "#0b1326",
+                        "primary-fixed": "#e1e0ff",
+                        "error": "#ffb4ab",
+                    },
+                    "spacing": { "container-margin": "16px", "md": "16px", "lg": "24px", "sm": "12px", "xs": "8px" },
+                    "fontFamily": {
+                        "headline-md": ["Inter"], "body-sm": ["Inter"], "label-caps": ["JetBrains Mono"], "code-snippet": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "code-snippet": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- QWebChannel JS -->
+    <script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #080e1e; color: #e2e8f8; overflow: hidden; }
+        .glass-panel { background: rgba(12, 18, 40, 0.94); border: 1px solid rgba(79, 219, 200, 0.12); }
+        .neon-text { color: #4fdbc8; text-shadow: 0 0 10px rgba(79,219,200,0.5); }
+        .cyber-border { border: 1px solid rgba(79, 219, 200, 0.3); }
+        .cyber-hover:hover { border-color: #4fdbc8; box-shadow: 0 0 15px rgba(79,219,200,0.2); transition: border-color 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel-2 { background-color: rgba(30, 41, 59, 0.65); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .neon-border { border-color: rgba(79, 219, 200, 0.3); box-shadow: inset 0 0 10px rgba(79, 219, 200, 0.05); }
+        .env-dusuk-stok { background: rgba(255, 84, 81, 0.10); box-shadow: inset 3px 0 0 #ff5451; }
+        .env-dusuk-stok:hover { background: rgba(255, 84, 81, 0.16); }
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0c1228; }
+        ::-webkit-scrollbar-thumb { background: #1e2d4a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4fdbc8; }
+        .uv-cv { content-visibility: auto; contain-intrinsic-size: 600px; }
+        .uv-guide-item { transition: background-color 100ms ease, border-color 100ms ease; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="h-16 glass-panel flex items-center justify-between px-6 z-10 border-b border-[#1e2d4a]">
+        <div class="flex items-center gap-4">
+            <div>
+                <h1 class="font-bold text-[23px] tracking-[2px] leading-tight text-[#4fdbc8]">LabMate</h1>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2">
+                <button onclick="openOzetUretModal()" class="px-3 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[rgba(79,219,200,0.3)] text-[#4fdbc8] rounded flex items-center gap-2 hover:bg-[rgba(79,219,200,0.2)] transition-colors text-sm font-medium">
+                    <span class="text-sm">✨</span> Özet Üret
+                </button>
+                <button onclick="toggleEmergencyModal(true)" class="px-3 py-1.5 bg-[rgba(255,84,81,0.1)] border border-[rgba(255,84,81,0.3)] text-[#ff5451] rounded flex items-center gap-2 hover:bg-[rgba(255,84,81,0.2)] transition-colors text-sm font-medium">
+                    <span class="text-sm">⚠️</span> Acil Durum
+                </button>
+            </div>
+            
+            <div class="h-8 w-px bg-[#1e2d4a]"></div>
+            
+            <div class="flex items-center gap-3 relative" id="profile-menu-container">
+                <div class="text-right hidden md:block cursor-pointer" onclick="toggleProfileMenu(true)">
+                    <p class="text-sm font-semibold text-[#e2e8f8]" id="user-name">Dr. Araştırmacı</p>
+                    <p class="text-xs text-[#2dd4a8]" id="sync-status">Drive Sync: Aktif</p>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-[#111a30] border cyber-border flex items-center justify-center cursor-pointer" onclick="toggleProfileMenu(true)">
+                    👤
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-64 glass-panel border-r border-[#1e2d4a] flex flex-col">
+            <div class="p-4 border-b border-[#1e2d4a]">
+                <button onclick="showProjectCreator(true)" class="w-full py-2 bg-[#4fdbc8] text-[#0a2a26] font-bold rounded shadow-[0_0_15px_rgba(79,219,200,0.4)] hover:shadow-[0_0_25px_rgba(79,219,200,0.6)] transition-all">
+                    + YENİ PROJE
+                </button>
+            </div>
+            
+            <div class="p-4 border-b border-[#1e2d4a] space-y-1 shrink-0">
+                <button onclick="switchView('dashboard')" class="w-full text-left px-3 py-2 rounded bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2" id="nav-dashboard">
+                    <span class="text-sm">🎛️</span> Dashboard
+                </button>
+                <button onclick="switchView('files')" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2" id="nav-files">
+                    <span class="text-sm">📁</span> Dosyalar
+                </button>
+                <button onclick="switchView('envanter')" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2" id="nav-envanter">
+                    <span class="text-sm">🧪</span> Envanter
+                </button>
+                <button onclick="switchView('prosedurler')" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2" id="nav-prosedurler">
+                    <span class="text-sm">📝</span> Lab Prosedürü
+                </button>
+                <button onclick="switchView('lab-defteri')" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2" id="nav-lab-defteri">
+                    <span class="text-sm">📓</span> Lab Defteri
+                </button>
+                <button onclick="switchView('deneyler')" id="nav-deneyler" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2">
+                    <span class="text-sm">🔬</span> Deneyler
+                </button>
+                <button onclick="switchView('yapilacaklar')" id="nav-yapilacaklar" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2">
+                    <span class="text-sm">✅</span> Yapılacaklar
+                </button>
+                <button onclick="switchView('ornekler')" id="nav-ornekler" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2">
+                    <span class="text-sm">🧪</span> Örnekler
+                </button>
+                <div class="h-px w-full bg-[#1e2d4a] my-2"></div>
+                <button onclick="switchView('ayarlar')" id="nav-ayarlar" class="w-full text-left px-3 py-2 rounded bg-transparent border border-transparent hover:border-[#4fdbc8] text-[#b0b8d0] hover:text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2">
+                    <span class="text-sm">⚙️</span> Ayarlar
+                </button>
+            </div>
+            
+            <div class="flex-1 flex flex-col p-4 min-h-0">
+                <h3 class="text-xs font-bold text-[#6b7394] uppercase tracking-wider mb-3 shrink-0">Aktif Projeler</h3>
+                <div id="project-list" class="overflow-y-auto flex-1 pr-1 pb-2">
+                    <!-- JS tarafından doldurulacak -->
+                </div>
+            </div>
+            
+            <div class="p-4 border-t border-[#1e2d4a]">
+                <button onclick="toggleAuditModal(true)" class="w-full mb-1 text-left py-1 rounded bg-transparent border border-transparent hover:text-[#4fdbc8] text-[#6b7394] transition-colors text-xs font-medium flex justify-between items-center">
+                    <span>İşlem Geçmişi</span> <span class="material-symbols-outlined" style="font-size: 16px;">history</span>
+                </button>
+                <button onclick="showGuideModal(true)" class="w-full mb-2 text-left py-1 rounded bg-transparent border border-transparent hover:text-[#4fdbc8] text-[#6b7394] transition-colors text-xs font-medium flex justify-between items-center">
+                    <span>Kullanım Kılavuzu</span> <span class="material-symbols-outlined" style="font-size: 16px;">help</span>
+                </button>
+                <div class="flex items-center justify-between text-xs text-[#6b7394]">
+                    <span>Darwin AI</span>
+                    <span id="darwin-status" class="text-[#ff5451] flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#ff5451] inline-block"></span> Çevrimdışı</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        
+        <!-- @@VIEW:dashboard@@ -->
+
+        <!-- @@VIEW:files@@ -->
+
+        <!-- @@VIEW:envanter@@ -->
+
+        <!-- @@VIEW:prosedurler@@ -->
+
+        <!-- Lab Defteri View -->
+        <!-- @@VIEW:lab-defteri@@ -->
+
+        <!-- Deneyler View -->
+        <!-- @@VIEW:deneyler@@ -->
+
+        <!-- Yapılacaklar View -->
+        <!-- @@VIEW:yapilacaklar@@ -->
+
+        <!-- Örnekler View -->
+        <!-- @@VIEW:ornekler@@ -->
+
+        <!-- Ayarlar View -->
+        <!-- @@VIEW:ayarlar@@ -->
+
+        <!-- Örnekler Context Menu -->
+        <!-- @@VIEW:modal-ornek-context-menu@@ -->
+
+        <!-- Örnek Salt Okunur Modal -->
+        <!-- @@VIEW:detail-ornek@@ -->
+
+        <!-- Etiket Yazdırma Ön İzleme Modalı -->
+        <!-- @@VIEW:modal-print-label@@ -->
+
+        <!-- Dışa Aktarım Ön İzleme Modalı -->
+        <!-- @@VIEW:modal-export-preview@@ -->
+
+        <!-- Yapılacaklar Context Menu -->
+        <!-- @@VIEW:modal-yap-context-menu@@ -->
+        <!-- @@VIEW:modal-prosedur-context-menu@@ -->
+        <!-- @@VIEW:modal-kopyala-prosedur@@ -->
+
+        <!-- Audit Trail Modal -->
+        <!-- @@VIEW:modal-audit@@ -->
+
+        <!-- Emergency Modal -->
+        <!-- @@VIEW:modal-emergency@@ -->
+        <!-- Örnek Modal -->
+        <!-- @@VIEW:modal-ornek@@ -->
+    </main>
+
+    <!-- Profile Info Modal -->
+    <!-- @@VIEW:modal-profile@@ -->
+    
+    <!-- Envanter Ekle Modal -->
+    <!-- @@VIEW:modal-envanter@@ -->
+
+    <!-- Envanter Detay Modal -->
+    <!-- @@VIEW:detail-envanter@@ -->
+    <!-- Deney Ekle/Düzenle Modal -->
+    <!-- @@VIEW:modal-deney@@ -->
+
+    <!-- Deney View Modal -->
+    <!-- @@VIEW:detail-deney@@ -->
+
+    <!-- Deney Protokol Sapması Ekle Modal -->
+    <!-- @@VIEW:modal-sapma@@ -->
+
+    <!-- Prosedur View Modal -->
+    <!-- @@VIEW:detail-prosedur@@ -->
+
+    <!-- @@VIEW:modal-pros-guncelleme@@ -->
+
+    <!-- @@VIEW:run-prosedur@@ -->
+    
+    <!-- Yapılacaklar Ekle/Düzenle Modal -->
+    <!-- @@VIEW:modal-yapilacaklar@@ -->
+
+    <!-- Prosedur Ekle/Duzenle Modal -->
+    <!-- @@VIEW:modal-prosedur@@ -->
+
+    <!-- Prosedur QR Paylas / Ice Aktar Modal -->
+    <!-- @@VIEW:modal-qr-paylas@@ -->
+
+    <!-- Çözelti Hesap Sihirbazı Modal -->
+    <!-- @@VIEW:modal-hesap-sihirbazi@@ -->
+    
+    <!-- Lab Defteri View Modal -->
+    <!-- @@VIEW:detail-lab-defteri@@ -->
+
+    <!-- Lab Defteri Ekle/Düzenle Modal -->
+    <!-- @@VIEW:modal-lab-defteri@@ -->
+    
+    <!-- 21 CFR Part 11 Electronic Signature Modal -->
+    <!-- @@VIEW:modal-signature@@ -->
+
+    <!-- Onboarding Wizard Modal -->
+    <!-- @@VIEW:modal-onboarding@@ -->
+
+    <!-- New Project Modal -->
+    <!-- @@VIEW:modal-project-creator@@ -->
+
+    <!-- Share Input Modal -->
+    <!-- @@VIEW:modal-share-input@@ -->
+
+    <!-- Project Share Display Modal -->
+    <!-- @@VIEW:modal-project-share@@ -->
+
+    <!-- Custom Context Menu -->
+    <!-- @@VIEW:modal-custom-context-menu@@ -->
+
+    <!-- Move File Modal -->
+
+    <!-- @@VIEW:modal-move-file@@ -->
+
+    <!-- Custom Message Box Modal -->
+    <!-- @@VIEW:modal-custom-message-box@@ -->
+
+    <!-- Custom Input Modal -->
+    <!-- @@VIEW:modal-custom-input-dialog@@ -->
+
+    <!-- File Comments Modal -->
+    <!-- @@VIEW:modal-comments@@ -->
+
+    <!-- File Version History Modal -->
+    <!-- @@VIEW:modal-revision-history@@ -->
+
+    <!-- Visual Diff Modal -->
+    <!-- @@VIEW:modal-visual-diff@@ -->
+
+    <!-- File Details Modal -->
+    <!-- @@VIEW:modal-file-details@@ -->
+
+    <!-- Table Creator Modal -->
+    <!-- @@VIEW:modal-table-creator@@ -->
+
+    <!-- Usage Guide Modal -->
+    <!-- @@VIEW:modal-guide@@ -->
+
+    <!-- Akademik Özet Üret Modal -->
+    <!-- @@VIEW:modal-ozet-uret@@ -->
+    
+    <!-- @@SCRIPTS@@ -->
+
+    <!-- Upload Progress Floating Widget -->
+    <div id="upload-progress-widget" class="fixed bottom-5 right-5 z-[9990] w-80 sm:w-96 hidden bg-[#0c1228]/95 border border-[#4fdbc8]/40 rounded-lg shadow-[0_8px_32px_rgba(0,0,0,0.6)] backdrop-blur-md p-4 text-[#e2e8f8]">
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="upload-widget-icon" class="material-symbols-outlined text-[20px] text-[#4fdbc8] shrink-0">cloud_upload</span>
+                <span id="upload-widget-stage" class="text-sm font-semibold text-[#e2e8f8] truncate">Drive'a Yükleniyor...</span>
+            </div>
+            <button type="button" onclick="dismissUploadProgress()" class="text-[#6b7394] hover:text-[#e2e8f8] transition-colors p-0.5 rounded cursor-pointer shrink-0" title="Kapat">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+            <span id="upload-widget-filename" class="text-[#b0b8d0] truncate font-mono"></span>
+            <span id="upload-widget-percent" class="text-[#4fdbc8] font-bold shrink-0">0%</span>
+        </div>
+        <div class="w-full h-2 bg-[#111a30] border border-[#1e2d4a] rounded-full overflow-hidden mb-2">
+            <div id="upload-widget-bar" class="h-2 rounded-full bg-gradient-to-r from-[#4fdbc8] to-[#00bfa5] transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 text-[11px] text-[#8f9bb3]">
+            <span id="upload-widget-bytes" class="font-mono shrink-0">0 B / 0 B</span>
+            <span id="upload-widget-hint" class="truncate text-right">Yükleme devam ediyor — programı kapatmayın</span>
+        </div>
+    </div>
+</body>
+</html>

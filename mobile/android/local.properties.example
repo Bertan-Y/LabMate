@@ -1,0 +1,10 @@
+# Copy this file to local.properties (never commit local.properties to git).
+# Android Studio sets sdk.dir automatically when you open the project.
+
+sdk.dir=/path/to/your/Android/Sdk
+
+# Optional: Google Drive OAuth 2.0 Client ID (Android application type)
+# Obtain from Google Cloud Console -> APIs & Services -> Credentials -> Create OAuth Client ID (Android)
+# Package name: com.labmate.app
+# SHA-1 fingerprint: run `./gradlew signingReport`
+labmate.oauth.clientId=YOUR_ANDROID_OAUTH_CLIENT_ID.apps.googleusercontent.com

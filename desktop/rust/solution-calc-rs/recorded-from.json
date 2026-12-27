@@ -1,0 +1,139 @@
+{
+  "unit": "solution_calc.py",
+  "files": 1,
+  "fingerprint": "dc54c801ed868970",
+  "file_sha256": {
+    "solution_calc.py": "632a531a931f68e12608afe58673c3696c46a69ca8bb5b003bc0726a83eaf7a3"
+  },
+  "closure": 2,
+  "producer": {
+    "version": "6.4.0",
+    "sha256": "0ba05f1dbfb5bf0ed211813a416818830ddbe80a7178be88bf9d62ab813f0355",
+    "target": "x86_64-linux"
+  },
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null,
+    "localtime": "Europe/Istanbul"
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": "tr_TR.UTF-8"
+  },
+  "cases": 483,
+  "cases_hash": "755c87a4d448562c",
+  "coverage": {
+    "lines": 68,
+    "reached": 59,
+    "files": [
+      {
+        "file": "solution_calc.py",
+        "lines": 68,
+        "reached": 59,
+        "missed": "30, 37, 48, 67, 72, 79, 87, 91, 96"
+      }
+    ]
+  },
+  "generated": 483,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "reach": {
+    "outcomes": 45,
+    "reached": 36,
+    "unreached": [
+      {
+        "file": "solution_calc.py",
+        "line": 29,
+        "column": 12,
+        "condition": "isinstance(birim, str)",
+        "never": "false"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 36,
+        "column": 5,
+        "condition": "except (TypeError, OverflowError)",
+        "never": "run"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 47,
+        "column": 9,
+        "condition": "except (TypeError, OverflowError)",
+        "never": "run"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 66,
+        "column": 24,
+        "condition": "math.isfinite(mg)",
+        "never": "false"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 71,
+        "column": 24,
+        "condition": "math.isfinite(g_round)",
+        "never": "false"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 78,
+        "column": 20,
+        "condition": "math.isfinite(gram)",
+        "never": "false"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 86,
+        "column": 20,
+        "condition": "math.isfinite(ml)",
+        "never": "false"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 90,
+        "column": 24,
+        "condition": "math.isfinite(ul)",
+        "never": "false"
+      },
+      {
+        "file": "solution_calc.py",
+        "line": 95,
+        "column": 24,
+        "condition": "math.isfinite(ml_round)",
+        "never": "false"
+      }
+    ],
+    "never_evaluated": [],
+    "tried": 3600,
+    "kept": 9
+  },
+  "runtime": {
+    "program": "python3",
+    "version": "Python 3.12.3"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/solution-calc-rs",
+      "--from-tests",
+      "--",
+      "venv/bin/python",
+      "-m",
+      "pytest",
+      "tests/test_solution_calc.py",
+      "-q"
+    ],
+    "cwd": "../.."
+  }
+}

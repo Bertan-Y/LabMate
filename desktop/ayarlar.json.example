@@ -1,0 +1,11 @@
+{
+  "tema": "dark",
+  "dil": "tr",
+  "gpu_modu": "auto",
+  "yedek_klasoru": "",
+  "otomatik_yedek": true,
+  "bildirimler_aktif": true,
+  "ses_modeli": "base",
+  "zotero_otomatik": true,
+  "not": "Copy this file to ayarlar.json or let LabMate generate it automatically on first launch."
+}

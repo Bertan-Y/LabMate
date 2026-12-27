@@ -1,0 +1,39 @@
+    <div id="file-details-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75">
+        <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-lg shadow-[0_0_40px_rgba(79,219,200,0.15)] bg-[#0c1228]/95">
+            <div class="p-4 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)] flex justify-between items-center shrink-0">
+                <h3 class="font-bold flex items-center gap-2 text-[#4fdbc8]">
+                    <span class="material-symbols-outlined text-[20px]">info</span> Dosya Detayları
+                </h3>
+                <button onclick="closeFileDetails()" class="text-[#b0b8d0] hover:text-[#ff5451] font-bold text-lg">✕</button>
+            </div>
+            <div class="flex-1 p-6 overflow-y-auto space-y-4 text-[#e2e8f8]">
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-xs font-bold text-[#6b7394] uppercase text-left">Adı:</span>
+                    <span id="detail-file-name" class="col-span-2 text-sm font-semibold break-all text-left"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-xs font-bold text-[#6b7394] uppercase text-left">Yol:</span>
+                    <span id="detail-file-path" class="col-span-2 text-xs font-mono text-[#b0b8d0] break-all text-left"></span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <span class="text-xs font-bold text-[#6b7394] uppercase text-left">Depolama:</span>
+                    <span id="detail-file-policy" class="col-span-2 text-sm text-[#4fdbc8] text-left"></span>
+                </div>
+                <div class="h-px bg-[#1e2d4a]"></div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1 text-left">Açıklama</label>
+                    <textarea id="detail-file-desc" rows="3" placeholder="Bu dosya hakkında açıklama ekleyin..." class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none resize-none"></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-[#6b7394] uppercase mb-1 text-left">Anahtar Kelimeler (Etiketler - virgülle ayırın)</label>
+                    <input type="text" id="detail-file-tags" placeholder="örn: #deney, #analiz, #excel" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                </div>
+            </div>
+            <div class="p-4 border-t border-[#1e2d4a] flex justify-end gap-3 bg-[#0c1228]/50 shrink-0">
+                <button onclick="closeFileDetails()" class="px-4 py-2 bg-[#1e2d4a] text-[#b0b8d0] hover:text-white transition-colors rounded text-sm font-bold">İptal</button>
+                <button onclick="saveFileDetails()" class="px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] hover:brightness-110 transition-all rounded text-sm font-bold shadow-[0_0_10px_rgba(79,219,200,0.3)]">Kaydet</button>
+            </div>
+        </div>
+    </div>

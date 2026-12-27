@@ -1,0 +1,72 @@
+        <div id="ornek-view-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/75">
+            <div class="glass-panel-2 rounded-lg neon-border border border-[#1e2d4a] flex flex-col overflow-hidden w-full max-w-3xl shadow-[0_0_30px_rgba(79,219,200,0.15)] max-h-[90vh]">
+                <div class="p-4 border-b border-white/5 bg-[#0c1228] flex justify-between items-center shrink-0">
+                    <h2 class="font-headline-md text-[18px] text-[#e2e8f8] flex items-center gap-2 font-bold">
+                        <span class="material-symbols-outlined text-[#4fdbc8]">science</span> <span id="view-ornek-ad">Örnek Detayı</span>
+                    </h2>
+                    <div class="flex gap-2">
+                        <button onclick="printLabelFromView()" class="px-3 py-1.5 bg-[#c084fc] text-[#2a0f3d] rounded hover:brightness-110 shadow-[0_0_10px_rgba(192,132,252,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]">print</span> Etiketi Yazdır
+                        </button>
+                        <button onclick="editOrnekFromView()" class="bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] p-1.5 rounded-md hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors flex items-center justify-center" title="Düzenle">
+                            <span class="material-symbols-outlined text-lg">edit</span>
+                        </button>
+                        <button onclick="toggleOrnekViewModal(false)" class="bg-[#ff5451] text-white p-1.5 rounded-md hover:bg-[#d83c39] transition-colors flex items-center justify-center font-bold">
+                            <span class="material-symbols-outlined text-lg font-bold">close</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-6 flex flex-col gap-6 bg-[#080e1e]/90 text-left overflow-y-auto">
+                    <input type="hidden" id="view-ornek-encoded">
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="glass-panel p-3 rounded cyber-border">
+                            <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Kod</h3>
+                            <p class="text-sm font-bold text-[#e2e8f8]" id="view-ornek-kod">-</p>
+                        </div>
+                        <div class="glass-panel p-3 rounded cyber-border">
+                            <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Tip</h3>
+                            <p class="text-sm font-bold text-[#e2e8f8]" id="view-ornek-tip">-</p>
+                        </div>
+                        <div class="glass-panel p-3 rounded cyber-border">
+                            <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Miktar</h3>
+                            <p class="text-sm font-bold text-[#4fdbc8]" id="view-ornek-miktar">-</p>
+                        </div>
+                        <div class="glass-panel p-3 rounded cyber-border">
+                            <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Tarih</h3>
+                            <p class="text-sm font-bold text-[#e2e8f8]" id="view-ornek-tarih">-</p>
+                        </div>
+                        <div class="glass-panel p-3 rounded cyber-border">
+                            <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Saklama Koşulu</h3>
+                            <p class="text-sm font-bold text-[#e2e8f8]" id="view-ornek-saklama">-</p>
+                        </div>
+                        <div class="glass-panel p-3 rounded cyber-border col-span-3">
+                            <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Lokasyon</h3>
+                            <p class="text-sm font-bold text-[#e2e8f8]" id="view-ornek-lokasyon">-</p>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-[#1e2d4a] pt-4">
+                        <h3 class="text-sm font-bold text-[#00d4aa] mb-3">── Dinamik Ölçümler ──</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div><span class="text-xs text-[#6b7394]">pH:</span> <span class="text-sm text-[#e2e8f8] ml-1" id="view-ornek-ph">-</span></div>
+                            <div><span class="text-xs text-[#6b7394]">Tuzluluk:</span> <span class="text-sm text-[#e2e8f8] ml-1" id="view-ornek-tuzluluk">-</span></div>
+                            <div><span class="text-xs text-[#6b7394]">Sıcaklık:</span> <span class="text-sm text-[#e2e8f8] ml-1" id="view-ornek-sicaklik">-</span></div>
+                            <div><span class="text-xs text-[#6b7394]">% Oksijen:</span> <span class="text-sm text-[#e2e8f8] ml-1" id="view-ornek-oksijen">-</span></div>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-[#1e2d4a] pt-4">
+                        <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Bağlı Projeler (Deneyler)</h3>
+                        <div id="view-ornek-deneyler" class="flex flex-wrap gap-2">
+                            <!-- JS injects here -->
+                        </div>
+                    </div>
+
+                    <div class="border-t border-[#1e2d4a] pt-4">
+                        <h3 class="text-[10px] text-[#6b7394] font-bold uppercase mb-1">Notlar</h3>
+                        <p class="text-sm text-[#b0b8d0] whitespace-pre-wrap" id="view-ornek-not">-</p>
+                    </div>
+                </div>
+            </div>
+        </div>

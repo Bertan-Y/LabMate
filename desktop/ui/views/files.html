@@ -1,0 +1,80 @@
+        <div id="view-files" class="view-panel hidden flex-1 p-4 lg:p-6 overflow-y-auto relative flex flex-col">
+            
+            <div class="w-full max-w-[1600px] mx-auto gap-6 relative z-10 flex flex-col flex-1">
+
+                <div class="glass-panel p-4 rounded cyber-border flex justify-between items-center shrink-0 relative z-50">
+                    <h2 class="font-bold flex items-center gap-2 text-lg text-[#e2e8f8]"><span class="material-symbols-outlined text-[#facc15]">folder</span> <span id="files-title">Dosya Yöneticisi</span></h2>
+                    <div class="flex gap-2 items-center">
+                        <!-- Dropdown Button -->
+                        <div class="relative group inline-block">
+                            <button class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.3)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                                <span>+ Ekle</span>
+                                <span class="text-[10px] ml-1">▼</span>
+                            </button>
+                            <!-- Dropdown Menu -->
+                            <div class="hidden group-hover:block absolute right-0 pt-1 w-48 z-50">
+                                <div class="rounded-md shadow-lg border border-[#1e2d4a] overflow-hidden" style="background-color: #111a30;">
+                                    <button onclick="pyBackend.add_folder(currentFolderId)" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors border-b border-[#1e2d4a] flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">create_new_folder</span> Klasör Oluştur
+                                    </button>
+                                    <button onclick="pyBackend.add_file(currentFolderId)" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors border-b border-[#1e2d4a] flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">note_add</span> Dosya Ekle
+                                    </button>
+                                    <button onclick="pyBackend.upload_folder(currentFolderId)" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors border-b border-[#1e2d4a] flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">drive_folder_upload</span> Klasör Yükle
+                                    </button>
+                                    <button onclick="pyBackend.create_table(currentFolderId)" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors border-b border-[#1e2d4a] flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">table_chart</span> Tablo Oluştur
+                                    </button>
+                                    <button onclick="pyBackend.generate_latex(currentFolderId)" class="w-full bg-transparent text-left px-4 py-2 text-sm text-[#b0b8d0] hover:bg-[rgba(79,219,200,0.1)] hover:text-[#4fdbc8] transition-colors flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-[18px]">article</span> LaTeX Oluştur
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sync Button -->
+                        <button onclick="pyBackend.sync_drive()" class="p-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[rgba(79,219,200,0.2)] hover:border-[#4fdbc8] shadow-[0_0_10px_rgba(79,219,200,0.1)] transition-all flex items-center justify-center" title="Senkronize Et">
+                            <span class="material-symbols-outlined text-[20px]">sync</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Upload Progress Banner (Dosya Yöneticisi) -->
+                <div id="files-upload-banner" class="glass-panel p-3 rounded border border-[#4fdbc8]/40 hidden shrink-0 bg-[#0c1228]/90">
+                    <div class="flex items-center justify-between gap-3 text-xs mb-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined text-[18px] text-[#4fdbc8] shrink-0">cloud_upload</span>
+                            <span id="files-upload-text" class="text-[#e2e8f8] font-medium truncate">Yükleniyor...</span>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0 font-mono">
+                            <span id="files-upload-bytes" class="text-[#b0b8d0]">0 B / 0 B</span>
+                            <span id="files-upload-percent" class="text-[#4fdbc8] font-bold">0%</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-[#111a30] border border-[#1e2d4a] rounded-full overflow-hidden">
+                        <div id="files-upload-bar" class="h-1.5 rounded-full bg-gradient-to-r from-[#4fdbc8] to-[#00bfa5] transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
+                    <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)]">
+                        <input type="text" id="files-search" placeholder="🔍 Dosyalarda ara..." oninput="debouncedRenderProjectFiles()" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                    </div>
+                    <div class="flex-1 p-0 overflow-y-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-[#6b7394] uppercase bg-[#111a30] border-b border-[#1e2d4a]">
+                                <tr>
+                                    <th class="px-6 py-3">Dosya Adı</th>
+                                    <th class="px-6 py-3">Tür</th>
+                                    <th class="px-6 py-3 text-right">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="project-files-list">
+                                <!-- JS tarafından doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,38 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "search_matcher.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "search-matcher-rs",
+  "exports": [
+    {
+      "name": "normalize_search_text",
+      "file": "search_matcher.py",
+      "line": 23,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false,
+          "positional_only": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "esnek_eslesir_mi",
+      "file": "search_matcher.py",
+      "line": 37,
+      "reason": "takes `*args`"
+    }
+  ]
+}
