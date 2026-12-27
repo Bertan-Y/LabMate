@@ -391,7 +391,7 @@ final class DriveSyncTests: XCTestCase {
     func testDriveQueryBuildersAndSanitize() {
         XCTAssertEqual(sanitizeDriveLiteral("a'b\\c"), "abc")
         XCTAssertTrue(buildSharedWithMeQuery().contains("LM_Project_"))
-        XCTAssertTrue(buildFolderProjectQuery("'x'").contains("x in parents"))
+        XCTAssertTrue(buildFolderProjectQuery("'x'").contains("'x' in parents"))
         XCTAssertTrue(buildRootProjectQuery("root").contains("mimeType !="))
         XCTAssertTrue(buildRootSubfolderQuery("root").contains("application/vnd.google-apps.folder"))
         XCTAssertTrue(buildRootFolderQuery("LabMate_Projects", ownedOnly: true).contains("'me' in owners"))

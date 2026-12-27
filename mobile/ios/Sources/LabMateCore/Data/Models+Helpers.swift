@@ -111,13 +111,13 @@ public enum JSONValue: Codable, Sendable, Equatable, Hashable {
         switch any {
         case is NSNull:
             return .null
-        case let b as Bool:
-            return .bool(b)
         case let n as NSNumber:
             if CFGetTypeID(n) == CFBooleanGetTypeID() {
                 return .bool(n.boolValue)
             }
             return .number(n.doubleValue)
+        case let b as Bool:
+            return .bool(b)
         case let s as String:
             return .string(s)
         case let arr as [Any]:

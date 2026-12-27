@@ -371,6 +371,183 @@ public struct ProtokolSapmasi: Codable, Identifiable, Hashable, Sendable, KnownJ
     }
 }
 
+public struct ExperimentDuzenekLayer: Codable, Hashable, Sendable {
+    public var ad: String?
+    public var percent: Double?
+    public var color: String?
+
+    public init(ad: String? = nil, percent: Double? = nil, color: String? = nil) {
+        self.ad = ad
+        self.percent = percent
+        self.color = color
+    }
+
+    public enum CodingKeys: String, CodingKey, CaseIterable {
+        case ad
+        case name
+        case percent
+        case color
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.ad = (try? c.decodeIfPresent(String.self, forKey: .ad))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .name))
+        if let pct = try? c.decodeIfPresent(Double.self, forKey: .percent) {
+            self.percent = pct
+        } else if let pctInt = try? c.decodeIfPresent(Int.self, forKey: .percent) {
+            self.percent = Double(pctInt)
+        } else if let pctStr = try? c.decodeIfPresent(String.self, forKey: .percent) {
+            self.percent = Double(pctStr.trimmingCharacters(in: .whitespacesAndNewlines))
+        } else {
+            self.percent = nil
+        }
+        self.color = try? c.decodeIfPresent(String.self, forKey: .color)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(ad, forKey: .ad)
+        try c.encodeIfPresent(percent, forKey: .percent)
+        try c.encodeIfPresent(color, forKey: .color)
+    }
+}
+
+public struct ExperimentDuzenekItem: Codable, Identifiable, Hashable, Sendable {
+    public var id: String
+    public var ad: String
+    public var format: Int?
+    public var layers: [ExperimentDuzenekLayer]?
+    public var wells: [String: WellData]?
+    public var durum: String?
+    public var medya: String?
+    public var notlar: String?
+
+    public init(
+        id: String = UUID().uuidString,
+        ad: String = "",
+        format: Int? = nil,
+        layers: [ExperimentDuzenekLayer]? = nil,
+        wells: [String: WellData]? = nil,
+        durum: String? = nil,
+        medya: String? = nil,
+        notlar: String? = nil
+    ) {
+        self.id = id
+        self.ad = ad
+        self.format = format
+        self.layers = layers
+        self.wells = wells
+        self.durum = durum
+        self.medya = medya
+        self.notlar = notlar
+    }
+
+    public enum CodingKeys: String, CodingKey, CaseIterable {
+        case id
+        case ad
+        case name
+        case format
+        case layers
+        case wells
+        case durum
+        case status
+        case medya
+        case medium
+        case notlar
+        case notes
+        case not = "not"
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let decodedId: String
+        if let strId = try? c.decodeIfPresent(String.self, forKey: .id), !strId.isEmpty {
+            decodedId = strId
+        } else if let intId = try? c.decodeIfPresent(Int.self, forKey: .id) {
+            decodedId = String(intId)
+        } else {
+            decodedId = UUID().uuidString
+        }
+        self.id = decodedId
+        self.ad = (try? c.decodeIfPresent(String.self, forKey: .ad))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .name))
+            ?? decodedId
+        if let fmtInt = try? c.decodeIfPresent(Int.self, forKey: .format) {
+            self.format = fmtInt
+        } else if let fmtDouble = try? c.decodeIfPresent(Double.self, forKey: .format) {
+            self.format = Int(fmtDouble)
+        } else if let fmtStr = try? c.decodeIfPresent(String.self, forKey: .format) {
+            self.format = Int(fmtStr.trimmingCharacters(in: .whitespacesAndNewlines))
+        } else {
+            self.format = nil
+        }
+        self.layers = try? c.decodeIfPresent([ExperimentDuzenekLayer].self, forKey: .layers)
+        self.wells = try? c.decodeIfPresent([String: WellData].self, forKey: .wells)
+        self.durum = (try? c.decodeIfPresent(String.self, forKey: .durum))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .status))
+        self.medya = (try? c.decodeIfPresent(String.self, forKey: .medya))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .medium))
+        self.notlar = (try? c.decodeIfPresent(String.self, forKey: .notlar))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .notes))
+            ?? (try? c.decodeIfPresent(String.self, forKey: .not))
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(ad, forKey: .ad)
+        try c.encodeIfPresent(format, forKey: .format)
+        try c.encodeIfPresent(layers, forKey: .layers)
+        try c.encodeIfPresent(wells, forKey: .wells)
+        try c.encodeIfPresent(durum, forKey: .durum)
+        try c.encodeIfPresent(medya, forKey: .medya)
+        try c.encodeIfPresent(notlar, forKey: .notlar)
+    }
+}
+
+public struct ExperimentDuzenekler: Codable, Hashable, Sendable {
+    public var siseler: [ExperimentDuzenekItem]
+    public var tupler: [ExperimentDuzenekItem]
+    public var plateler: [ExperimentDuzenekItem]
+    public var petriler: [ExperimentDuzenekItem]
+
+    public var totalCount: Int {
+        siseler.count + tupler.count + plateler.count + petriler.count
+    }
+
+    public var isEmpty: Bool {
+        totalCount == 0
+    }
+
+    public init(
+        siseler: [ExperimentDuzenekItem] = [],
+        tupler: [ExperimentDuzenekItem] = [],
+        plateler: [ExperimentDuzenekItem] = [],
+        petriler: [ExperimentDuzenekItem] = []
+    ) {
+        self.siseler = siseler
+        self.tupler = tupler
+        self.plateler = plateler
+        self.petriler = petriler
+    }
+
+    public enum CodingKeys: String, CodingKey, CaseIterable {
+        case siseler
+        case tupler
+        case plateler
+        case petriler
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.siseler = (try? c.decodeIfPresent([ExperimentDuzenekItem].self, forKey: .siseler)) ?? []
+        self.tupler = (try? c.decodeIfPresent([ExperimentDuzenekItem].self, forKey: .tupler)) ?? []
+        self.plateler = (try? c.decodeIfPresent([ExperimentDuzenekItem].self, forKey: .plateler)) ?? []
+        self.petriler = (try? c.decodeIfPresent([ExperimentDuzenekItem].self, forKey: .petriler)) ?? []
+    }
+}
+
 public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKeysProviding {
     public var id: String
     public var ad: String
@@ -385,6 +562,7 @@ public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKe
     public var sapmalar: [ProtokolSapmasi]
     public var sorumlu: String?
     public var adimlar: [DeneyAdimi]
+    public var duzenekler: ExperimentDuzenekler?
 
     public init(
         id: String = UUID().uuidString,
@@ -399,7 +577,8 @@ public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKe
         ornekKodlari: [String: String]? = nil,
         sapmalar: [ProtokolSapmasi] = [],
         sorumlu: String? = nil,
-        adimlar: [DeneyAdimi] = []
+        adimlar: [DeneyAdimi] = [],
+        duzenekler: ExperimentDuzenekler? = nil
     ) {
         self.id = id
         self.ad = ad
@@ -414,6 +593,7 @@ public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKe
         self.sapmalar = sapmalar
         self.sorumlu = sorumlu
         self.adimlar = adimlar
+        self.duzenekler = duzenekler
     }
 
     /// Deneye özel kod (`ornekKodlari`) yoksa örneğin global kodu geçerlidir.
@@ -437,6 +617,7 @@ public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKe
         case sorumlu
         case responsible
         case adimlar
+        case duzenekler
     }
 
     public static var knownJSONKeys: Set<String> { Set(CodingKeys.allCases.map(\.rawValue)) }
@@ -459,6 +640,7 @@ public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKe
         self.sorumlu = try c.decodeIfPresent(String.self, forKey: .sorumlu)
             ?? c.decodeIfPresent(String.self, forKey: .responsible)
         self.adimlar = try c.decodeIfPresent([DeneyAdimi].self, forKey: .adimlar) ?? []
+        self.duzenekler = try? c.decodeIfPresent(ExperimentDuzenekler.self, forKey: .duzenekler)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -476,6 +658,7 @@ public struct Experiment: Codable, Identifiable, Hashable, Sendable, KnownJSONKe
         try c.encode(sapmalar, forKey: .sapmalar)
         try c.encodeIfPresent(sorumlu, forKey: .sorumlu)
         try c.encode(adimlar, forKey: .adimlar)
+        try c.encodeIfPresent(duzenekler, forKey: .duzenekler)
     }
 }
 
@@ -740,9 +923,9 @@ public struct NotebookEntry: Codable, Identifiable, Hashable, Sendable, KnownJSO
         self.experimentId = experimentId
     }
 
-    /// Masaüstü `undeletable: true` alanını JsonExtras üzerinden okur.
+    /// Acil notlar (`isEmergency`) veya masaüstü `undeletable: true` kayıtları silinemez.
     public var isUndeletable: Bool {
-        JsonExtras.snapshot(JsonExtras.NOTE, id)["undeletable"]?.boolValue == true
+        isEmergency || JsonExtras.snapshot(JsonExtras.NOTE, id)["undeletable"]?.boolValue == true
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -1637,9 +1820,18 @@ public struct SampleMaster: Codable, Identifiable, Hashable, Sendable, KnownJSON
             ?? c.decodeIfPresent(String.self, forKey: .date)
             ?? ""
         self.collector = try c.decodeIfPresent(String.self, forKey: .collector) ?? "Araştırmacı"
-        self.amount = try c.decodeIfPresent(Double.self, forKey: .amount) ?? 0.0
-        self.initialAmount = try c.decodeIfPresent(Double.self, forKey: .initialAmount) ?? 0.0
-        self.currentAmount = try c.decodeIfPresent(Double.self, forKey: .currentAmount) ?? 0.0
+        func decodeDouble(_ key: CodingKeys) -> Double? {
+            if let d = try? c.decodeIfPresent(Double.self, forKey: key) {
+                return d
+            }
+            if let s = try? c.decodeIfPresent(String.self, forKey: key) {
+                return Double(s.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: "."))
+            }
+            return nil
+        }
+        self.amount = decodeDouble(.amount) ?? 0.0
+        self.initialAmount = decodeDouble(.initialAmount) ?? 0.0
+        self.currentAmount = decodeDouble(.currentAmount) ?? 0.0
         self.unit = try c.decodeIfPresent(String.self, forKey: .birim)
             ?? c.decodeIfPresent(String.self, forKey: .unit)
             ?? "unit"

@@ -213,6 +213,14 @@ private struct FormulaTokenizer {
                 return .range(a, b)
             }
         }
+        // Fonksiyon çağrısı (örn. LOG10(1000)) hücre adresi olarak yorumlanmamalıdır
+        var lookahead = pos
+        while lookahead < chars.count && chars[lookahead].isWhitespace {
+            lookahead += 1
+        }
+        if lookahead < chars.count && chars[lookahead] == "(" {
+            return .identifier(raw.uppercased())
+        }
         if let cell = CellAddress.parse(raw) {
             return .cell(cell)
         }
