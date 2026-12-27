@@ -192,8 +192,8 @@ def test_delete_lab_defteri_html_deletes_without_qt_dialog(mock_question, app_mo
 
     p = mock_main_window.projeler["proj_123"]
     p["lab_defteri"] = [
-        {"id": "not-1", "tarih": "2026-11-17 10:00", "icerik": "İlk not"},
-        {"id": "not-2", "tarih": "2026-11-17 11:00", "icerik": "İkinci not"},
+        {"id": "not-1", "tarih": "17.11.2026 10:00:00", "icerik": "İlk not"},
+        {"id": "not-2", "tarih": "17.11.2026 11:00:00", "icerik": "İkinci not"},
     ]
 
     backend.delete_lab_defteri_html("not-1")

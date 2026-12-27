@@ -1,0 +1,21 @@
+# LabMate Güncelleme Paketi
+
+## Sürüm
+0.9.0
+
+## Tarih
+2026-09-23
+
+## Changelog
+- Faz 5: güncelleme motoru v0.9 — staged update (UI reload / Python restart)
+- Kapsam genişletildi: import.py + core + ui + latex + update_manager.py
+- Güvenlik: app0.9.py (bootstrap) ve 0.8.2/ (legacy) koruma altına alındı
+
+## Dosyalar
+import.py
+core
+ui
+latex
+update_manager.py
+
+## HASH:sha256:BurayaSha256HashGelecek
