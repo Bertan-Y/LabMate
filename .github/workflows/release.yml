@@ -105,10 +105,11 @@ jobs:
         working-directory: desktop
         shell: pwsh
         run: |
-          pyinstaller --clean --noconfirm packaging\windows\labmate_windows.spec
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::error::PyInstaller Windows build failed (exit code $LASTEXITCODE)"
-            exit $LASTEXITCODE
+          pyinstaller --clean --noconfirm packaging\windows\labmate_windows.spec 2>&1 | Tee-Object -FilePath pyinstaller_win.log
+          $pyiCode = $LASTEXITCODE
+          if ($pyiCode -ne 0) {
+            Get-Content pyinstaller_win.log -Tail 10 | ForEach-Object { Write-Host "::error::$_" }
+            exit $pyiCode
           }
           Compress-Archive -Path dist\LabMate -DestinationPath LabMate-Windows-x64.zip -Force
 

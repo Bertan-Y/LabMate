@@ -28,16 +28,10 @@
 # ============================================================
 
 import os
-from PyInstaller.utils.hooks import collect_all
+from PyInstaller.utils.hooks import collect_submodules
 
 # Spec: desktop/packaging/windows/ altındadır → desktop kökü = iki üst dizin.
 ROOT = os.path.abspath(os.path.join(SPECPATH, '..', '..'))
-
-# PyQtWebEngine icin tum DLL, veri ve import'lari topla
-qe_datas, qe_binaries, qe_hiddenimports = collect_all('PyQt5.QtWebEngineWidgets')
-qe2_datas, qe2_binaries, qe2_hiddenimports = collect_all('PyQt5.QtWebEngine')
-qwch_datas, qwch_binaries, qwch_hiddenimports = collect_all('PyQt5.QtWebChannel')
-qnet_datas, qnet_binaries, qnet_hiddenimports = collect_all('PyQt5.QtNetwork')
 
 a = Analysis(
     [os.path.join(ROOT, 'app0.9.py')],
@@ -62,7 +56,7 @@ a = Analysis(
         # analysis zaten bu modülü yakalar (PYZ'de); dosya ayrıca diske de
         # kopyalanır — diskten versiyon/tarama erişimi için güvenli olsun diye.
         (os.path.join(ROOT, 'import.py'), '.'),
-    ] + qe_datas + qe2_datas + qwch_datas + qnet_datas,
+    ],
     hiddenimports=[
         # Yerel modüller (kök)
         'latex_editor', 'zotero_connector', 'git_manager',
@@ -71,6 +65,8 @@ a = Analysis(
         'update_manager', 'mali_core', 'zero_trust', 'export_tools', 'share',
         # v0.9: kök yeni modüller
         'search_matcher', 'solution_calc', 'planner_logic', 'qr_procedure_share',
+        'qrcode', 'PIL', 'PIL.Image', 'importlib', 'import',
+        *collect_submodules('core'),
         # core paketi (dinamik import + frozen bundle) — v0.9 gerçek yapısı
         'core', 'core.theme', 'core.dialogs_common', 'core.drive', 'core.sync',
         'core.audio', 'core.monitor', 'core.revisions', 'core.backend_web',
@@ -108,9 +104,10 @@ a = Analysis(
         # psutil
         'psutil', 'psutil._pswindows',
         # Misc
-        'pkg_resources.py2_warn', 'charset_normalizer',
+        'charset_normalizer',
         'dateutil', 'dateutil.parser',
-    ] + qe_hiddenimports + qe2_hiddenimports + qwch_hiddenimports + qnet_hiddenimports,
+        'httpx', 'defusedxml', 'pypdf',
+    ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
