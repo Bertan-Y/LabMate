@@ -40,7 +40,7 @@
 | **macOS** | Python 3.11+, PyQt5 + QtWebEngine, Keychain, Rust crates | Full Desktop feature parity with native macOS Keychain secret storage | PyInstaller `.app` bundle (`LabMate.icns`) |
 | **Windows** | Python 3.11+, PyQt5 + QtWebEngine, Credential Locker | Full Desktop feature parity with Windows Credential Locker | PyInstaller + Inno Setup installer (`LabMateSetup.iss`) |
 | **Android** | Kotlin, Jetpack Compose (M3), Room, CameraX, Vosk, C++ NDK | Mobile ELN, SOP checklists, hands-free camera/voice workflows, QR/barcode scan, OCR, C++ NDK security core, OAuth2 REST Drive sync | Gradle APK / AAB (`minSdk 26`, `targetSdk 34`) |
-| **iOS** | Swift 6, SwiftUI, WidgetKit, SwiftPM, C++ Native Core | Native iOS 17+ app & WidgetKit extension, C ABI security core, Face ID / Keychain, OAuth2 callback (`labmate://oauth`) | XcodeGen (`project.yml`) & Swift Package Manager |
+| **iOS** | Swift 6, SwiftUI, WidgetKit, SwiftPM, C++ Native Core | **Full Native Swift 6 / SwiftUI (Phases 1–6):** 56 Swift files (~25.7k LOC), ELN/SOP/Microplate/Petri/Calc/Writer/Voice, 5 WidgetKit widgets, C ABI security core, Face ID / Keychain, OAuth2 PKCE Drive sync (`labmate://oauth`) | XcodeGen (`project.yml`) & Swift Package Manager |
 
 ---
 
@@ -275,14 +275,43 @@ swift test
 
 Pre-built packages for **Linux** (`.tar.gz`), **macOS** (`.app.zip`), **Windows** (`.zip` & Inno Setup `.exe`), **Android** (`.apk`), and **iOS Simulator** (`.app.zip`) are built automatically via GitHub Actions ([`release.yml`](.github/workflows/release.yml)):
 
-- **Official Releases:** Download ready-to-run binaries from the **[GitHub Releases](https://github.com/Bertan-Y/LabMate/releases)** page.
+- **Latest Release (`v0.10`):** Download ready-to-run binaries from **[GitHub Releases — v0.10](https://github.com/Bertan-Y/LabMate/releases/tag/v0.10)** (all releases: [GitHub Releases](https://github.com/Bertan-Y/LabMate/releases)).
 - **Manual / On-Demand Builds:** Trigger **Actions → Multi-Platform Release & Packaging → Run workflow** to generate downloadable artifacts without creating a tag.
 - **Publish a New Release (Maintainers):**
   ```bash
-  git tag v0.9.0
-  git push origin v0.9.0
+  git tag -a v0.10 -m "LabMate v0.10"
+  git push origin v0.10
   ```
   Pushing any `v*` tag automatically builds all 5 platforms in parallel and attaches the packages to a new GitHub Release with generated release notes.
+
+> [!IMPORTANT]
+> **Zero-Secret & Offline-First Release Packages**  
+> All pre-built packages published under GitHub Releases (`v0.10`) are compiled with **zero embedded secrets** for security and privacy. They work **100% offline out of the box** — no account, API key, or internet connection is required for local ELN, SOP, Inventory, LaTeX, calculators, or local backups.
+>
+> **Want online Google Drive backup & cross-device sync?** Create your own free Google Drive API credentials in 4 steps below:
+
+#### Step-by-Step: Creating Your Own Google Drive API Credentials (Free)
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and create a new project (e.g., `LabMate`).
+2. Go to **APIs & Services → Library**, search for **Google Drive API**, and click **Enable**.
+3. Go to **APIs & Services → OAuth consent screen → External**, complete the app name/email fields, and add your own Gmail address under **Test users**.
+4. Go to **APIs & Services → Credentials → Create Credentials → OAuth client ID**:
+   - **Desktop (Windows / macOS / Linux):** Select **Desktop app** → Download the JSON file → rename it to `credentials.json`.
+   - **Android:** Select **Android** (Package name: `com.labmate.app` + your SHA-1 fingerprint from `./gradlew signingReport`).
+   - **iOS:** Select **iOS** (Bundle ID: `com.labmate.app`).
+
+#### Where to Place `credentials.json` / Client ID (By Platform)
+
+| Platform / Package | Exact Location |
+|---|---|
+| **Windows (`.exe` installer)** | Next to `LabMate.exe` (default: `%LOCALAPPDATA%\Programs\LabMate\credentials.json`) |
+| **Windows (Portable `.zip`)** | Next to `LabMate.exe` in the extracted folder (`LabMate\credentials.json`) |
+| **Linux (`.tar.gz`)** | Next to `LabMate` in the extracted folder (`LabMate/credentials.json`) |
+| **macOS (`.app`)** | `LabMate.app/Contents/MacOS/credentials.json` (or in the same folder as `LabMate.app`) |
+| **Android (Source Build)** | `mobile/android/local.properties` → `labmate.oauth.clientId=YOUR_CLIENT_ID` |
+| **iOS** | In-app **Settings → Google Drive OAuth Client ID** (stored securely in device Keychain) |
+
+> **Security Note:** On your first Google Drive sign-in, LabMate automatically creates `token.json` locally (with `0o600` permissions on POSIX). **Never share `credentials.json` or `token.json` with anyone or upload them to public repositories.**
 
 ---
 

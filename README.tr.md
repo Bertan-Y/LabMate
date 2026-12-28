@@ -40,7 +40,7 @@
 | **macOS** | Python 3.11+, PyQt5 + QtWebEngine, Keychain, Rust crate'leri | Yerel macOS Keychain gizli anahtar saklama ile tam masaüstü özellik paritesi | PyInstaller `.app` paketi (`LabMate.icns`) |
 | **Windows** | Python 3.11+, PyQt5 + QtWebEngine, Credential Locker | Windows Credential Locker desteği ile tam masaüstü özellik paritesi | PyInstaller + Inno Setup kurulum sihirbazı (`LabMateSetup.iss`) |
 | **Android** | Kotlin, Jetpack Compose (M3), Room, CameraX, Vosk, C++ NDK | Mobil ELN, SOP kontrol listeleri, eller serbest kamera/ses akışı, QR/barkod tarama, OCR, C++ NDK güvenlik çekirdeği, OAuth2 REST Drive senkronizasyonu | Gradle APK / AAB (`minSdk 26`, `targetSdk 34`) |
-| **iOS** | Swift 6, SwiftUI, WidgetKit, SwiftPM, C++ Native Core | Yerel iOS 17+ uygulaması ve WidgetKit uzantısı, C ABI güvenlik çekirdeği, Face ID / Keychain, OAuth2 geri çağrı (`labmate://oauth`) | XcodeGen (`project.yml`) ve Swift Package Manager |
+| **iOS** | Swift 6, SwiftUI, WidgetKit, SwiftPM, C++ Native Core | **Tam Yerel Swift 6 / SwiftUI (Faz 1–6):** 56 Swift dosyası (~25.7k satır), ELN/SOP/Microplate/Petri/Calc/Writer/Sesli Asistan, 5 WidgetKit widget'ı, C ABI güvenlik çekirdeği, Face ID / Keychain, OAuth2 PKCE Drive senkronizasyonu (`labmate://oauth`) | XcodeGen (`project.yml`) ve Swift Package Manager |
 
 ---
 
@@ -275,14 +275,43 @@ swift test
 
 **Linux** (`.tar.gz`), **macOS** (`.app.zip`), **Windows** (`.zip` ve Inno Setup `.exe`), **Android** (`.apk`) ve **iOS Simulator** (`.app.zip`) için hazır paketler GitHub Actions ([`release.yml`](.github/workflows/release.yml)) tarafından otomatik olarak derlenir:
 
-- **Resmi Sürümler:** Hazır paketleri **[GitHub Releases](https://github.com/Bertan-Y/LabMate/releases)** sayfasından doğrudan indirebilirsiniz.
+- **En Güncel Sürüm (`v0.10`):** Hazır paketleri **[GitHub Releases — v0.10](https://github.com/Bertan-Y/LabMate/releases/tag/v0.10)** sayfasından doğrudan indirebilirsiniz (tüm sürümler: [GitHub Releases](https://github.com/Bertan-Y/LabMate/releases)).
 - **Tek Tıkla Manuel Paketleme:** GitHub'da **Actions → Multi-Platform Release & Packaging → Run workflow** düğmesiyle etiket atmadan da tüm platformlar için indirilebilir artifact üretebilirsiniz.
 - **Yeni Sürüm Yayınlama (Bakımcılar):**
   ```bash
-  git tag v0.9.0
-  git push origin v0.9.0
+  git tag -a v0.10 -m "LabMate v0.10"
+  git push origin v0.10
   ```
   `v*` biçiminde bir etiket gönderildiğinde 5 platform paralel olarak derlenir ve oluşan tüm paketler otomatik sürüm notlarıyla yeni bir GitHub Release'e eklenir.
+
+> [!IMPORTANT]
+> **Sıfır-Sır (Zero-Secret) ve Doğrudan Çevrimdışı Çalışan Paketler**  
+> GitHub Releases (`v0.10`) üzerinden indirilen tüm paketler güvenlik ve gizlilik nedeniyle **sıfır-sır (zero-secret)** olarak derlenmiştir. Herhangi bir hesap, API anahtarı veya internet bağlantısı gerektirmeden **doğrudan çevrimdışı (offline)** olarak çalışır (yerel ELN, SOP, Envanter, LaTeX, hesaplayıcılar ve yerel yedekleme).
+>
+> **Online Google Drive yedekleme ve cihazlar arası senkronizasyon** kullanmak isterseniz, kendi ücretsiz Google Cloud hesabınızdan aşağıdaki 4 adımda kendi Drive API anahtarınızı oluşturabilirsiniz:
+
+#### Adım Adım: Kendi Google Drive API Anahtarınızı Oluşturma (Ücretsiz)
+
+1. [Google Cloud Console](https://console.cloud.google.com/) adresine girin ve yeni bir proje oluşturun (`LabMate`).
+2. **APIs & Services → Library** bölümüne gidin, **Google Drive API** servisini arayıp **Enable (Etkinleştir)** deyin.
+3. **APIs & Services → OAuth consent screen → External** seçeneğini yapılandırın ve **Test users** listesine kendi Gmail adresinizi ekleyin.
+4. **APIs & Services → Credentials → Create Credentials → OAuth client ID** yolunu izleyin:
+   - **Masaüstü (Windows / macOS / Linux):** **Desktop app** seçin → JSON dosyasını indirin → adını `credentials.json` yapın.
+   - **Android:** **Android** seçin (Paket adı: `com.labmate.app` + `./gradlew signingReport` ile elde edilen SHA-1 parmak izi).
+   - **iOS:** **iOS** seçin (Bundle ID: `com.labmate.app`).
+
+#### Dosyayı / Client ID'yi Nereye Koymalısınız? (Platform Bazlı)
+
+| Platform / Paket | Tam Konum |
+|---|---|
+| **Windows (`.exe` kurulum)** | `LabMate.exe` dosyasının yanına (varsayılan: `%LOCALAPPDATA%\Programs\LabMate\credentials.json`) |
+| **Windows (Portable `.zip`)** | Çıkarılan klasörde `LabMate.exe` yanına (`LabMate\credentials.json`) |
+| **Linux (`.tar.gz`)** | Çıkarılan klasörde `LabMate` yanına (`LabMate/credentials.json`) |
+| **macOS (`.app`)** | `LabMate.app/Contents/MacOS/credentials.json` (veya `LabMate.app`'in bulunduğu dizine) |
+| **Android (Kaynaktan Derleme)** | `mobile/android/local.properties` → `labmate.oauth.clientId=CLIENT_ID_DEGERINIZ` |
+| **iOS** | Uygulama içi **Ayarlar → Google Drive OAuth Client ID** (cihaz Keychain'inde güvenle saklanır) |
+
+> **Güvenlik Notu:** İlk Google Drive girişinizde `token.json` dosyası cihazınızda otomatik olarak (POSIX'te `0o600` izinle) oluşturulur. **`credentials.json` ve `token.json` dosyalarını kesinlikle kimseyle paylaşmayın ve herkese açık depolara yüklemeyin.**
 
 ---
 
