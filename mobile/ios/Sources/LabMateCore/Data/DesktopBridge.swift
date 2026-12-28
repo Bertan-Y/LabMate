@@ -334,20 +334,54 @@ public enum DesktopBridge {
             }
 
             // Bağlı düzenekleri masaüstü duzenekler yapısına yansıt
+            let existingDuzObj = o["duzenekler"]?.objectValue
+            let existingDuzIsEmpty: Bool = {
+                guard let d = existingDuzObj else { return true }
+                let s = d["siseler"]?.arrayValue?.count ?? 0
+                let t = d["tupler"]?.arrayValue?.count ?? 0
+                let p = d["plateler"]?.arrayValue?.count ?? 0
+                let pe = d["petriler"]?.arrayValue?.count ?? 0
+                return (s + t + p + pe) == 0
+            }()
+
             if let setupIds = o["setup_ids"]?.arrayValue, !setupIds.isEmpty,
-               o["duzenekler"] == nil, let dosyalarArr = dosyalarArr {
+               existingDuzIsEmpty, let dosyalarArr = dosyalarArr {
                 let sidSet = Set(setupIds.compactMap { $0.stringValue })
                 var siseler: [JSONValue] = []
                 var tupler: [JSONValue] = []
                 var plateler: [JSONValue] = []
                 var petriler: [JSONValue] = []
 
+                func makeSetupItem(id: String, ad: String, format: Int? = nil, source: [String: JSONValue]) -> JSONValue {
+                    var item: [String: JSONValue] = [
+                        "id": .string(id),
+                        "ad": .string(ad)
+                    ]
+                    if let format = format {
+                        item["format"] = .number(Double(format))
+                    } else if let fmtVal = source["format"] {
+                        item["format"] = fmtVal
+                    }
+                    if let layers = source["layers"] {
+                        item["layers"] = layers
+                    }
+                    if let wells = source["wells"] {
+                        item["wells"] = wells
+                    }
+                    return .object(item)
+                }
+
                 for fEl in dosyalarArr {
                     guard case .object(let fo) = fEl,
                           let fid = fo["id"]?.stringValue,
                           sidSet.contains(fid) else { continue }
                     let container = fo["experiment_setup"]?.objectValue
-                    let containerType = container?["setup_type"]?.stringValue
+                    let containerType = container?["setup_type"]?.stringValue ?? ""
+                    let containerName = container?["name"]?.stringValue
+                        ?? container?["ad"]?.stringValue
+                        ?? fo["name"]?.stringValue
+                        ?? ""
+
                     if containerType == "PETRI" {
                         let dishes = container?["petri_setup"]?.objectValue?["petri_dishes"]?.arrayValue
                             ?? container?["petris"]?.arrayValue
@@ -357,28 +391,43 @@ public enum DesktopBridge {
                         for sEl in setups {
                             guard case .object(let so) = sEl else { continue }
                             let stype = so["setup_type"]?.stringValue ?? ""
-                            let sad = so["name"]?.stringValue ?? fo["name"]?.stringValue ?? ""
-                            if stype.hasPrefix("PLATE_") {
-                                let format = Int(stype.dropFirst("PLATE_".count)) ?? 96
-                                plateler.append(.object([
-                                    "id": .string(so["id"]?.stringValue ?? fid),
-                                    "ad": .string(sad),
-                                    "format": .number(Double(format))
-                                ]))
-                            } else if stype == "TUBE" {
-                                tupler.append(.object([
-                                    "id": .string(sad.isEmpty ? fid : sad)
-                                ]))
+                            let sad = so["name"]?.stringValue
+                                ?? so["ad"]?.stringValue
+                                ?? fo["name"]?.stringValue
+                                ?? ""
+                            let sid = so["id"]?.stringValue ?? fid
+                            if stype == "MICROPLATE" || stype.hasPrefix("PLATE_") {
+                                let format: Int = {
+                                    if stype.hasPrefix("PLATE_") {
+                                        return Int(stype.dropFirst("PLATE_".count)) ?? 96
+                                    }
+                                    return so["format"]?.intValue ?? 96
+                                }()
+                                plateler.append(makeSetupItem(id: sid, ad: sad, format: format, source: so))
+                            } else if stype == "TUBE" || stype == "TUBERACK" {
+                                tupler.append(makeSetupItem(id: sid, ad: sad, source: so))
                             } else if stype == "PETRI" {
                                 let dishes = so["petri_setup"]?.objectValue?["petri_dishes"]?.arrayValue
                                     ?? so["petris"]?.arrayValue
                                 if let dishes = dishes { petriler.append(contentsOf: dishes) }
                             } else {
-                                siseler.append(.object([
-                                    "id": .string(so["id"]?.stringValue ?? fid),
-                                    "ad": .string(sad)
-                                ]))
+                                siseler.append(makeSetupItem(id: sid, ad: sad, source: so))
                             }
+                        }
+                    } else if let container = container, !containerType.isEmpty {
+                        let cid = container["id"]?.stringValue ?? fid
+                        if containerType == "MICROPLATE" || containerType.hasPrefix("PLATE_") {
+                            let format: Int = {
+                                if containerType.hasPrefix("PLATE_") {
+                                    return Int(containerType.dropFirst("PLATE_".count)) ?? 96
+                                }
+                                return container["format"]?.intValue ?? 96
+                            }()
+                            plateler.append(makeSetupItem(id: cid, ad: containerName, format: format, source: container))
+                        } else if containerType == "TUBERACK" || containerType == "TUBE" {
+                            tupler.append(makeSetupItem(id: cid, ad: containerName, source: container))
+                        } else if containerType == "BOTTLE" {
+                            siseler.append(makeSetupItem(id: cid, ad: containerName, source: container))
                         }
                     }
                 }

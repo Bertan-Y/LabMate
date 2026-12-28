@@ -14,6 +14,7 @@ from core.theme import get_style
 from core import theme as _theme
 from core.lab_widgets import LabTubeWidget, LabBottleWidget, MicroplateWidget
 from core.petri_panel import PetriSetupPanel
+from core.duzenek_helper import normalize_duzenekler
 from core.dialogs_project import (
     NotEkleDialog, ProsedurDialog, ErtelemeDialog, HesapSihirbaziDialog,
     ProsedurQrPaylasDialog, ProsedurQrIcerAktarDialog,
@@ -487,7 +488,8 @@ class DeneyDetayPanel(QWidget):
         lay = QVBoxLayout(self.tab_siseler); lay.setContentsMargins(16,16,16,16)
         scroll = QScrollArea(); scroll.setWidgetResizable(True); cont = QWidget()
         hl = QHBoxLayout(cont)
-        siseler_data = self.deney.get("duzenekler", {}).get("siseler", [])
+        dosyalar = self.proje.get("dosyalar") if isinstance(self.proje, dict) else None
+        siseler_data = normalize_duzenekler(self.deney, dosyalar)["siseler"]
         if not siseler_data:
             hl.addWidget(make_label("Bu deneyde şişe bulunmuyor.", size=12, color=t["text3"]))
         else:
@@ -510,7 +512,8 @@ class DeneyDetayPanel(QWidget):
         lay = QVBoxLayout(self.tab_tupler); lay.setContentsMargins(16,16,16,16)
         scroll = QScrollArea(); scroll.setWidgetResizable(True); cont = QWidget()
         hl = QHBoxLayout(cont)
-        tupler_data = self.deney.get("duzenekler", {}).get("tupler", [])
+        dosyalar = self.proje.get("dosyalar") if isinstance(self.proje, dict) else None
+        tupler_data = normalize_duzenekler(self.deney, dosyalar)["tupler"]
         if not tupler_data:
             hl.addWidget(make_label("Bu deneyde tüp bulunmuyor.", size=12, color=t["text3"]))
         else:
@@ -533,7 +536,8 @@ class DeneyDetayPanel(QWidget):
         lay = QVBoxLayout(self.tab_plate); lay.setContentsMargins(16,16,16,16)
         scroll = QScrollArea(); scroll.setWidgetResizable(True); cont = QWidget()
         hl = QHBoxLayout(cont)
-        plate_data = self.deney.get("duzenekler", {}).get("plateler", [])
+        dosyalar = self.proje.get("dosyalar") if isinstance(self.proje, dict) else None
+        plate_data = normalize_duzenekler(self.deney, dosyalar)["plateler"]
         if not plate_data:
             hl.addWidget(make_label("Bu deneyde plate bulunmuyor.", size=12, color=t["text3"]))
         else:

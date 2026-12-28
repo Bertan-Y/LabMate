@@ -95,15 +95,70 @@
                     <!-- Tab: Düzenekler -->
                     <div id="deney-tab-duzenek" class="hidden flex flex-col gap-4">
                         <!-- Inner Tabs for Düzenekler -->
-                        <div class="flex border-b border-[#1e2d4a] mb-2 gap-4">
-                            <button onclick="switchDuzenekTab('siseler')" id="duz-btn-siseler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#4fdbc8] border-b-2 border-[#4fdbc8]">Şişeler <span id="duz-sayi-siseler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
-                            <button onclick="switchDuzenekTab('tupler')" id="duz-btn-tupler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Tüpler <span id="duz-sayi-tupler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
-                            <button onclick="switchDuzenekTab('plateler')" id="duz-btn-plateler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Plateler <span id="duz-sayi-plateler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#1e2d4a] mb-1 pb-1">
+                            <div class="flex flex-wrap gap-2 sm:gap-4">
+                                <button type="button" onclick="switchDuzenekTab('siseler')" id="duz-btn-siseler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#4fdbc8] border-b-2 border-[#4fdbc8]">Şişeler <span id="duz-sayi-siseler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
+                                <button type="button" onclick="switchDuzenekTab('tupler')" id="duz-btn-tupler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Tüpler <span id="duz-sayi-tupler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
+                                <button type="button" onclick="switchDuzenekTab('plateler')" id="duz-btn-plateler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Plateler <span id="duz-sayi-plateler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
+                                <button type="button" onclick="switchDuzenekTab('petriler')" id="duz-btn-petriler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Petriler <span id="duz-sayi-petriler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
+                            </div>
+                            <button type="button" id="duz-ekle-ac-btn" onclick="toggleDuzenekForm(true)" class="px-3 py-1 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
+                                + Düzenek Ekle
+                            </button>
+                        </div>
+
+                        <!-- Inline Form: Düzenek Ekle -->
+                        <div id="duz-ekle-form" class="hidden glass-panel p-4 rounded cyber-border border border-[#1e2d4a] bg-[#111a30]/70">
+                            <div class="grid grid-cols-12 gap-3 items-end">
+                                <div class="col-span-12 sm:col-span-3">
+                                    <label for="duz-form-tip" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Tip</label>
+                                    <select id="duz-form-tip" onchange="onDuzenekFormTipChange()" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                                        <option value="siseler">Şişe</option>
+                                        <option value="tupler">Tüp</option>
+                                        <option value="plateler">Plate</option>
+                                        <option value="petriler">Petri</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-12 sm:col-span-5">
+                                    <label for="duz-form-ad" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Ad</label>
+                                    <input type="text" id="duz-form-ad" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]" placeholder="Örn: LB Agar #1">
+                                </div>
+                                <div id="duz-form-plate-alan" class="hidden col-span-12 sm:col-span-4">
+                                    <label for="duz-form-format" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Format</label>
+                                    <select id="duz-form-format" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
+                                        <option value="6">6-well</option>
+                                        <option value="12">12-well</option>
+                                        <option value="24">24-well</option>
+                                        <option value="48">48-well</option>
+                                        <option value="96" selected>96-well</option>
+                                        <option value="384">384-well</option>
+                                    </select>
+                                </div>
+                                <div id="duz-form-petri-alan" class="hidden col-span-12 sm:col-span-4 flex gap-2">
+                                    <div class="flex-1 min-w-0">
+                                        <label for="duz-form-medya" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Medya (ops.)</label>
+                                        <input type="text" id="duz-form-medya" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-2.5 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]" placeholder="LB Agar">
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <label for="duz-form-durum" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Durum (ops.)</label>
+                                        <input type="text" id="duz-form-durum" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-2.5 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]" placeholder="İnkübasyonda">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-2 mt-3">
+                                <button type="button" onclick="toggleDuzenekForm(false)" class="px-3 py-1.5 bg-transparent border border-[#1e2d4a] text-[#b0b8d0] rounded hover:border-[#6b7394] hover:text-[#e2e8f8] transition-colors text-xs font-bold">
+                                    İptal
+                                </button>
+                                <button type="button" onclick="saveDuzenekFromDetail()" class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] rounded hover:bg-[#3bc2af] shadow-[0_0_10px_rgba(79,219,200,0.25)] transition-colors text-xs font-bold">
+                                    Kaydet
+                                </button>
+                            </div>
                         </div>
                         
-                        <div id="duz-tab-siseler" class="flex flex-wrap gap-4 empty:before:content-['Bu_deneyde_şişe_bulunmuyor.'] empty:before:text-[#6b7394] empty:before:text-sm"></div>
-                        <div id="duz-tab-tupler" class="hidden flex flex-wrap gap-4 empty:before:content-['Bu_deneyde_tüp_bulunmuyor.'] empty:before:text-[#6b7394] empty:before:text-sm"></div>
-                        <div id="duz-tab-plateler" class="hidden flex flex-wrap gap-4 empty:before:content-['Bu_deneyde_plate_bulunmuyor.'] empty:before:text-[#6b7394] empty:before:text-sm"></div>
+                        <div id="duz-tab-siseler" class="flex flex-wrap gap-4"></div>
+                        <div id="duz-tab-tupler" class="hidden flex flex-wrap gap-4"></div>
+                        <div id="duz-tab-plateler" class="hidden flex flex-wrap gap-4"></div>
+                        <div id="duz-tab-petriler" class="hidden flex flex-wrap gap-4"></div>
                     </div>
 
                     <!-- Tab: Prosedürler -->

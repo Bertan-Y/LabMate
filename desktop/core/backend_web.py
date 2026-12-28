@@ -41,6 +41,7 @@ from core.planner_share import (
     deney_bul, gorev_durum_etiketi, gorev_durum_kodu, gorev_durum_renk, gorev_tarihi,
 )
 from core.lab_defteri_tarih import lab_defteri_sirala_ve_duzelt, normalize_lab_tarih
+from core.duzenek_helper import normalize_duzenekler
 from core.ai import (
     EphemeralMCPServer,
     KeyVault,
@@ -1561,7 +1562,11 @@ class WebBackend(QObject, ShareMixin):
                 "envanter": gorunur_envanter,
                 "prosedurler": self._normalize_prosedurler(p),
                 "lab_defteri": p.get("lab_defteri", []),
-                "deneyler": p.get("deneyler") or p.get("experiments") or [],
+                "deneyler": [
+                    {**d, "duzenekler": normalize_duzenekler(d, project_files)}
+                    if isinstance(d, dict) else d
+                    for d in (p.get("deneyler") or p.get("experiments") or [])
+                ],
                 "ornekler": p.get("ornekler", []),
                 "todo_list": p.get("todo_list", []),
             }
@@ -3659,7 +3664,9 @@ class WebBackend(QObject, ShareMixin):
                         merged[key] = data[key]
                 # Alt koleksiyonlar: formda geliyorsa kullan, gelmiyorsa existing'i tasi
                 if "duzenekler" in data:
-                    merged["duzenekler"] = data["duzenekler"]
+                    eski_duz = existing.get("duzenekler") if isinstance(existing.get("duzenekler"), dict) else {}
+                    yeni_duz = data["duzenekler"] if isinstance(data["duzenekler"], dict) else {}
+                    merged["duzenekler"] = {**eski_duz, **yeni_duz}
                 if "bagli_ornekler" in data:
                     merged["bagli_ornekler"] = data["bagli_ornekler"]
                 if "sapmalar" in data:
@@ -3675,7 +3682,7 @@ class WebBackend(QObject, ShareMixin):
                 merged["id"] = data["id"]
                 deneyler[found_idx] = merged
             else:
-                if "duzenekler" not in data: data["duzenekler"] = {"siseler": [], "tupler": [], "plateler": []}
+                if "duzenekler" not in data: data["duzenekler"] = {"siseler": [], "tupler": [], "plateler": [], "petriler": []}
                 if "bagli_ornekler" not in data: data["bagli_ornekler"] = []
                 data.setdefault("sapmalar", [])
                 deneyler.append(data)

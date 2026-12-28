@@ -7,6 +7,7 @@ import LabMateCore
 public enum ExperimentDetailSubTab: String, CaseIterable, Identifiable, Sendable {
     case genel = "Genel"
     case adimlar = "Adımlar"
+    case duzenekler = "Düzenekler"
     case sapmalar = "Sapmalar"
     case baglantilar = "Bağlantılar"
 
@@ -16,6 +17,7 @@ public enum ExperimentDetailSubTab: String, CaseIterable, Identifiable, Sendable
         switch self {
         case .genel: return "info.circle"
         case .adimlar: return "list.number"
+        case .duzenekler: return "flask"
         case .sapmalar: return "exclamationmark.triangle"
         case .baglantilar: return "link"
         }
@@ -40,6 +42,7 @@ public struct ExperimentDetailScreen: View {
 
     @State private var selectedTab: ExperimentDetailSubTab = .genel
     @State private var showAddStepSheet = false
+    @State private var showAddDuzenekSheet = false
     @State private var showAddDeviationSheet = false
     @State private var showLinkSampleSheet = false
     @State private var showLinkProcedureSheet = false
@@ -93,6 +96,14 @@ public struct ExperimentDetailScreen: View {
                         Task {
                             await experimentVM.addStep(metin: metin, kaynak: kaynak)
                             await viewModel.loadAll()
+                        }
+                    }
+                }
+                .sheet(isPresented: $showAddDuzenekSheet) {
+                    AddDuzenekSheet(experiment: experiment) { updated in
+                        Task {
+                            await viewModel.updateExperiment(projectId: projectId, experiment: updated)
+                            await experimentVM.refreshSelectedExperiment()
                         }
                     }
                 }
@@ -309,6 +320,8 @@ public struct ExperimentDetailScreen: View {
             genelTab(experiment: experiment)
         case .adimlar:
             adimlarTab(experiment: experiment)
+        case .duzenekler:
+            duzeneklerTab(experiment: experiment)
         case .sapmalar:
             sapmalarTab(experiment: experiment)
         case .baglantilar:
@@ -408,6 +421,7 @@ public struct ExperimentDetailScreen: View {
                 // Özet sayılar
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                     summaryBox("Adımlar", value: "\(experimentVM.steps.count)", icon: "list.number", tint: colors.accent)
+                    summaryBox("Düzenekler", value: "\(experiment.duzenekler?.totalCount ?? 0)", icon: "flask", tint: colors.accent)
                     summaryBox("Sapmalar", value: "\(experimentVM.deviations.count)", icon: "exclamationmark.triangle", tint: colors.warning)
                     summaryBox("Örnekler", value: "\(experiment.sampleIds.count)", icon: "testtube.2", tint: colors.secondary)
                     summaryBox("Prosedürler", value: "\(experiment.procedureIds.count)", icon: "list.bullet.clipboard", tint: colors.ok)
@@ -612,7 +626,315 @@ public struct ExperimentDetailScreen: View {
         .scrollContentBackground(.hidden)
     }
 
-    // MARK: 3. Protokol Sapmaları
+    // MARK: 3. Düzenekler
+
+    private func duzeneklerTab(experiment: Experiment) -> some View {
+        let duz = experiment.duzenekler ?? ExperimentDuzenekler()
+
+        return List {
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    Button {
+                        showAddDuzenekSheet = true
+                    } label: {
+                        Label("Düzenek Ekle", systemImage: "plus.circle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(colors.onPrimary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(colors.accent)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+
+                    HStack(spacing: 8) {
+                        NavigationLink {
+                            MicroplateScreen()
+                        } label: {
+                            Label("Microplate", systemImage: "square.grid.3x3")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(colors.accent)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(colors.background2)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(colors.border, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+
+                        NavigationLink {
+                            PetriTrackerScreen(viewModel: viewModel)
+                        } label: {
+                            Label("Petri Takip", systemImage: "circle.circle")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(colors.accent)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 9)
+                                .background(colors.background2)
+                                .clipShape(RoundedRectangle(cornerRadius: 12))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(colors.border, lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 8, trailing: 16))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+            }
+
+            if duz.isEmpty {
+                Section {
+                    VStack(spacing: 10) {
+                        Image(systemName: "flask")
+                            .font(.system(size: 34))
+                            .foregroundStyle(colors.text3)
+                        Text("Henüz düzenek eklenmemiş")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(colors.text)
+                        Text("Şişe, tüp, microplate veya petri ekleyerek deney düzeneğini takip edebilirsiniz.")
+                            .font(.caption)
+                            .foregroundStyle(colors.text2)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 12)
+                        Button {
+                            showAddDuzenekSheet = true
+                        } label: {
+                            Label("Düzenek Ekle", systemImage: "plus.circle.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(colors.accent)
+                        }
+                        .padding(.top, 2)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 32)
+                    .background(colors.background2)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+            } else {
+                duzenekSection(
+                    title: "Şişeler",
+                    icon: "flask",
+                    kind: .sise,
+                    items: duz.siseler,
+                    experiment: experiment
+                )
+                duzenekSection(
+                    title: "Tüpler",
+                    icon: "testtube.2",
+                    kind: .tup,
+                    items: duz.tupler,
+                    experiment: experiment
+                )
+                duzenekSection(
+                    title: "Plateler",
+                    icon: "square.grid.3x3",
+                    kind: .plate,
+                    items: duz.plateler,
+                    experiment: experiment
+                )
+                duzenekSection(
+                    title: "Petriler",
+                    icon: "circle.circle",
+                    kind: .petri,
+                    items: duz.petriler,
+                    experiment: experiment
+                )
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+
+    @ViewBuilder
+    private func duzenekSection(
+        title: String,
+        icon: String,
+        kind: DuzenekKind,
+        items: [ExperimentDuzenekItem],
+        experiment: Experiment
+    ) -> some View {
+        Section {
+            if items.isEmpty {
+                Text("Bu kategoride kayıtlı düzenek yok.")
+                    .font(.caption)
+                    .foregroundStyle(colors.text3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(colors.background2)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } else {
+                ForEach(items) { item in
+                    duzenekItemCard(item: item, icon: icon, kind: kind)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                deleteDuzenek(id: item.id, kind: kind, experiment: experiment)
+                            } label: {
+                                Label("Sil", systemImage: "trash")
+                            }
+                        }
+                }
+            }
+        } header: {
+            HStack(spacing: 6) {
+                Image(systemName: icon)
+                    .font(.caption)
+                    .foregroundStyle(colors.accent)
+                Text("\(title) (\(items.count))")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(colors.text)
+                Spacer()
+            }
+            .textCase(nil)
+        }
+    }
+
+    private func duzenekItemCard(
+        item: ExperimentDuzenekItem,
+        icon: String,
+        kind: DuzenekKind
+    ) -> some View {
+        let filledWells = item.wells?.values.filter { !$0.entries.isEmpty }.count ?? 0
+        let totalWells = item.wells?.count ?? 0
+        let layerSummary: String? = {
+            guard let layers = item.layers, !layers.isEmpty else { return nil }
+            let parts = layers.compactMap { layer -> String? in
+                let name = layer.ad?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if let pct = layer.percent {
+                    let pctText = String(format: "%.0f%%", pct)
+                    return name.isEmpty ? pctText : "\(name) \(pctText)"
+                }
+                return name.isEmpty ? nil : name
+            }
+            return parts.isEmpty ? "\(layers.count) katman" : parts.joined(separator: " · ")
+        }()
+
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: icon)
+                    .font(.subheadline)
+                    .foregroundStyle(colors.accent)
+                    .frame(width: 28, height: 28)
+                    .background(colors.accentDim)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.ad.isEmpty ? "İsimsiz Düzenek" : item.ad)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(colors.text)
+                    if !item.id.isEmpty {
+                        Text("ID: \(item.id)")
+                            .font(.system(.caption2, design: .monospaced))
+                            .foregroundStyle(colors.text3)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                }
+
+                Spacer()
+
+                if kind == .plate, let format = item.format {
+                    Text("\(format)-well")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(colors.accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(colors.accentDim)
+                        .clipShape(Capsule())
+                }
+            }
+
+            if let layerSummary {
+                Label(layerSummary, systemImage: "square.3.layers.3d")
+                    .font(.caption)
+                    .foregroundStyle(colors.text2)
+            }
+
+            if filledWells > 0 {
+                let wellText = totalWells > 0
+                    ? "\(filledWells) / \(totalWells) kuyu dolu"
+                    : "\(filledWells) kuyu dolu"
+                Label(wellText, systemImage: "drop.fill")
+                    .font(.caption)
+                    .foregroundStyle(colors.text2)
+            }
+
+            if kind == .petri {
+                let durum = item.durum?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let medya = item.medya?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let notlar = item.notlar?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+
+                if !durum.isEmpty || !medya.isEmpty {
+                    HStack(spacing: 8) {
+                        if !durum.isEmpty {
+                            Text(durum)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(colors.secondary)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(colors.secondary.opacity(0.14))
+                                .clipShape(Capsule())
+                        }
+                        if !medya.isEmpty {
+                            Text(medya)
+                                .font(.caption)
+                                .foregroundStyle(colors.text2)
+                        }
+                    }
+                }
+
+                if !notlar.isEmpty {
+                    Text(notlar)
+                        .font(.caption)
+                        .foregroundStyle(colors.text3)
+                        .lineLimit(3)
+                }
+            }
+        }
+        .padding(14)
+        .background(colors.background2)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(colors.border, lineWidth: 1))
+    }
+
+    private func deleteDuzenek(id: String, kind: DuzenekKind, experiment: Experiment) {
+        var updated = experiment
+        var duz = updated.duzenekler ?? ExperimentDuzenekler()
+        switch kind {
+        case .sise:
+            duz.siseler.removeAll { $0.id == id }
+        case .tup:
+            duz.tupler.removeAll { $0.id == id }
+        case .plate:
+            duz.plateler.removeAll { $0.id == id }
+        case .petri:
+            duz.petriler.removeAll { $0.id == id }
+        }
+        updated.duzenekler = duz
+        Task {
+            await viewModel.updateExperiment(projectId: projectId, experiment: updated)
+            await experimentVM.refreshSelectedExperiment()
+        }
+    }
+
+    // MARK: 4. Protokol Sapmaları
 
     private func sapmalarTab(experiment: Experiment) -> some View {
         List {
@@ -866,6 +1188,114 @@ public struct ExperimentDetailScreen: View {
 }
 
 // MARK: - Sheet'ler
+
+private enum DuzenekKind: String, CaseIterable, Identifiable {
+    case sise = "Şişe"
+    case tup = "Tüp"
+    case plate = "Plate"
+    case petri = "Petri"
+
+    var id: String { rawValue }
+}
+
+private struct AddDuzenekSheet: View {
+    let experiment: Experiment
+    let onSave: (Experiment) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    private let plateFormats = [6, 12, 24, 48, 96, 384]
+
+    @State private var selectedKind: DuzenekKind = .sise
+    @State private var ad = ""
+    @State private var plateFormat = 96
+    @State private var petriMedya = ""
+    @State private var petriDurum = ""
+    @State private var petriNotlar = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Düzenek Tipi") {
+                    Picker("Tip", selection: $selectedKind) {
+                        ForEach(DuzenekKind.allCases) { kind in
+                            Text(kind.rawValue).tag(kind)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Section("Temel Bilgiler") {
+                    TextField("Düzenek adı", text: $ad)
+                }
+
+                if selectedKind == .plate {
+                    Section("Plate Formatı") {
+                        Picker("Kuyu Sayısı", selection: $plateFormat) {
+                            ForEach(plateFormats, id: \.self) { format in
+                                Text("\(format)-well").tag(format)
+                            }
+                        }
+                    }
+                }
+
+                if selectedKind == .petri {
+                    Section("Petri Detayları (İsteğe Bağlı)") {
+                        TextField("Medya (örn. LB Agar)", text: $petriMedya)
+                        TextField("Durum (örn. İnkübasyonda)", text: $petriDurum)
+                        TextField("Notlar", text: $petriNotlar, axis: .vertical)
+                            .lineLimit(2...5)
+                    }
+                }
+            }
+            .navigationTitle("Düzenek Ekle")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Vazgeç") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Kaydet") {
+                        let trimmedAd = ad.trimmingCharacters(in: .whitespacesAndNewlines)
+                        guard !trimmedAd.isEmpty else { return }
+
+                        let trimmedMedya = petriMedya.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let trimmedDurum = petriDurum.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let trimmedNotlar = petriNotlar.trimmingCharacters(in: .whitespacesAndNewlines)
+
+                        var updated = experiment
+                        var duz = updated.duzenekler ?? ExperimentDuzenekler()
+
+                        let item = ExperimentDuzenekItem(
+                            id: UUID().uuidString,
+                            ad: trimmedAd,
+                            format: selectedKind == .plate ? plateFormat : nil,
+                            durum: selectedKind == .petri && !trimmedDurum.isEmpty ? trimmedDurum : nil,
+                            medya: selectedKind == .petri && !trimmedMedya.isEmpty ? trimmedMedya : nil,
+                            notlar: selectedKind == .petri && !trimmedNotlar.isEmpty ? trimmedNotlar : nil
+                        )
+
+                        switch selectedKind {
+                        case .sise:
+                            duz.siseler.append(item)
+                        case .tup:
+                            duz.tupler.append(item)
+                        case .plate:
+                            duz.plateler.append(item)
+                        case .petri:
+                            duz.petriler.append(item)
+                        }
+
+                        updated.duzenekler = duz
+                        onSave(updated)
+                        dismiss()
+                    }
+                    .disabled(ad.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .fontWeight(.semibold)
+                }
+            }
+        }
+    }
+}
 
 private struct AddExperimentStepSheet: View {
     let onSave: (String, String) -> Void

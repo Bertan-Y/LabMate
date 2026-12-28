@@ -430,21 +430,31 @@
         }
         
         function switchDuzenekTab(tabId) {
-            ['siseler', 'tupler', 'plateler'].forEach(t => {
-                document.getElementById('duz-tab-' + t).classList.add('hidden');
-                document.getElementById('duz-btn-' + t).className = "bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]";
+            const sekmeler = ['siseler', 'tupler', 'plateler', 'petriler'];
+            const aktifSekme = sekmeler.indexOf(tabId) !== -1 ? tabId : 'siseler';
+            sekmeler.forEach(t => {
+                const panel = document.getElementById('duz-tab-' + t);
+                if (panel) panel.classList.add('hidden');
+                const btn = document.getElementById('duz-btn-' + t);
+                if (btn) btn.className = "bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]";
             });
-            document.getElementById('duz-tab-' + tabId).classList.remove('hidden');
-            if(tabId === 'siseler') document.getElementById('duz-tab-siseler').classList.add('flex');
-            if(tabId === 'tupler') document.getElementById('duz-tab-tupler').classList.add('flex');
-            if(tabId === 'plateler') document.getElementById('duz-tab-plateler').classList.add('flex');
-            
-            document.getElementById('duz-btn-' + tabId).className = "bg-transparent px-4 py-2 text-sm font-bold text-[#4fdbc8] border-b-2 border-[#4fdbc8]";
+            const aktifPanel = document.getElementById('duz-tab-' + aktifSekme);
+            if (aktifPanel) {
+                aktifPanel.classList.remove('hidden');
+                aktifPanel.classList.add('flex');
+            }
+            const aktifBtn = document.getElementById('duz-btn-' + aktifSekme);
+            if (aktifBtn) {
+                aktifBtn.className = "bg-transparent px-4 py-2 text-sm font-bold text-[#4fdbc8] border-b-2 border-[#4fdbc8]";
+            }
         }
         
         // ── Düzenek kartları (web'e gelen veri {id, ad, format} kadar da eksik olabilir) ──
         const DENEY_DUZENEK_ETIKET = {
-            siseler: 'Şişeler', tupler: 'Tüpler', plateler: 'Plateler'
+            siseler: 'Şişeler', tupler: 'Tüpler', plateler: 'Plateler', petriler: 'Petriler'
+        };
+        const DENEY_DUZENEK_BOS_ETIKET = {
+            siseler: 'şişe', tupler: 'tüp', plateler: 'plate', petriler: 'petri'
         };
 
         function deneyDuzenekSayisiYaz(anahtar, sayi) {
@@ -453,6 +463,14 @@
             if (el) el.innerText = '(' + n + ')';
             const btn = document.getElementById('duz-btn-' + anahtar);
             if (btn) btn.setAttribute('aria-label', (DENEY_DUZENEK_ETIKET[anahtar] || anahtar) + ' (' + n + ')');
+        }
+
+        function deneyDuzenekSilBtnHtml(tip, kayit, idx) {
+            const k = (kayit && typeof kayit === 'object') ? kayit : {};
+            const silId = (k.id != null && String(k.id).trim() !== '') ? String(k.id) : '';
+            return '<button type="button" data-duz-sil-tip="' + esc(tip) + '" data-duz-sil-id="' + esc(silId) + '" data-duz-sil-idx="' + idx + '" class="p-1 text-[#ff5451]/80 hover:text-[#ff5451] hover:bg-[rgba(255,84,81,0.12)] rounded transition-colors shrink-0" title="Sil" aria-label="Düzeneği sil">'
+                + '<span class="material-symbols-outlined text-[16px]">delete</span>'
+                + '</button>';
         }
 
         function deneyKatmanListesi(kayit) {
@@ -486,7 +504,7 @@
                 + '</ul>';
         }
 
-        function deneyDuzenekKarti(kayit, ayar) {
+        function deneyDuzenekKarti(kayit, ayar, tip, idx) {
             const k = (kayit && typeof kayit === 'object') ? kayit : {};
             const ad = String(k.ad || k.id || ayar.varsayilanAd);
             const idMetni = (k.id != null && String(k.id) && String(k.id) !== ad) ? String(k.id) : '';
@@ -494,9 +512,12 @@
             return '<div class="glass-panel p-3 rounded cyber-border border border-[#1e2d4a] w-44 flex flex-col gap-2">'
                 + '<div class="flex items-start justify-between gap-2">'
                 +   '<span class="material-symbols-outlined text-3xl" style="color:' + ayar.renk + '">' + ayar.ikon + '</span>'
-                +   (katmanSayisi
-                    ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] whitespace-nowrap">' + katmanSayisi + ' katman</span>'
-                    : '')
+                +   '<div class="flex items-center gap-1 shrink-0">'
+                +     (katmanSayisi
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] whitespace-nowrap">' + katmanSayisi + ' katman</span>'
+                        : '')
+                +     deneyDuzenekSilBtnHtml(tip, k, idx)
+                +   '</div>'
                 + '</div>'
                 + '<div class="min-w-0">'
                 +   '<div class="text-xs font-bold text-[#e2e8f8] truncate" title="' + esc(ad) + '">' + esc(ad) + '</div>'
@@ -524,7 +545,7 @@
             return { toplam: anahtarlar.length, dolu: dolu };
         }
 
-        function deneyPlateKarti(p) {
+        function deneyPlateKarti(p, idx) {
             const k = (p && typeof p === 'object') ? p : {};
             const ad = String(k.ad || k.id || 'Plate');
             const idMetni = (k.id != null && String(k.id) && String(k.id) !== ad) ? String(k.id) : '';
@@ -534,9 +555,12 @@
             return '<div class="glass-panel p-3 rounded cyber-border border border-[#1e2d4a] w-44 flex flex-col gap-2">'
                 + '<div class="flex items-start justify-between gap-2">'
                 +   '<span class="material-symbols-outlined text-3xl text-[#c084fc]">grid_on</span>'
-                +   (formatVar
-                    ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[rgba(192,132,252,0.12)] border border-[#c084fc]/40 text-[#c084fc] whitespace-nowrap">' + format + '-well</span>'
-                    : '')
+                +   '<div class="flex items-center gap-1 shrink-0">'
+                +     (formatVar
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[rgba(192,132,252,0.12)] border border-[#c084fc]/40 text-[#c084fc] whitespace-nowrap">' + format + '-well</span>'
+                        : '')
+                +     deneyDuzenekSilBtnHtml('plateler', k, idx)
+                +   '</div>'
                 + '</div>'
                 + '<div class="min-w-0">'
                 +   '<div class="text-xs font-bold text-[#e2e8f8] truncate" title="' + esc(ad) + '">' + esc(ad) + '</div>'
@@ -544,6 +568,185 @@
                 + '</div>'
                 + (wells ? '<div class="text-[10px] text-[#b0b8d0]">' + wells.dolu + ' / ' + wells.toplam + ' well dolu</div>' : '')
                 + '</div>';
+        }
+
+        function deneyPetriKarti(p, idx) {
+            const k = (p && typeof p === 'object') ? p : {};
+            const ad = String(k.ad || k.name || k.id || 'Petri');
+            const idMetni = (k.id != null && String(k.id) && String(k.id) !== ad) ? String(k.id) : '';
+            const durum = String(k.durum || k.status || '').trim();
+            const medya = String(k.medya || k.medium || '').trim();
+            const koloniRaw = (k.koloni_sayisi !== undefined && k.koloni_sayisi !== null && String(k.koloni_sayisi).trim() !== '')
+                ? k.koloni_sayisi
+                : ((k.koloni !== undefined && k.koloni !== null && String(k.koloni).trim() !== '')
+                    ? k.koloni
+                    : ((k.colony_count !== undefined && k.colony_count !== null && String(k.colony_count).trim() !== '')
+                        ? k.colony_count : ''));
+            const notMetni = String(k.not || k.note || '').trim();
+            return '<div class="glass-panel p-3 rounded cyber-border border border-[#1e2d4a] w-44 flex flex-col gap-2">'
+                + '<div class="flex items-start justify-between gap-2">'
+                +   '<span class="material-symbols-outlined text-3xl text-[#34d399]">trip_origin</span>'
+                +   '<div class="flex items-center gap-1 shrink-0">'
+                +     (durum
+                        ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[rgba(52,211,153,0.12)] border border-[#34d399]/40 text-[#34d399] max-w-[90px] truncate" title="' + esc(durum) + '">' + esc(durum) + '</span>'
+                        : '')
+                +     deneyDuzenekSilBtnHtml('petriler', k, idx)
+                +   '</div>'
+                + '</div>'
+                + '<div class="min-w-0">'
+                +   '<div class="text-xs font-bold text-[#e2e8f8] truncate" title="' + esc(ad) + '">' + esc(ad) + '</div>'
+                +   (idMetni ? '<div class="text-[10px] text-[#6b7394] truncate" title="' + esc(idMetni) + '">ID: ' + esc(idMetni) + '</div>' : '')
+                + '</div>'
+                + (medya ? '<div class="text-[10px] text-[#b0b8d0] truncate" title="' + esc(medya) + '">Medya: ' + esc(medya) + '</div>' : '')
+                + (koloniRaw !== '' ? '<div class="text-[10px] text-[#b0b8d0]">Koloni: ' + esc(String(koloniRaw)) + '</div>' : '')
+                + (notMetni ? '<div class="text-[10px] text-[#6b7394] truncate" title="' + esc(notMetni) + '">' + esc(notMetni) + '</div>' : '')
+                + '</div>';
+        }
+
+        function deneyDuzenekBolumRender(tip, liste, kartFn) {
+            deneyDuzenekSayisiYaz(tip, liste.length);
+            const div = document.getElementById('duz-tab-' + tip);
+            if (!div) return;
+            if (!liste.length) {
+                div.innerHTML = '<div class="text-[#6b7394] text-sm">Bu deneyde ' + esc(DENEY_DUZENEK_BOS_ETIKET[tip] || tip) + ' bulunmuyor.</div>';
+                return;
+            }
+            div.innerHTML = liste.map((item, idx) => kartFn(item, idx)).join('');
+            div.querySelectorAll('button[data-duz-sil-tip]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const silTip = btn.getAttribute('data-duz-sil-tip') || tip;
+                    const silId = btn.getAttribute('data-duz-sil-id') || '';
+                    const silIdx = btn.getAttribute('data-duz-sil-idx') || '';
+                    deleteDuzenekFromDetail(silTip, silId, silIdx);
+                });
+            });
+        }
+
+        function onDuzenekFormTipChange() {
+            const tipEl = document.getElementById('duz-form-tip');
+            const plateAlan = document.getElementById('duz-form-plate-alan');
+            const petriAlan = document.getElementById('duz-form-petri-alan');
+            const tip = tipEl ? tipEl.value : 'siseler';
+            if (plateAlan) plateAlan.classList.toggle('hidden', tip !== 'plateler');
+            if (petriAlan) petriAlan.classList.toggle('hidden', tip !== 'petriler');
+        }
+
+        function toggleDuzenekForm(show) {
+            const form = document.getElementById('duz-ekle-form');
+            if (!form) return;
+            if (show) {
+                form.classList.remove('hidden');
+                onDuzenekFormTipChange();
+                const adEl = document.getElementById('duz-form-ad');
+                if (adEl) adEl.focus();
+            } else {
+                form.classList.add('hidden');
+                const adEl = document.getElementById('duz-form-ad');
+                if (adEl) adEl.value = '';
+                const medyaEl = document.getElementById('duz-form-medya');
+                if (medyaEl) medyaEl.value = '';
+                const durumEl = document.getElementById('duz-form-durum');
+                if (durumEl) durumEl.value = '';
+            }
+        }
+
+        function saveDuzenekFromDetail() {
+            const encEl = document.getElementById('view-deney-encoded');
+            if (!encEl || !encEl.value) return;
+            const tipEl = document.getElementById('duz-form-tip');
+            const adEl = document.getElementById('duz-form-ad');
+            const formatEl = document.getElementById('duz-form-format');
+            const medyaEl = document.getElementById('duz-form-medya');
+            const durumEl = document.getElementById('duz-form-durum');
+
+            const gecerliTipler = ['siseler', 'tupler', 'plateler', 'petriler'];
+            const tip = tipEl && gecerliTipler.indexOf(tipEl.value) !== -1 ? tipEl.value : 'siseler';
+            const ad = adEl ? String(adEl.value || '').trim() : '';
+            if (!ad) {
+                if (adEl) adEl.focus();
+                return;
+            }
+
+            let data;
+            try {
+                data = JSON.parse(decodeURIComponent(encEl.value));
+            } catch (e) {
+                return;
+            }
+            if (!data.duzenekler || typeof data.duzenekler !== 'object') {
+                data.duzenekler = {};
+            }
+            gecerliTipler.forEach(t => {
+                if (!Array.isArray(data.duzenekler[t])) data.duzenekler[t] = [];
+            });
+
+            const yeni = {
+                id: tip.slice(0, 4) + '_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                ad: ad
+            };
+            if (tip === 'plateler') {
+                const fmt = formatEl ? Number(formatEl.value) : 96;
+                yeni.format = Number.isFinite(fmt) && fmt > 0 ? fmt : 96;
+            } else if (tip === 'petriler') {
+                const medya = medyaEl ? String(medyaEl.value || '').trim() : '';
+                const durum = durumEl ? String(durumEl.value || '').trim() : '';
+                if (medya) yeni.medya = medya;
+                if (durum) yeni.durum = durum;
+            }
+
+            data.duzenekler[tip].push(yeni);
+            const newEncoded = encodeURIComponent(JSON.stringify(data));
+            encEl.value = newEncoded;
+            if (window.pyBackend && window.pyBackend.save_deney_html) {
+                window.pyBackend.save_deney_html(JSON.stringify(data));
+            }
+            viewDeney(newEncoded);
+            toggleDuzenekForm(false);
+            switchDuzenekTab(tip);
+        }
+
+        function deleteDuzenekFromDetail(tip, silId, silIdx) {
+            const gecerliTipler = ['siseler', 'tupler', 'plateler', 'petriler'];
+            if (gecerliTipler.indexOf(tip) === -1) return;
+            const encEl = document.getElementById('view-deney-encoded');
+            if (!encEl || !encEl.value) return;
+
+            let data;
+            try {
+                data = JSON.parse(decodeURIComponent(encEl.value));
+            } catch (e) {
+                return;
+            }
+            if (!data.duzenekler || typeof data.duzenekler !== 'object') return;
+            const liste = Array.isArray(data.duzenekler[tip]) ? data.duzenekler[tip] : [];
+            if (!liste.length) return;
+
+            let removed = false;
+            if (silId !== undefined && silId !== null && String(silId).trim() !== '') {
+                const targetId = String(silId);
+                const idxById = liste.findIndex(item => item && item.id != null && String(item.id) === targetId);
+                if (idxById !== -1) {
+                    liste.splice(idxById, 1);
+                    removed = true;
+                }
+            }
+            if (!removed && silIdx !== undefined && silIdx !== null && String(silIdx).trim() !== '') {
+                const idxNum = Number(silIdx);
+                if (Number.isInteger(idxNum) && idxNum >= 0 && idxNum < liste.length) {
+                    liste.splice(idxNum, 1);
+                    removed = true;
+                }
+            }
+            if (!removed) return;
+
+            data.duzenekler[tip] = liste;
+            const newEncoded = encodeURIComponent(JSON.stringify(data));
+            encEl.value = newEncoded;
+            if (window.pyBackend && window.pyBackend.save_deney_html) {
+                window.pyBackend.save_deney_html(JSON.stringify(data));
+            }
+            viewDeney(newEncoded);
+            switchDuzenekTab(tip);
         }
         
         function viewDeney(encodedData) {
@@ -601,29 +804,16 @@
             const siseler = Array.isArray(d.siseler) ? d.siseler : [];
             const tupler = Array.isArray(d.tupler) ? d.tupler : [];
             const plateler = Array.isArray(d.plateler) ? d.plateler : [];
-            
-            deneyDuzenekSayisiYaz('siseler', siseler.length);
-            deneyDuzenekSayisiYaz('tupler', tupler.length);
-            deneyDuzenekSayisiYaz('plateler', plateler.length);
-            
-            const siselerDiv = document.getElementById('duz-tab-siseler');
-            if (siselerDiv) {
-                siselerDiv.innerHTML = siseler.map(s => deneyDuzenekKarti(s, {
-                    ikon: 'science', renk: '#60a5fa', varsayilanAd: 'Şişe'
-                })).join('');
-            }
-            
-            const tuplerDiv = document.getElementById('duz-tab-tupler');
-            if (tuplerDiv) {
-                tuplerDiv.innerHTML = tupler.map(t => deneyDuzenekKarti(t, {
-                    ikon: 'vaccines', renk: '#facc15', varsayilanAd: 'Tüp'
-                })).join('');
-            }
-            
-            const platelerDiv = document.getElementById('duz-tab-plateler');
-            if (platelerDiv) {
-                platelerDiv.innerHTML = plateler.map(p => deneyPlateKarti(p)).join('');
-            }
+            const petriler = Array.isArray(d.petriler) ? d.petriler : [];
+
+            deneyDuzenekBolumRender('siseler', siseler, (s, idx) => deneyDuzenekKarti(s, {
+                ikon: 'science', renk: '#60a5fa', varsayilanAd: 'Şişe'
+            }, 'siseler', idx));
+            deneyDuzenekBolumRender('tupler', tupler, (t, idx) => deneyDuzenekKarti(t, {
+                ikon: 'vaccines', renk: '#facc15', varsayilanAd: 'Tüp'
+            }, 'tupler', idx));
+            deneyDuzenekBolumRender('plateler', plateler, (p, idx) => deneyPlateKarti(p, idx));
+            deneyDuzenekBolumRender('petriler', petriler, (p, idx) => deneyPetriKarti(p, idx));
             
             // Prosedürler
             const prosedurTab = document.getElementById('deney-tab-prosedur');
