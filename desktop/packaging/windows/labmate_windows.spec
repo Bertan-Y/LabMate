@@ -89,7 +89,6 @@ a = Analysis(
         # Data / AI
         'pandas', 'pandas._libs.tslibs.np_datetime',
         'faster_whisper', 'faster_whisper.transcribe',
-        'ctranslate2', 'onnxruntime', 'tokenizers',
         # Audio
         'pyaudio', 'wave',
         # Notifications (plyer — WINDOWS platformu; linux* silindi)
@@ -112,7 +111,7 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     # NOT: 'numpy' bilinçli olarak exclude edilmiyor (pandas buna ihtiyaç duyar).
-    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter', 'matplotlib'],
+    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter', 'matplotlib', 'onnxruntime'],
     noarchive=False,
     optimize=1,
 )
