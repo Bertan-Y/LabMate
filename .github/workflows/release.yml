@@ -106,19 +106,31 @@ jobs:
         shell: pwsh
         run: |
           pyinstaller --clean --noconfirm packaging\windows\labmate_windows.spec
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::error::PyInstaller Windows build failed (exit code $LASTEXITCODE)"
+            exit $LASTEXITCODE
+          }
           Compress-Archive -Path dist\LabMate -DestinationPath LabMate-Windows-x64.zip -Force
 
-          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-          if (-not $iscc -and (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
-            $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          $isccCmd = Get-Command iscc -ErrorAction SilentlyContinue
+          $isccPath = $null
+          if ($isccCmd) {
+            $isccPath = $isccCmd.Source
+          } elseif (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe") {
+            $isccPath = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           }
-          if ($iscc) {
+
+          if ($isccPath) {
             New-Item -ItemType Directory -Force -Path packaging\windows\dist | Out-Null
             Copy-Item -Recurse -Force dist\LabMate packaging\windows\dist\LabMate
-            & $iscc packaging\windows\LabMateSetup.iss
-            $installer = Get-ChildItem packaging\windows\Output\LabMateSetup-*.exe | Select-Object -First 1
-            if ($installer) {
-              Copy-Item $installer.FullName LabMateSetup-Windows-x64.exe
+            & $isccPath packaging\windows\LabMateSetup.iss
+            if ($LASTEXITCODE -ne 0) {
+              Write-Host "::warning::Inno Setup failed (exit code $LASTEXITCODE); continuing with ZIP package."
+            } else {
+              $installer = Get-ChildItem packaging\windows\Output\LabMateSetup-*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($installer) {
+                Copy-Item $installer.FullName LabMateSetup-Windows-x64.exe
+              }
             }
           } else {
             Write-Host "Inno Setup (iscc) not found; skipping .exe installer build."

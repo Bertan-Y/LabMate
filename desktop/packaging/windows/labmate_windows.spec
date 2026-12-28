@@ -133,7 +133,7 @@ exe = EXE(
     strip=False,
     upx=False,  # SmartScreen/antivirüs riski — UPX kapalı
     console=False,
-    icon='LabMate.ico',  # .ico ZORUNLU (png kabul edilmez); spec dizinine göre çözülür
+    icon=os.path.join(SPECPATH, 'LabMate.ico'),  # .ico ZORUNLU (png kabul edilmez)
 )
 
 coll = COLLECT(

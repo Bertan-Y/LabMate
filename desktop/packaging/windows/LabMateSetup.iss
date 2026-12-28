@@ -4,7 +4,7 @@
 ; Build: pyinstaller labmate_windows.spec -> dist\LabMate\* -> iscc LabMateSetup.iss
 
 #define MyAppName "LabMate"
-#define MyAppVersion "V0.9"
+#define MyAppVersion "V0.10"
 #define MyAppPublisher "Bertan Yurteri"
 #define MyAppExeName "LabMate.exe"
 
@@ -20,7 +20,7 @@ DisableDirPage=no
 DisableProgramGroupPage=yes
 OutputDir=Output
 OutputBaseFilename=LabMateSetup-{#MyAppVersion}
-Compression=lzma2/ultra64
+Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
