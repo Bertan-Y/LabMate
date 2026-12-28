@@ -18,17 +18,18 @@ def test_add_folder(mock_gettext, mock_warning, app_module, mock_main_window):
 
 
 @patch("core.backend_web.ModernMessageBox.information")
-@patch("PyQt5.QtWidgets.QFileDialog.getSaveFileName", return_value=("/tmp/test_output.txt", ""))
-def test_download_file(mock_save, mock_info, app_module, mock_main_window, tmp_path):
+def test_download_file(mock_info, app_module, mock_main_window, tmp_path):
     p = mock_main_window.projeler["proj_123"]
     src = tmp_path / "test_source.txt"
     src.write_text("test content")
+    out = str(tmp_path / "test_output.txt")
     p["dosyalar"] = [
         {"id": "f1", "type": "file", "name": "test_source.txt", "path": str(src)},
     ]
 
     backend = app_module.WebBackend(mock_main_window)
-    backend.download_file("f1")
+    with patch("PyQt5.QtWidgets.QFileDialog.getSaveFileName", return_value=(out, "")):
+        backend.download_file("f1")
 
     mock_info.assert_called_once()
     assert "Başarılı" in mock_info.call_args[0]

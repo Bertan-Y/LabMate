@@ -71,9 +71,9 @@ def test_gpu_marker_dosya_yollari_izole(gpu_dosyalari, import_mod):
     marker, fallback = gpu_dosyalari
     assert import_mod.GPU_MARKER_DOSYA == marker
     assert import_mod.GPU_FALLBACK_DOSYA == fallback
-    tmp_root = os.path.normpath(tempfile.gettempdir())
-    assert os.path.normpath(marker).startswith(tmp_root)
-    assert os.path.normpath(fallback).startswith(tmp_root)
+    tmp_root = os.path.normcase(os.path.realpath(tempfile.gettempdir()))
+    assert os.path.normcase(os.path.realpath(marker)).startswith(tmp_root)
+    assert os.path.normcase(os.path.realpath(fallback)).startswith(tmp_root)
 
 
 def test_labmate_gpu_env_ayarlar_onceligini_gecirir(import_mod, isolate_ayarlar, monkeypatch):
@@ -252,6 +252,7 @@ def test_gpu_bayrak_kapali_byte_esit(import_mod, monkeypatch):
     assert sonuc.encode("utf-8") == beklenen.encode("utf-8")
 
 
+@pytest.mark.skipif(sys.platform == "darwin", reason="Chromium GPU flags are Linux/Windows-specific")
 def test_gpu_bayrak_acik_hizlandirma(import_mod, monkeypatch):
     monkeypatch.delenv("QTWEBENGINE_CHROMIUM_FLAGS", raising=False)
     monkeypatch.delenv("QTWEBENGINE_DISABLE_GPU", raising=False)
@@ -283,6 +284,7 @@ def test_gpu_bayrak_auto_acik_ile_ayni(import_mod, monkeypatch):
     assert "--disable-gpu" not in auto.split()
 
 
+@pytest.mark.skipif(sys.platform == "darwin", reason="Chromium GPU flags are Linux/Windows-specific")
 def test_gpu_bayrak_idempotent_ve_mevcut_korunur(import_mod, monkeypatch):
     monkeypatch.setenv(
         "QTWEBENGINE_CHROMIUM_FLAGS",
@@ -312,6 +314,7 @@ def test_gpu_bayrak_idempotent_ve_mevcut_korunur(import_mod, monkeypatch):
         assert tokenlar.count(bayrak) == 1, bayrak
 
 
+@pytest.mark.skipif(sys.platform == "darwin", reason="Chromium GPU flags are Linux/Windows-specific")
 def test_gpu_bayrak_kapali_sonrasi_acik_disable_gpu_temizler(import_mod, monkeypatch):
     monkeypatch.setenv(
         "QTWEBENGINE_CHROMIUM_FLAGS",
