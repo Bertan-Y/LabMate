@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/Kotlin-Compose%20%7C%20NDK-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin Android" />
   <img src="https://img.shields.io/badge/Swift-6%20%7C%20SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift 6 iOS" />
   <img src="https://img.shields.io/badge/Rust-Yerel%20Crate%27ler-000000?logo=rust&logoColor=white" alt="Rust Crate'leri" />
+  <img src="https://img.shields.io/badge/Built%20with-Vibe%20Coding-a855f7.svg" alt="Built with Vibe Coding" />
 </p>
 
 ---
@@ -29,6 +30,9 @@
 ## 📖 Genel Bakış
 
 **LabMate**, öğrenciler, araştırmacılar ve akademik laboratuvarlar için tasarlanmış yerel öncelikli (local-first) ve **Zero-Trust** güvenlik mimarisine sahip çok platformlu bir laboratuvar yönetim ekosistemidir. **Elektronik Laboratuvar Defteri (ELN)**, **Standart Operasyon Prosedürleri (SOP)**, **Kimyasal ve Ekipman Envanteri**, **Çözelti/Molarite Hesaplayıcı**, **QR Prosedür Paylaşımı**, **LaTeX Bilimsel Editör**, **Zotero Kaynakça Entegrasyonu**, **Çevrimdışı Sesli Notlar**, **Darwin AI Asistanı** ve **Şifreli Hibrit Yedekleme (Yerel + Google Drive)** özelliklerini masaüstü ve mobil cihazlarda tek çatıda birleştirir.
+
+> [!NOTE]
+> LabMate, yapay zeka destekli geliştirme (**Vibe Coding**) yaklaşımıyla, insan mimari yönlendirmesi ve 5 platformda otomatik CI testleriyle geliştirilmiş bir projedir. Topluluk incelemeleri, hata bildirimleri ve katkılar memnuniyetle karşılanır!
 
 ---
 

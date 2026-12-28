@@ -22,6 +22,7 @@
   <img src="https://img.shields.io/badge/Kotlin-Compose%20%7C%20NDK-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin Android" />
   <img src="https://img.shields.io/badge/Swift-6%20%7C%20SwiftUI-F05138?logo=swift&logoColor=white" alt="Swift 6 iOS" />
   <img src="https://img.shields.io/badge/Rust-Native%20Crates-000000?logo=rust&logoColor=white" alt="Rust Crates" />
+  <img src="https://img.shields.io/badge/Built%20with-Vibe%20Coding-a855f7.svg" alt="Built with Vibe Coding" />
 </p>
 
 ---
@@ -29,6 +30,9 @@
 ## 📖 Overview
 
 **LabMate** is a local-first, Zero-Trust laboratory and scientific research management platform built for students, researchers, and academic labs. It unifies **Electronic Lab Notebooks (ELN)**, **Standard Operating Procedures (SOPs)**, **Chemical & Equipment Inventory**, **Solution & Molarity Calculators**, **QR Procedure Sharing**, **LaTeX Scientific Authoring**, **Zotero Citation Integration**, **Offline Voice Notes**, **Darwin AI Assistance**, and **Encrypted Hybrid Backup (Local + Google Drive)** across desktop and mobile devices.
+
+> [!NOTE]
+> LabMate is a **vibe-coded** project built with AI-assisted development workflows, human architectural direction, and automated CI testing across all 5 platforms. Community reviews, bug reports, and contributions are very welcome!
 
 ---
 
