@@ -1,11 +1,15 @@
 package com.labmate.app.logic
 
+import androidx.compose.ui.graphics.Color
 import com.labmate.app.data.PetriAgarWell
 import com.labmate.app.data.PetriAntibioticDisc
 import com.labmate.app.data.PetriDish
 import com.labmate.app.data.PetriIncubationStatus
+import com.labmate.app.data.PetriInoculationType
 import com.labmate.app.data.PetriLineageRef
 import com.labmate.app.data.SampleMaster
+import com.labmate.app.ui.components.petri.HAZIR_PETRI_BESIYERLERI
+import com.labmate.app.ui.components.petri.besiyeriZemini
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -603,5 +607,42 @@ class PetriMantikTest {
         assertEquals(2, cumleler.size)
         assertTrue(cumleler[0].contains("Antibiyotik Plağı - D1"))
         assertTrue(cumleler[1].contains("Kuyucuk K1"))
+    }
+
+    // ── PetriInoculationType.LINE & Besiyeri Renk Eşleştirmeleri ─────────────
+
+    @Test
+    fun `PetriInoculationType LINE sabiti basligi ve listelerde yer alir`() {
+        assertEquals("LINE", PetriInoculationType.LINE)
+        assertEquals("Çizgi Ekim", PetriInoculationType.baslik(PetriInoculationType.LINE))
+        assertTrue(PetriInoculationType.tumTipler().contains(PetriInoculationType.LINE))
+        assertTrue(
+            PetriInoculationType.tumBasliklar().contains(PetriInoculationType.LINE to "Çizgi Ekim")
+        )
+    }
+
+    @Test
+    fun `besiyeriZemini TSA ve NA varyantlari icin beklenen amber saman renklerini doner`() {
+        val tsaRengi = Color(0xFFD9B45A)
+        val naRengi = Color(0xFFE2C675)
+
+        assertEquals(tsaRengi, besiyeriZemini("TSA"))
+        assertEquals(tsaRengi, besiyeriZemini("Tryptic Soy Agar"))
+
+        assertEquals(naRengi, besiyeriZemini("NA"))
+        assertEquals(naRengi, besiyeriZemini("NA Agar"))
+        assertEquals(naRengi, besiyeriZemini("Nutrient Agar"))
+    }
+
+    @Test
+    fun `besiyeriZemini farkli besiyerleriyle cakismaz ve varsayilan rengi korur`() {
+        assertEquals(Color(0xFF7A1C1C), besiyeriZemini("Kanlı Agar"))
+        assertEquals(Color(0xFFD7CCC8), besiyeriZemini("Anaerobic Agar"))
+    }
+
+    @Test
+    fun `HAZIR_PETRI_BESIYERLERI icinde TSA ve NA bulunur`() {
+        assertTrue(HAZIR_PETRI_BESIYERLERI.contains("TSA"))
+        assertTrue(HAZIR_PETRI_BESIYERLERI.contains("NA"))
     }
 }

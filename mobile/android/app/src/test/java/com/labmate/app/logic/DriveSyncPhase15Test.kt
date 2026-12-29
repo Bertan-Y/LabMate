@@ -329,7 +329,7 @@ class DriveSyncPhase15Test {
 
             val sonuc = DriveProjectSync(sahte, projeler, uploadsDir().path).sync()
 
-            assertEquals(setOf("pCek", "pIndir"), sonuc.cekilenPidler.toSet())
+            assertEquals(listOf("pCek", "pIndir"), sonuc.cekilenPidler)
             assertEquals(listOf("pYukle"), sonuc.yuklenenPidler)
             assertEquals(2, sonuc.cekilen)
             assertEquals(1, sonuc.yuklenen)

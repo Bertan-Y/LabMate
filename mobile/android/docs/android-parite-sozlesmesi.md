@@ -37,7 +37,7 @@ Amaç **birebir kod kopyalaması** değil; *semantik parite*tir:
 
 ### §0.3 Kaynaklar (salt okunur)
 
-**Masaüstü** — `desktop/`
+**Masaüstü** — `/home/bertanyurteri/python projeler/vibe coding app/LabMate_Projesi/`
 
 | Kaynak | Rol |
 |---|---|
@@ -51,7 +51,7 @@ Amaç **birebir kod kopyalaması** değil; *semantik parite*tir:
 | `cross-platform.md` | §Yeni dosyalar (`:27`) · §Değişen dosyalar (`:36`) · §Windows'a özel (`:40`) · §Drive paylaşımı (`:48`) · 2026-09-19 tablosu (`:74-91`) |
 | `progress.md`, `docs/v09-module-map.md` | Mimari referans |
 
-**Android** — `mobile/android/`
+**Android** — `/home/bertanyurteri/python projeler/vibe coding app/Mobil_Uygulamalar/labmateandroid/`
 
 `data/Models.kt`, `data/LabMateRepository.kt`, `data/ProjectFileLoader.kt`,
 `logic/DriveManager.kt`, `logic/SecureDriveWrapper.kt`, `logic/EncryptionManager.kt`,
@@ -932,7 +932,7 @@ QT_QPA_PLATFORM=offscreen timeout 8 venv/bin/python app0.9.py
 # Beklenen: 495 passed · boot EXIT=124, 0 traceback · build_index_html() == index.html → True
 
 # Android
-cd mobile/android
+cd /home/bertanyurteri/python\ projeler/vibe\ coding\ app/Mobil_Uygulamalar/labmateandroid
 ./gradlew compileDebugKotlin testDebugUnitTest assembleDebug lintDebug
 # Beklenen: testDebugUnitTest → tests ≥ 687, failures=0, errors=0 (Faz 20: 687)
 ```

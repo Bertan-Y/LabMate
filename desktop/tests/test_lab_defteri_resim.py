@@ -23,7 +23,6 @@ Kapsanan davranışlar:
 """
 import json
 import os
-import sys
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -107,11 +106,9 @@ def test_ld_ekleri_yerellestir_yabanci_yol_ve_drive_id(tmp_path, monkeypatch):
     sonuc = _ld_ekleri_yerellestir(data)
 
     ek = sonuc["ekler"][0]
-    assert os.path.normpath(ek["path"]).startswith(os.path.normpath(uploads))
+    assert ek["path"].startswith(uploads)
     assert "Eren" not in ek["path"]
-    assert "\\" not in os.path.basename(ek["path"])
-    if sys.platform != "win32":
-        assert "\\" not in ek["path"]
+    assert "\\" not in ek["path"]
     assert ek["drive_id"] == "D9"
     assert ek["label"] == "Resim: resim.png"
 
@@ -220,12 +217,10 @@ def test_ld_resim_url_drive_indirmesi_ve_cache(app_module, mock_main_window, tmp
     assert backend._ld_resim_indirmeleri_bekle(10) is True
 
     # Arka plan bittikten sonraki çağrı önbellekten anında file:// verir.
-    from PyQt5.QtCore import QUrl
-
     url2 = backend.ld_resim_url(YABANCI, "D7")
     assert url2.startswith("file://")
-    hedef = QUrl(url2).toLocalFile()
-    assert os.path.normpath(hedef).startswith(os.path.normpath(uploads))
+    hedef = url2[len("file://"):]
+    assert hedef.startswith(uploads)
     assert os.path.isfile(hedef)
     with open(hedef, "rb") as f:
         assert f.read() == b"PNG-BYTES"
@@ -1021,7 +1016,7 @@ def test_save_lab_defteri_html_onbellek_file_url_ile_baglanir(
     assert yanit["ok"] is True
     ek = mock_main_window.projeler["proj_123"]["lab_defteri"][0]["ekler"][0]
     assert ek["drive_id"] == "DRIVE_URL"
-    assert os.path.normpath(ek["path"]) == os.path.normpath(yol)
+    assert ek["path"] == yol
 
 
 def test_save_lab_defteri_html_onbellek_goreli_yol_ile_baglanir(
@@ -1034,7 +1029,6 @@ def test_save_lab_defteri_html_onbellek_goreli_yol_ile_baglanir(
     with open(yol, "wb") as f:
         f.write(b"\xff\xd8")
     backend_web._ld_yol_drive_id_yaz(yol, "DRIVE_REL")
-    monkeypatch.chdir(tmp_path)
     ham = {"icerik": "not", "ekler": [{"type": "resim", "path": os.path.relpath(yol)}]}
 
     yanit = json.loads(backend.save_lab_defteri_html(json.dumps(ham)))

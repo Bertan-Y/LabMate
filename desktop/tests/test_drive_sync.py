@@ -608,13 +608,16 @@ def test_open_project_detail_nonexistent_skips_pull(mock_main_window):
 
 
 @patch("core.backend_web.ModernMessageBox.information")
-def test_download_file_drive_fallback_on_local_miss(mock_info, mock_main_window, tmp_path):
+@patch("PyQt5.QtWidgets.QFileDialog.getSaveFileName",
+       return_value=("/tmp/labmate_drive_fallback_out.txt", ""))
+def test_download_file_drive_fallback_on_local_miss(mock_save, mock_info, mock_main_window):
     """Yerel path yoksa drive_id üzerinden DriveManager indirmesi yapılır (madde 5)."""
     from core.backend_web import WebBackend
 
     p = mock_main_window.projeler["proj_123"]
-    missing_path = str(tmp_path / "labmate_should_not_exist_foreign_file.bin")
-    out = str(tmp_path / "labmate_drive_fallback_out.txt")
+    missing_path = "/tmp/labmate_should_not_exist_foreign_file.bin"
+    if os.path.exists(missing_path):
+        os.remove(missing_path)
     p["dosyalar"] = [{
         "id": "f1", "type": "file", "name": "yabanci.bin",
         "path": missing_path, "drive_id": "drv_foreign",
@@ -625,14 +628,19 @@ def test_download_file_drive_fallback_on_local_miss(mock_info, mock_main_window,
     mock_main_window.drive.download_file_head.return_value = b"cloud-bytes"
 
     backend = WebBackend(mock_main_window)
-    with patch("PyQt5.QtWidgets.QFileDialog.getSaveFileName", return_value=(out, "")):
+    try:
         backend.download_file("f1")
 
-    mock_main_window.drive.download_file_head.assert_called_once_with("drv_foreign")
-    assert os.path.exists(out)
-    with open(out, "rb") as f:
-        assert f.read() == b"cloud-bytes"
-    mock_info.assert_called_once()
+        mock_main_window.drive.download_file_head.assert_called_once_with("drv_foreign")
+        out = "/tmp/labmate_drive_fallback_out.txt"
+        assert os.path.exists(out)
+        with open(out, "rb") as f:
+            assert f.read() == b"cloud-bytes"
+        mock_info.assert_called_once()
+    finally:
+        for fp in ("/tmp/labmate_drive_fallback_out.txt", missing_path):
+            if os.path.exists(fp):
+                os.remove(fp)
 
 
 @patch("core.backend_web.ModernMessageBox.warning")

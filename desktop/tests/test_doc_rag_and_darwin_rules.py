@@ -34,7 +34,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 # ── 1. Rust uzantısı: rag_index_rs ────────────────────────────────────────────
 
 def test_rag_index_rs_import_and_exports():
-    rag_index_rs = pytest.importorskip("rag_index_rs")
+    import rag_index_rs
 
     for name in (
         "normalize_turkish",
@@ -47,7 +47,7 @@ def test_rag_index_rs_import_and_exports():
 
 
 def test_rag_index_rs_normalize_turkish():
-    rag_index_rs = pytest.importorskip("rag_index_rs")
+    import rag_index_rs
 
     raw = "İSTANBUL ışığında Şeker, Ğ, Ünlü Ölçüm ve Çözünürlük!"
     norm = rag_index_rs.normalize_turkish(raw)
@@ -56,7 +56,7 @@ def test_rag_index_rs_normalize_turkish():
 
 
 def test_rag_index_rs_content_hash():
-    rag_index_rs = pytest.importorskip("rag_index_rs")
+    import rag_index_rs
 
     h1 = rag_index_rs.content_hash("Çözelti derişimi 0.5 M NaCl")
     h2 = rag_index_rs.content_hash("Çözelti derişimi 0.5 M NaCl")
@@ -69,7 +69,7 @@ def test_rag_index_rs_content_hash():
 
 
 def test_rag_index_rs_chunk_text_turkish():
-    rag_index_rs = pytest.importorskip("rag_index_rs")
+    import rag_index_rs
 
     assert rag_index_rs.chunk_text("", 200, 30) == []
 
@@ -88,7 +88,7 @@ def test_rag_index_rs_chunk_text_turkish():
 
 
 def test_rag_index_rs_build_chunks_jsonl():
-    rag_index_rs = pytest.importorskip("rag_index_rs")
+    import rag_index_rs
 
     text = "Çözünürlük testi sonucunda örneklerin %92'si başarıyla elde edildi.\n\nÖlçümler üç tekrarlıdır."
     h = rag_index_rs.content_hash(text)
@@ -115,7 +115,7 @@ def test_rag_index_rs_build_chunks_jsonl():
 
 
 def test_rag_index_rs_bm25_search_turkish():
-    rag_index_rs = pytest.importorskip("rag_index_rs")
+    import rag_index_rs
 
     docs = [
         {
@@ -177,7 +177,6 @@ def _sample_project(name="Türkçe RAG Test Projesi"):
 
 
 def test_doc_rag_rust_backend_active():
-    pytest.importorskip("rag_index_rs")
     assert is_rust_backend_active() is True
 
 
@@ -201,7 +200,7 @@ def test_doc_rag_index_file_and_lab_note_sync(tmp_path):
     assert res_file["ok"] is True
     assert res_file["skipped"] is False
     assert res_file["chunks"] >= 1
-    assert res_file["backend"] in ("rust", "python")
+    assert res_file["backend"] == "rust"
 
     note = {
         "id": "n1",

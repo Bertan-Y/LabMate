@@ -235,7 +235,7 @@
         var hesapNotlar = [];
 
         function hesapSekmeGoster(no) {
-            for (let i = 1; i <= 5; i++) {
+            for (let i = 1; i <= 6; i++) {
                 const pane = document.getElementById('hs-sekme-' + i);
                 const btn = document.getElementById('hs-tab-btn-' + i);
                 if (pane) pane.classList.toggle('hidden', i !== no);
@@ -512,9 +512,222 @@
                 '</div>';
         }
 
+        function _cozEsc(s) {
+            if (typeof escapeHtml === 'function') return escapeHtml(s);
+            if (typeof envEsc === 'function') return envEsc(s);
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function _cozInvokeSlot(slotFn, args, onSuccess, onError) {
+            if (typeof slotFn !== 'function') {
+                if (onError) onError(new Error('Backend slotu mevcut değil.'));
+                return;
+            }
+            let handled = false;
+            const done = function (res) {
+                if (handled) return;
+                handled = true;
+                if (onSuccess) onSuccess(res);
+            };
+            try {
+                const ret = slotFn.apply(pyBackend, (args || []).concat([done]));
+                if (ret && typeof ret.then === 'function') {
+                    ret.then(done, function (err) {
+                        if (!handled) {
+                            handled = true;
+                            if (onError) onError(err);
+                        }
+                    });
+                }
+            } catch (err) {
+                if (!handled) {
+                    handled = true;
+                    if (onError) onError(err);
+                }
+            }
+        }
+
+        function _cozParseJson(raw) {
+            if (raw == null || raw === '') return null;
+            if (typeof raw === 'string') {
+                try {
+                    return JSON.parse(raw);
+                } catch (e) {
+                    return { hata: 'Yanıt ayrıştırılamadı.' };
+                }
+            }
+            return raw;
+        }
+
+        function _doeGrupMetniCoz(metin) {
+            const sonuc = {};
+            const parcalar = String(metin || '').split(',');
+            for (let i = 0; i < parcalar.length; i++) {
+                const p = parcalar[i].trim();
+                if (!p) continue;
+                const idx = p.indexOf(':');
+                if (idx <= 0) {
+                    throw new Error('Grup formatı "Ad:Sayı" olmalıdır (örn: Kontrol:12, Doz1:12).');
+                }
+                const ad = p.slice(0, idx).trim();
+                const sayi = parseInt(p.slice(idx + 1).trim(), 10);
+                if (!ad || !isFinite(sayi) || sayi <= 0) {
+                    throw new Error('Geçersiz grup sayısı: ' + p);
+                }
+                sonuc[ad] = sayi;
+            }
+            if (Object.keys(sonuc).length === 0) {
+                throw new Error('En az bir grup girin (örn: Kontrol:12, Doz1:12).');
+            }
+            return sonuc;
+        }
+
+        function doeGucHesapla() {
+            const g = function (id) { return document.getElementById(id); };
+            const sonucEl = g('hs-doe-guc-sonuc');
+            if (!sonucEl) return;
+
+            const testTipi = g('hs-doe-test') ? g('hs-doe-test').value : 't_ind';
+            const etki = cozeltiSayi(g('hs-doe-etki') ? g('hs-doe-etki').value : '');
+            const alpha = cozeltiSayi(g('hs-doe-alpha') ? g('hs-doe-alpha').value : '');
+            const guc = cozeltiSayi(g('hs-doe-guc') ? g('hs-doe-guc').value : '');
+            const grup = parseInt(g('hs-doe-grup') ? g('hs-doe-grup').value : '2', 10);
+
+            if (etki == null || etki <= 0 || alpha == null || alpha <= 0 || guc == null || guc <= 0) {
+                sonucEl.innerHTML = '<span class="text-[#facc15] text-sm font-bold">Etki büyüklüğü, alpha ve güç 0\'dan büyük olmalıdır.</span>';
+                return;
+            }
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.doe_guc_analizi !== 'function') {
+                sonucEl.innerHTML = '<span class="text-[#ff5451] text-sm font-bold">Backend bağlantısı hazır değil.</span>';
+                return;
+            }
+
+            const payload = {
+                test_tipi: testTipi,
+                etki_buyuklugu: etki,
+                alpha: alpha,
+                guc: guc,
+                grup_sayisi: isFinite(grup) && grup >= 2 ? grup : 2
+            };
+
+            sonucEl.innerHTML = '<span class="text-xs text-[#6b7394]">Hesaplanıyor...</span>';
+            _cozInvokeSlot(
+                pyBackend.doe_guc_analizi,
+                [JSON.stringify(payload)],
+                function (raw) {
+                    const data = _cozParseJson(raw);
+                    if (!data || data.hata || data.error) {
+                        const msg = (data && (data.hata || data.error)) || 'Güç analizi hesaplanamadı.';
+                        sonucEl.innerHTML = '<span class="text-[#facc15] text-sm font-bold">' + _cozEsc(msg) + '</span>';
+                        return;
+                    }
+                    const nPer = data.n_per_group != null ? String(data.n_per_group) : '-';
+                    const toplamN = data.toplam_n != null ? String(data.toplam_n) : '-';
+                    const gerekce = data.etik_gerekce ? String(data.etik_gerekce) : '';
+                    sonucEl.innerHTML =
+                        '<div class="bg-[rgba(79,219,200,0.08)] border border-[#4fdbc8]/40 rounded px-3 py-2.5 flex flex-col gap-1.5">' +
+                        '<div class="flex flex-wrap gap-x-6 gap-y-1 text-sm">' +
+                        '<span class="text-[#6b7394]">Grup Başına n: <b class="text-[#4fdbc8]">' + _cozEsc(nPer) + '</b></span>' +
+                        '<span class="text-[#6b7394]">Toplam N: <b class="text-[#e2e8f8]">' + _cozEsc(toplamN) + '</b></span>' +
+                        '<span class="text-[#6b7394]">Test: <b class="text-[#e2e8f8]">' + _cozEsc(String(data.test_tipi || testTipi)) + '</b></span>' +
+                        '</div>' +
+                        (gerekce ? '<p class="text-xs text-[#b0b8d0] leading-relaxed">' + _cozEsc(gerekce) + '</p>' : '') +
+                        '</div>';
+                    hesapNotEkle(
+                        'DoE Güç Analizi (' + testTipi + ')',
+                        'd=' + etki + ', α=' + alpha + ', güç=' + guc + ', grup=' + payload.grup_sayisi,
+                        'n/grup=' + nPer + ', Toplam N=' + toplamN
+                    );
+                },
+                function (err) {
+                    sonucEl.innerHTML = '<span class="text-[#ff5451] text-sm font-bold">' + _cozEsc((err && err.message) || 'Hesaplama hatası.') + '</span>';
+                }
+            );
+        }
+
+        function doePlakaUret() {
+            const g = function (id) { return document.getElementById(id); };
+            const sonucEl = g('hs-doe-plaka-sonuc');
+            if (!sonucEl) return;
+
+            let grupSayilari;
+            try {
+                grupSayilari = _doeGrupMetniCoz(g('hs-doe-gruplar') ? g('hs-doe-gruplar').value : '');
+            } catch (e) {
+                sonucEl.innerHTML = '<span class="text-[#facc15] text-sm font-bold">' + _cozEsc(e.message || String(e)) + '</span>';
+                return;
+            }
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.doe_plaka_yerlesimi !== 'function') {
+                sonucEl.innerHTML = '<span class="text-[#ff5451] text-sm font-bold">Backend bağlantısı hazır değil.</span>';
+                return;
+            }
+
+            const satir = parseInt(g('hs-doe-satir') ? g('hs-doe-satir').value : '8', 10) || 8;
+            const sutun = parseInt(g('hs-doe-sutun') ? g('hs-doe-sutun').value : '12', 10) || 12;
+            const kenarBos = Boolean(g('hs-doe-kenar') && g('hs-doe-kenar').checked);
+
+            sonucEl.innerHTML = '<span class="text-xs text-[#6b7394]">Plaka yerleşimi üretiliyor...</span>';
+            _cozInvokeSlot(
+                pyBackend.doe_plaka_yerlesimi,
+                [JSON.stringify({ grup_sayilari: grupSayilari, satir: satir, sutun: sutun, kenar_bos: kenarBos })],
+                function (raw) {
+                    const data = _cozParseJson(raw);
+                    if (!data || data.hata || data.error) {
+                        const msg = (data && (data.hata || data.error)) || 'Plaka yerleşimi üretilemedi.';
+                        sonucEl.innerHTML = '<span class="text-[#facc15] text-sm font-bold">' + _cozEsc(msg) + '</span>';
+                        return;
+                    }
+                    const hucreler = Array.isArray(data.hucreler) ? data.hucreler : [];
+                    const dolu = hucreler.filter(function (h) { return h && h.grup; });
+                    const puan = data.dengesizlik_puani != null ? Number(data.dengesizlik_puani).toFixed(3) : '-';
+                    const onizleme = dolu.slice(0, 24).map(function (h) {
+                        return '<span class="px-1.5 py-0.5 rounded bg-[#111a30] border border-[#1e2d4a] text-[11px] font-mono text-[#e2e8f8]">' +
+                            _cozEsc(String(h.kuyu || (h.satir + ',' + h.sutun))) + ': <b class="text-[#4fdbc8]">' + _cozEsc(String(h.grup)) + '</b></span>';
+                    }).join('');
+                    const kalan = dolu.length > 24 ? '<span class="text-[11px] text-[#6b7394]">+' + (dolu.length - 24) + ' kuyu daha</span>' : '';
+
+                    sonucEl.innerHTML =
+                        '<div class="bg-[rgba(79,219,200,0.08)] border border-[#4fdbc8]/40 rounded px-3 py-2.5 flex flex-col gap-2">' +
+                        '<div class="flex flex-wrap gap-x-5 gap-y-1 text-xs">' +
+                        '<span class="text-[#6b7394]">Boyut: <b class="text-[#e2e8f8]">' + _cozEsc(String(data.satir || satir)) + '×' + _cozEsc(String(data.sutun || sutun)) + '</b></span>' +
+                        '<span class="text-[#6b7394]">Dolu Kuyu: <b class="text-[#4fdbc8]">' + _cozEsc(String(dolu.length)) + '</b></span>' +
+                        '<span class="text-[#6b7394]">Dengesizlik Puanı: <b class="text-[#e2e8f8]">' + _cozEsc(String(puan)) + '</b></span>' +
+                        '</div>' +
+                        '<div class="flex flex-wrap gap-1.5">' + onizleme + kalan + '</div>' +
+                        '</div>';
+                },
+                function (err) {
+                    sonucEl.innerHTML = '<span class="text-[#ff5451] text-sm font-bold">' + _cozEsc((err && err.message) || 'Plaka yerleşimi hatası.') + '</span>';
+                }
+            );
+        }
+
+        function _cozInitDoeListeners() {
+            const gucBtn = document.getElementById('hs-doe-hesapla-btn');
+            if (gucBtn && !gucBtn.dataset.bound) {
+                gucBtn.dataset.bound = '1';
+                gucBtn.addEventListener('click', doeGucHesapla);
+            }
+            const plakaBtn = document.getElementById('hs-doe-plaka-btn');
+            if (plakaBtn && !plakaBtn.dataset.bound) {
+                plakaBtn.dataset.bound = '1';
+                plakaBtn.addEventListener('click', doePlakaUret);
+            }
+        }
+
+        if (typeof document !== 'undefined' && document.addEventListener) {
+            document.addEventListener('DOMContentLoaded', _cozInitDoeListeners);
+        }
+
         function hesapSihirbaziAc() {
             const modal = document.getElementById('hesap-sihirbazi-modal');
             if (!modal) return;
+            _cozInitDoeListeners();
             hesapSekmeGoster(1);
             hesapNotCiz();
             modal.classList.remove('hidden');
@@ -534,3 +747,5 @@
         window.hesapMasterMix = hesapMasterMix;
         window.hesapNotuMarkdown = hesapNotuMarkdown;
         window.prosDeresimBirimiMi = prosDeresimBirimiMi;
+        window.doeGucHesapla = doeGucHesapla;
+        window.doePlakaUret = doePlakaUret;

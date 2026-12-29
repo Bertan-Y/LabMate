@@ -2993,6 +2993,455 @@ class WebBackend(QObject, ShareMixin):
                 pass
         self._send_dashboard_data(self.main_window._active_pid)
 
+    @pyqtSlot(str, result=str)
+    def gs1_barkod_ayristir(self, barkod):
+        """GS1-128 / DataMatrix veya EAN/UPC barkodunu ayrıştırıp JSON döner."""
+        from core.gs1 import gs1_ayristir
+        return json.dumps(gs1_ayristir(barkod), ensure_ascii=False)
+
+    @pyqtSlot(result=str)
+    def envanter_siparis_listesi(self):
+        """Görünür envanter kayıtları için kritik stok / SKT sipariş listesini döner."""
+        ensure_migrated(self.main_window.projeler)
+        gorunur = {
+            eid: k for eid, k in self._env_tumunu().items()
+            if self._gorunur_mu(k)
+        }
+        return json.dumps(es.siparis_listesi_olustur(gorunur), ensure_ascii=False)
+
+    @pyqtSlot(result=str)
+    def gunluk_brifing_getir(self):
+        """Envanter, petri ve görevlerden derlenen günlük özeti JSON olarak döner."""
+        from core.briefing_providers import tam_brifing_topla
+        ensure_migrated(self.main_window.projeler)
+        gorunur = {
+            eid: k for eid, k in self._env_tumunu().items()
+            if self._gorunur_mu(k)
+        }
+        sonuc = tam_brifing_topla(self.main_window.projeler or {}, gorunur)
+        return json.dumps(sonuc, ensure_ascii=False)
+
+    def _dondurucu_konteynerleri_oku(self):
+        """Lab ve aktif proje KonteynerStore verilerini birleştirerek döner."""
+        from core.freezer_lineage import KonteynerStore
+        konteynerler, _ = KonteynerStore(kapsam="lab").yukle()
+        tum = list(konteynerler)
+        pid = str(getattr(self.main_window, "_active_pid", "") or "").strip()
+        kume = {str(x) for x in self._kullanici_proje_kumeleri()}
+        if pid and pid in kume:
+            try:
+                p_kont, _ = KonteynerStore(kapsam="proje", pid=pid).yukle()
+                tum.extend(p_kont)
+            except (ValueError, OSError):
+                pass
+        return tum
+
+    @pyqtSlot(result=str)
+    def dondurucu_agaci_getir(self):
+        """Lab ve aktif proje konteynerlerinden hiyerarşik dondurucu ağacı döner."""
+        from core.freezer_lineage import konteyner_agaci
+        agac = konteyner_agaci(self._dondurucu_konteynerleri_oku())
+        return json.dumps(agac, ensure_ascii=False)
+
+    @pyqtSlot(str, result=str)
+    def dondurucu_izgara_getir(self, konteyner_id):
+        """Seçili kutu konteyneri için aktif proje örnekleriyle ızgara ve çakışma döner."""
+        from core.freezer_lineage import konum_cakismalari, kutu_izgarasi
+        hedef_id = str(konteyner_id or "").strip()
+        hedef = next(
+            (k for k in self._dondurucu_konteynerleri_oku() if str(k.get("id") or "") == hedef_id),
+            None,
+        )
+        if hedef is None:
+            return json.dumps({"ok": False, "hata": "Konteyner bulunamadı"}, ensure_ascii=False)
+        pid = str(getattr(self.main_window, "_active_pid", "") or "").strip()
+        kume = {str(x) for x in self._kullanici_proje_kumeleri()}
+        proje = (self.main_window.projeler or {}).get(pid) if (pid and pid in kume) else None
+        ornekler = list((proje or {}).get("ornekler") or []) if isinstance(proje, dict) else []
+        try:
+            izgara = kutu_izgarasi(hedef, ornekler)
+        except ValueError as exc:
+            return json.dumps({"ok": False, "hata": str(exc)}, ensure_ascii=False)
+        ilgili_ornekler = [
+            o for o in ornekler
+            if isinstance(o, dict) and str(o.get("konteyner_id") or "") == hedef_id
+        ]
+        izgara["konum_cakismalari"] = konum_cakismalari(ilgili_ornekler)
+        return json.dumps(izgara, ensure_ascii=False)
+
+    @staticmethod
+    def _json_hata(mesaj: str) -> str:
+        """Hata mesajını standart JSON hata yanıtı olarak serileştirir."""
+        return json.dumps({"hata": str(mesaj)}, ensure_ascii=False, allow_nan=False)
+
+    @staticmethod
+    def _json_sozluk_coz(payload_json: str) -> dict:
+        """JSON metnini ayrıştırıp sözlük olduğunu doğrular."""
+        if not isinstance(payload_json, str) or not payload_json.strip():
+            raise ValueError("Boş JSON yükü.")
+
+        def _gecersiz_sabit(deger: str) -> None:
+            raise ValueError(f"Geçersiz JSON sayısal sabiti: {deger}")
+
+        veri = json.loads(payload_json, parse_constant=_gecersiz_sabit)
+        if not isinstance(veri, dict):
+            raise ValueError("JSON yükü bir nesne (dict) olmalıdır.")
+        return veri
+
+    def _aktif_uid(self) -> str:
+        """EventLogStore ile uyumlu aktif kullanıcı kimliğini (uid) döner."""
+        ayarlar = getattr(self.main_window, "ayarlar", None)
+        if isinstance(ayarlar, dict):
+            for anahtar in ("uid", "user_id"):
+                aday = str(ayarlar.get(anahtar) or "").strip()
+                if re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", aday):
+                    return aday
+        ham_ad = str(self._kullanici_adi() or "").strip()
+        if not ham_ad and isinstance(ayarlar, dict):
+            ham_ad = str(ayarlar.get("user_name") or "").strip()
+        temiz = re.sub(r"[^A-Za-z0-9_.-]+", "_", ham_ad).strip("_.-")
+        if temiz and re.match(r"^[A-Za-z0-9]", temiz):
+            return temiz[:64]
+        return "yerel_kullanici"
+
+    @pyqtSlot(str, result=str)
+    def doe_guc_analizi(self, payload_json: str) -> str:
+        """Güç analizi ve etik kurul gerekçe metnini JSON olarak döner."""
+        from core.doe_engine import etik_gerekce_metni, guc_analizi_hesapla
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            test_tipi = str(veri["test_tipi"]).strip()
+            etki_buyuklugu = float(veri["etki_buyuklugu"])
+            alpha = float(veri.get("alpha", 0.05))
+            n_val = veri.get("n")
+            n = int(n_val) if n_val is not None else None
+            guc_val = veri.get("guc", 0.80 if n is None else None)
+            guc = float(guc_val) if guc_val is not None else None
+            grup_sayisi = int(veri.get("grup_sayisi", 2))
+            df = int(veri.get("df", 1))
+
+            sonuc = guc_analizi_hesapla(
+                test_tipi=test_tipi,
+                etki_buyuklugu=etki_buyuklugu,
+                alpha=alpha,
+                guc=guc,
+                n=n,
+                grup_sayisi=grup_sayisi,
+                df=df,
+            )
+            etik = etik_gerekce_metni(
+                sonuc,
+                str(sonuc["test_tipi"]),
+                float(sonuc["alpha"]),
+                float(sonuc["guc"]),
+                float(sonuc["etki_buyuklugu"]),
+            )
+            return json.dumps({**sonuc, "etik_gerekce": etik}, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def doe_plaka_yerlesimi(self, payload_json: str) -> str:
+        """Mikroplaka deney yerleşimini hesaplayıp JSON olarak döner."""
+        from core.doe_engine import plaka_yerlesimi_olustur
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            ham_gruplar = veri.get("grup_sayilari")
+            if not isinstance(ham_gruplar, dict):
+                raise ValueError("grup_sayilari bir nesne (dict) olmalıdır.")
+            grup_sayilari = {str(k): int(v) for k, v in ham_gruplar.items()}
+            sonuc = plaka_yerlesimi_olustur(
+                grup_sayilari=grup_sayilari,
+                satir=int(veri.get("satir", 8)),
+                sutun=int(veri.get("sutun", 12)),
+                kenar_bos=bool(veri.get("kenar_bos", True)),
+                tohum=int(veri.get("tohum", 42)),
+                deneme_sayisi=int(veri.get("deneme_sayisi", 50)),
+            )
+            return json.dumps(sonuc, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(result=str)
+    def cihaz_listesi_getir(self) -> str:
+        """Cihaz kataloğunu kalibrasyon durumlarıyla birlikte JSON olarak döner."""
+        from core.cihaz_store import CihazKatalogStore, kalibrasyon_durumu
+
+        try:
+            cihazlar = CihazKatalogStore().tum_cihazlar()
+            zengin = [
+                {**cihaz, "kalibrasyon_durumu": kalibrasyon_durumu(cihaz)}
+                for cihaz in cihazlar
+            ]
+            return json.dumps(zengin, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(result=str)
+    def cihaz_rezervasyonlar_getir(self) -> str:
+        """Tüm cihaz rezervasyon olaylarını birleştirip JSON olarak döner."""
+        from core.cihaz_store import CIHAZ_ROOT, rezervasyonlari_birlestir
+        from core.event_log import EventLogStore
+
+        try:
+            olaylar = EventLogStore.tum_olaylari_oku(CIHAZ_ROOT, "cihaz")
+            birlesik = rezervasyonlari_birlestir(olaylar)
+            return json.dumps(birlesik, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def cihaz_rezervasyon_yap(self, payload_json: str) -> str:
+        """Aktif kullanıcı için cihaz rezervasyonu oluşturup birleşik durumu JSON döner."""
+        from core.cihaz_store import (
+            CIHAZ_ROOT,
+            alternatif_saat_oner,
+            rezervasyon_olustur,
+            rezervasyonlari_birlestir,
+        )
+        from core.event_log import EventLogStore
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            cihaz_id = str(veri["cihaz_id"]).strip()
+            baslangic_iso = str(veri["baslangic_iso"]).strip()
+            bitis_iso = str(veri["bitis_iso"]).strip()
+            amac = str(veri.get("amac") or "").strip()
+
+            kayit = rezervasyon_olustur(
+                uid=self._aktif_uid(),
+                cihaz_id=cihaz_id,
+                baslangic_iso=baslangic_iso,
+                bitis_iso=bitis_iso,
+                amac=amac,
+            )
+            olaylar = EventLogStore.tum_olaylari_oku(CIHAZ_ROOT, "cihaz")
+            birlesik = rezervasyonlari_birlestir(olaylar)
+            rez_id = kayit["rez_id"]
+            olusan = next((r for r in birlesik if r.get("rez_id") == rez_id), None)
+            durum = olusan.get("durum") if olusan else "onaylandi"
+
+            alternatifler = []
+            if durum == "cakisti":
+                bas_dt = datetime.datetime.fromisoformat(baslangic_iso.replace("Z", "+00:00"))
+                bit_dt = datetime.datetime.fromisoformat(bitis_iso.replace("Z", "+00:00"))
+                sure_dk = max(1, int((bit_dt - bas_dt).total_seconds() // 60))
+                alternatifler = alternatif_saat_oner(
+                    birlesik, cihaz_id, sure_dk, baslangic_iso
+                )
+
+            return json.dumps(
+                {
+                    "rez_id": rez_id,
+                    "durum": durum,
+                    "rezervasyon": olusan,
+                    "rezervasyonlar": birlesik,
+                    "alternatifler": alternatifler,
+                },
+                ensure_ascii=False,
+                allow_nan=False,
+            )
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def assay_standart_egri_hesapla(self, payload_json: str) -> str:
+        """Standart eğri uydurma ve opsiyonel bilinmeyen hesaplamasını JSON döner."""
+        from core.assay_analysis import bilinmeyen_hesapla, standart_egri_uydur
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            x = veri["x"]
+            y = veri["y"]
+            if not isinstance(x, list) or not isinstance(y, list):
+                raise ValueError("x ve y listeleri list olmalıdır.")
+            model = str(veri.get("model", "linear"))
+            egri = standart_egri_uydur(x=x, y=y, model=model)
+
+            y_bil = (
+                veri.get("bilinmeyen_y")
+                if "bilinmeyen_y" in veri
+                else veri.get("y_degerleri")
+            )
+            bilinmeyenler = None
+            if y_bil is not None:
+                if not isinstance(y_bil, list):
+                    raise ValueError("bilinmeyen_y bir liste olmalıdır.")
+                bilinmeyenler = bilinmeyen_hesapla(egri, y_bil)
+
+            return json.dumps(
+                {"egri": egri, "bilinmeyenler": bilinmeyenler},
+                ensure_ascii=False,
+                allow_nan=False,
+            )
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def assay_qpcr_ddct_hesapla(self, payload_json: str) -> str:
+        """qPCR 2^(-ddCt) rölatif gen ekspresyonu analizini JSON olarak döner."""
+        from core.assay_analysis import qpcr_ddct_hesapla
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            olcumler = veri["olcumler"]
+            if not isinstance(olcumler, list):
+                raise ValueError("olcumler bir liste olmalıdır.")
+            kontrol_grubu = str(veri["kontrol_grubu"])
+            referans_gen = str(veri["referans_gen"])
+            sonuc = qpcr_ddct_hesapla(
+                olcumler=olcumler,
+                kontrol_grubu=kontrol_grubu,
+                referans_gen=referans_gen,
+            )
+            return json.dumps(sonuc, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    # ── Faz 4: Klasik Görüntü İşleme ve Yerel Literatür Haritası ────────────
+
+    @staticmethod
+    def _izinli_dosya_yolu_dogrula(dosya_yolu) -> str:
+        """Dosya yolunu izinli kök dizinler (uploads, projects, tmp) ile sınırlar."""
+        if not isinstance(dosya_yolu, str) or not dosya_yolu.strip():
+            raise ValueError("Geçersiz dosya yolu: boş veya metin değil.")
+        if "\x00" in dosya_yolu:
+            raise ValueError("Geçersiz dosya yolu: null bayt içeriyor.")
+        if any(parca == ".." for parca in re.split(r"[\\/]", dosya_yolu)):
+            raise ValueError("Güvenlik ihlali: dosya yolunda '..' kullanılamaz.")
+
+        hedef = os.path.realpath(dosya_yolu)
+        for aday in (UPLOADS_DIR, PROJECTS_DIR, tempfile.gettempdir()):
+            try:
+                kok = os.path.realpath(aday)
+                if os.path.commonpath([kok, hedef]) == kok:
+                    return hedef
+            except (OSError, ValueError):
+                continue
+        raise PermissionError("Güvenlik ihlali: dosya yolu izinli dizinlerin dışında.")
+
+    @staticmethod
+    def _roi_coz(roi):
+        """Opsiyonel ROI bilgisini (x, y, w, h) tamsayı demetine dönüştürür."""
+        if roi is None:
+            return None
+        if not isinstance(roi, (list, tuple)) or len(roi) != 4:
+            raise ValueError("roi 4 elemanlı bir liste olmalıdır.")
+        if any(isinstance(v, bool) or not isinstance(v, int) for v in roi):
+            raise ValueError("roi değerleri tamsayı olmalıdır.")
+        return (roi[0], roi[1], roi[2], roi[3])
+
+    @staticmethod
+    def _tamsayi_al(deger, varsayilan: int, alan_adi: str) -> int:
+        """Opsiyonel tamsayı parametresini doğrular."""
+        if deger is None:
+            return varsayilan
+        if isinstance(deger, bool) or not isinstance(deger, int):
+            raise ValueError(f"{alan_adi} bir tamsayı olmalıdır.")
+        return deger
+
+    @staticmethod
+    def _makale_listesi_dogrula(makaleler) -> list:
+        """Makale listesinin sözlüklerden oluştuğunu doğrular."""
+        if not isinstance(makaleler, list):
+            raise ValueError("makaleler bir liste olmalıdır.")
+        if not all(isinstance(m, dict) for m in makaleler):
+            raise ValueError("makaleler içindeki her öğe bir nesne (dict) olmalıdır.")
+        return makaleler
+
+    @pyqtSlot(str, result=str)
+    def vision_yedi_segment_oku(self, payload_json: str) -> str:
+        """7-segment ekran görüntüsünü deterministik olarak okuyup JSON döner."""
+        from core.vision_classic import yedi_segment_oku
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            dosya_yolu = self._izinli_dosya_yolu_dogrula(veri.get("dosya_yolu"))
+            roi = self._roi_coz(veri.get("roi"))
+            sonuc = yedi_segment_oku(dosya_yolu, roi=roi)
+            return json.dumps(sonuc, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def vision_jel_analiz(self, payload_json: str) -> str:
+        """Jel/blot görüntüsünde şerit ve bant yoğunluk analizini JSON döner."""
+        from core.vision_classic import jel_bant_analiz
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            dosya_yolu = self._izinli_dosya_yolu_dogrula(veri.get("dosya_yolu"))
+            serit_sayisi = (
+                None
+                if veri.get("serit_sayisi") is None
+                else self._tamsayi_al(veri.get("serit_sayisi"), 1, "serit_sayisi")
+            )
+            if serit_sayisi is not None and not (1 <= serit_sayisi <= 256):
+                raise ValueError("serit_sayisi 1 ile 256 arasında olmalıdır.")
+            sonuc = jel_bant_analiz(dosya_yolu, serit_sayisi=serit_sayisi)
+            return json.dumps(sonuc, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def literatur_kumele(self, payload_json: str) -> str:
+        """Makale listesini TF-IDF ve bibliyografik eşleşme ağıyla kümeleyip JSON döner."""
+        from core.literature_map import (
+            bibliyografik_eslesme_agi,
+            metin_kumele_tfidf,
+        )
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            makaleler = self._makale_listesi_dogrula(veri.get("makaleler"))
+            kume_sayisi = self._tamsayi_al(veri.get("kume_sayisi"), 4, "kume_sayisi")
+            if kume_sayisi <= 0:
+                raise ValueError("kume_sayisi pozitif bir tamsayı olmalıdır.")
+            sonuc = {
+                "metin_kumeleme": metin_kumele_tfidf(
+                    makaleler, kume_sayisi=kume_sayisi
+                ),
+                "bibliyografik_ag": bibliyografik_eslesme_agi(makaleler),
+            }
+            return json.dumps(sonuc, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def literatur_rakip_bul(self, payload_json: str) -> str:
+        """Proje özetine en yakın rakip çalışmaları TF-IDF benzerliğiyle JSON döner."""
+        from core.literature_map import rakip_calismalari_bul
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            ozet = veri.get("ozet")
+            if not isinstance(ozet, str):
+                raise ValueError("ozet bir metin olmalıdır.")
+            makaleler = self._makale_listesi_dogrula(veri.get("makaleler"))
+            ust_n = self._tamsayi_al(veri.get("ust_n"), 10, "ust_n")
+            rakipler = rakip_calismalari_bul(
+                ozet=ozet, makaleler=makaleler, ust_n=ust_n
+            )
+            return json.dumps({"rakipler": rakipler}, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, result=str)
+    def literatur_bosluk_adaylari(self, payload_json: str) -> str:
+        """Makale külliyatındaki literatür boşluk adaylarını JSON olarak döner."""
+        from core.literature_map import bosluk_adaylari_bul
+
+        try:
+            veri = self._json_sozluk_coz(payload_json)
+            makaleler = self._makale_listesi_dogrula(veri.get("makaleler"))
+            ust_n = self._tamsayi_al(veri.get("ust_n"), 10, "ust_n")
+            adaylar = bosluk_adaylari_bul(makaleler=makaleler, ust_n=ust_n)
+            return json.dumps({"adaylar": adaylar}, ensure_ascii=False, allow_nan=False)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
     def _normalize_prosedurler(self, p):
         if not p or not isinstance(p, dict):
             return []
@@ -3682,7 +4131,7 @@ class WebBackend(QObject, ShareMixin):
                 merged["id"] = data["id"]
                 deneyler[found_idx] = merged
             else:
-                if "duzenekler" not in data: data["duzenekler"] = {"siseler": [], "tupler": [], "plateler": [], "petriler": []}
+                if "duzenekler" not in data: data["duzenekler"] = {"siseler": [], "tupler": [], "plateler": [], "petriler": [], "erlenler": []}
                 if "bagli_ornekler" not in data: data["bagli_ornekler"] = []
                 data.setdefault("sapmalar", [])
                 deneyler.append(data)
@@ -3712,6 +4161,444 @@ class WebBackend(QObject, ShareMixin):
             p[deney_key] = [d for d in (p.get(deney_key) or []) if d.get("id") != deney_id]
             self.main_window._proje_guncelle_sync(p)
             self._send_dashboard_data(pid)
+
+    # ── Sıvı Besiyeri Erlen Düzeneği API Köprüsü ──────────────────────────
+
+    def _erlen_payload_coz(self, payload) -> dict:
+        if payload is None or payload == "":
+            return {}
+        if isinstance(payload, dict):
+            return dict(payload)
+        if isinstance(payload, str):
+            return self._json_sozluk_coz(payload)
+        raise ValueError("Geçersiz payload biçimi (JSON metni veya sözlük bekleniyor).")
+
+    def _erlen_deney_bul(self, pid, deney_id):
+        resolved_pid = str(pid or "").strip() or getattr(self.main_window, "_active_pid", None)
+        if not resolved_pid:
+            raise ValueError("Aktif proje seçili değil.")
+        p = self.main_window.projeler.get(resolved_pid)
+        if not isinstance(p, dict):
+            raise ValueError(f"Proje bulunamadı: {resolved_pid}")
+
+        did = str(deney_id or "").strip()
+        if not did:
+            raise ValueError("Deney kimliği (deney_id) boş olamaz.")
+
+        for key in ("deneyler", "experiments"):
+            liste = p.get(key)
+            if isinstance(liste, list):
+                for d in liste:
+                    if isinstance(d, dict) and str(d.get("id") or "") == did:
+                        return resolved_pid, p, d
+
+        raise ValueError(f"Deney bulunamadı: {did}")
+
+    def _erlen_listesi_hazirla(self, deney: dict) -> list:
+        duz = deney.get("duzenekler")
+        if not isinstance(duz, dict):
+            duz = {"siseler": [], "tupler": [], "plateler": [], "petriler": [], "erlenler": []}
+            deney["duzenekler"] = duz
+        erlenler = duz.get("erlenler")
+        if not isinstance(erlenler, list):
+            erlenler = []
+            duz["erlenler"] = erlenler
+        return erlenler
+
+    def _erlen_bul_veya_materyalize(self, p: dict, deney: dict, erlen_id: str) -> tuple[list, int]:
+        eid = str(erlen_id or "").strip()
+        if not eid:
+            raise ValueError("Erlen kimliği (erlen_id) boş olamaz.")
+        erlenler = self._erlen_listesi_hazirla(deney)
+        for idx, item in enumerate(erlenler):
+            if isinstance(item, dict) and str(item.get("id") or "") == eid:
+                return erlenler, idx
+
+        # Mobil setup_ids üzerinden gelen erlen henüz yerel duzenekler["erlenler"] içinde yoksa materyalize et
+        dosyalar = p.get("dosyalar") if isinstance(p.get("dosyalar"), list) else None
+        norm_erlenler = normalize_duzenekler(deney, dosyalar).get("erlenler") or []
+        for item in norm_erlenler:
+            if isinstance(item, dict) and str(item.get("id") or "") == eid:
+                erlenler.append(dict(item))
+                return erlenler, len(erlenler) - 1
+
+        raise ValueError(f"Erlen bulunamadı: {eid}")
+
+    def _erlen_envanter_adi_coz(self, pid: str, media_name: str, inventory_id) -> tuple[str, str | None]:
+        m_name = str(media_name or "").strip()
+        inv_clean = str(inventory_id).strip() if inventory_id not in (None, "") else None
+        if inv_clean and not m_name:
+            for item in self._gorunur_envanterler(pid):
+                if str(item.get("eid") or "").strip() == inv_clean:
+                    m_name = str(item.get("ad") or "").strip()
+                    break
+        return m_name, inv_clean
+
+    def _erlen_kaydet_ve_yayinla(self, pid: str, p: dict, audit_action: str, audit_detail: str) -> None:
+        audit_logger = getattr(self.main_window, "audit_logger", None)
+        if audit_logger is not None and hasattr(audit_logger, "log_action"):
+            try:
+                kullanici = self._kullanici_adi() or "Sistem"
+                audit_logger.log_action(audit_action, kullanici, audit_detail)
+            except Exception:
+                pass
+        self.main_window._proje_guncelle_sync(p)
+        self._send_dashboard_data(pid)
+
+    @staticmethod
+    def _erlen_yanit(erlen: dict | None, erlenler: list, extra: dict | None = None) -> str:
+        from core.erlen_logic import hesapla_buyume_kinetigi, normalize_erlen_dict, toplam_hacim_ml
+
+        paket: dict = {
+            "ok": True,
+            "erlenler": [normalize_erlen_dict(e) for e in erlenler if isinstance(e, dict)],
+        }
+        if erlen is not None:
+            norm = normalize_erlen_dict(erlen)
+            paket["erlen"] = norm
+            paket["toplam_hacim_ml"] = toplam_hacim_ml(norm)
+            paket["kinetik"] = hesapla_buyume_kinetigi(norm)
+        if extra:
+            paket.update(extra)
+        return json.dumps(paket, ensure_ascii=False, allow_nan=False)
+
+    @pyqtSlot(str, result=str)
+    def erlen_envanter_secenekleri(self, pid: str = "") -> str:
+        """Erlen besiyeri seçimi için hazır sıvı besiyerlerini ve görünür envanteri JSON döner."""
+        from core.erlen_logic import HAZIR_SIVI_BESIYERLERI
+
+        try:
+            resolved_pid = str(pid or "").strip() or getattr(self.main_window, "_active_pid", None)
+            gorunur = self._gorunur_envanterler(resolved_pid)
+            secenekler = [
+                {
+                    "eid": str(k.get("eid") or ""),
+                    "ad": str(k.get("ad") or ""),
+                    "miktar": k.get("miktar", 0),
+                    "birim": str(k.get("birim") or ""),
+                    "kapsam": str(k.get("kapsam") or ""),
+                    "lokasyon": str(k.get("lokasyon") or ""),
+                    "lot": str(k.get("lot") or ""),
+                    "skt": str(k.get("skt") or ""),
+                }
+                for k in gorunur
+                if isinstance(k, dict) and str(k.get("ad") or "").strip()
+            ]
+            return json.dumps(
+                {
+                    "ok": True,
+                    "hazir_besiyerleri": list(HAZIR_SIVI_BESIYERLERI),
+                    "envanter": secenekler,
+                },
+                ensure_ascii=False,
+                allow_nan=False,
+            )
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, result=str)
+    def erlen_ekle(self, pid: str, deney_id: str, payload) -> str:
+        """Deneye yeni bir Sıvı Besiyeri Erlen düzeneği ekler."""
+        from core.erlen_logic import sonraki_erlen_kodu, yeni_erlen_dict
+
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            veri = self._erlen_payload_coz(payload)
+            erlenler = self._erlen_listesi_hazirla(deney)
+
+            dosyalar = p.get("dosyalar") if isinstance(p.get("dosyalar"), list) else None
+            tum_erlenler = normalize_duzenekler(deney, dosyalar).get("erlenler") or erlenler
+            kod = str(veri.get("code") or "").strip() or sonraki_erlen_kodu(tum_erlenler)
+            label = str(veri.get("label") if "label" in veri else (veri.get("ad") or "")).strip()
+
+            m_name, inv_id = self._erlen_envanter_adi_coz(
+                resolved_pid,
+                veri.get("media_name", ""),
+                veri.get("inventory_id"),
+            )
+            color_hex = str(veri.get("color_hex") or "").strip()
+
+            erlen = yeni_erlen_dict(
+                code=kod,
+                label=label,
+                capacity_ml=veri.get("capacity_ml", 250.0),
+                initial_volume_ml=veri.get("initial_volume_ml", 0.0),
+                media_name=m_name,
+                color_hex=color_hex,
+                inventory_id=inv_id,
+                temperature_c=veri.get("temperature_c", 37.0) if "temperature_c" in veri else 37.0,
+                shaking_rpm=veri.get("shaking_rpm", 180) if "shaking_rpm" in veri else 180,
+                organism_name=veri.get("organism_name", ""),
+                sample_id=veri.get("sample_id"),
+                target_working_volume_ml=veri.get("target_working_volume_ml"),
+                status=veri.get("status", "PREPARED"),
+                od_to_cfu_factor=veri.get("od_to_cfu_factor", 8.0e8),
+                incubation_start_millis=veri.get("incubation_start_millis"),
+                notes=veri.get("notes", ""),
+                erlen_id=veri.get("id"),
+            )
+            erlenler.append(erlen)
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_EKLENDI",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {erlen['code']} ({erlen['label'] or erlen['capacity_ml']} mL)",
+            )
+            return self._erlen_yanit(erlen, erlenler)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def erlen_guncelle(self, pid: str, deney_id: str, erlen_id: str, payload) -> str:
+        """Mevcut erlenin üstverisini (kapasite, ad, RPM, sıcaklık, durum, not vb.) günceller."""
+        from core.erlen_logic import (
+            ERLEN_STATUSES,
+            normalize_erlen_dict,
+            toplam_hacim_ml,
+        )
+
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            veri = self._erlen_payload_coz(payload)
+            erlenler, idx = self._erlen_bul_veya_materyalize(p, deney, erlen_id)
+            mevcut = normalize_erlen_dict(erlenler[idx])
+            mevcut_hacim = toplam_hacim_ml(mevcut)
+
+            if "code" in veri:
+                yeni_kod = str(veri.get("code") or "").strip()
+                if yeni_kod:
+                    mevcut["code"] = yeni_kod
+            if "label" in veri:
+                mevcut["label"] = str(veri.get("label") or "").strip()
+            elif "ad" in veri:
+                mevcut["label"] = str(veri.get("ad") or "").strip()
+
+            if "capacity_ml" in veri and veri.get("capacity_ml") is not None:
+                yeni_cap = float(veri["capacity_ml"])
+                if not math.isfinite(yeni_cap) or yeni_cap <= 0.0:
+                    raise ValueError("Kapasite 0'dan büyük olmalıdır.")
+                if yeni_cap + 1e-6 < mevcut_hacim:
+                    raise ValueError(
+                        f"Kapasite ({yeni_cap:.2f} mL) mevcut sıvı hacminden ({mevcut_hacim:.2f} mL) küçük olamaz."
+                    )
+                mevcut["capacity_ml"] = round(yeni_cap, 6)
+
+            if "target_working_volume_ml" in veri and veri.get("target_working_volume_ml") is not None:
+                hedef = float(veri["target_working_volume_ml"])
+                if not math.isfinite(hedef) or hedef <= 0.0:
+                    raise ValueError("Hedef çalışma hacmi 0'dan büyük olmalıdır.")
+                mevcut["target_working_volume_ml"] = round(min(hedef, mevcut["capacity_ml"]), 6)
+
+            if "temperature_c" in veri:
+                val = veri.get("temperature_c")
+                mevcut["temperature_c"] = None if val in (None, "") else float(val)
+
+            if "shaking_rpm" in veri:
+                val = veri.get("shaking_rpm")
+                mevcut["shaking_rpm"] = None if val in (None, "") else int(round(float(val)))
+
+            if "organism_name" in veri:
+                mevcut["organism_name"] = str(veri.get("organism_name") or "").strip()
+
+            if "sample_id" in veri:
+                sid = veri.get("sample_id")
+                mevcut["sample_id"] = str(sid).strip() if sid not in (None, "") else None
+
+            if "od_to_cfu_factor" in veri and veri.get("od_to_cfu_factor") is not None:
+                faktor = float(veri["od_to_cfu_factor"])
+                if not math.isfinite(faktor) or faktor <= 0.0:
+                    raise ValueError("OD600→CFU/mL dönüşüm katsayısı 0'dan büyük olmalıdır.")
+                mevcut["od_to_cfu_factor"] = faktor
+
+            if "status" in veri and veri.get("status"):
+                st = str(veri["status"]).strip().upper()
+                if st not in ERLEN_STATUSES:
+                    raise ValueError(f"Geçersiz erlen durumu: {st}")
+                mevcut["status"] = st
+                if st == "INCUBATING" and mevcut.get("incubation_start_millis") is None and "incubation_start_millis" not in veri:
+                    mevcut["incubation_start_millis"] = int(time.time() * 1000)
+
+            if "incubation_start_millis" in veri:
+                val = veri.get("incubation_start_millis")
+                mevcut["incubation_start_millis"] = None if val in (None, "") else int(val)
+
+            if "notes" in veri:
+                mevcut["notes"] = str(veri.get("notes") or "").strip()
+
+            guncel = normalize_erlen_dict(mevcut)
+            erlenler[idx] = guncel
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_GUNCELLENDI",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {guncel['code']}",
+            )
+            return self._erlen_yanit(guncel, erlenler)
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, result=str)
+    def erlen_sil(self, pid: str, deney_id: str, erlen_id: str) -> str:
+        """Deneyden belirtilen erleni siler."""
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            eid = str(erlen_id or "").strip()
+            if not eid:
+                raise ValueError("Silinecek erlen kimliği (erlen_id) boş olamaz.")
+
+            erlenler = self._erlen_listesi_hazirla(deney)
+            hedef = next((e for e in erlenler if isinstance(e, dict) and str(e.get("id") or "") == eid), None)
+            if hedef is None:
+                raise ValueError(f"Erlen bulunamadı: {eid}")
+
+            erlenler[:] = [e for e in erlenler if not (isinstance(e, dict) and str(e.get("id") or "") == eid)]
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_SILINDI",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {hedef.get('code', eid)}",
+            )
+            return self._erlen_yanit(None, erlenler, extra={"deleted_id": eid})
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def erlen_cekim_ve_tamamla(self, pid: str, deney_id: str, erlen_id: str, payload) -> str:
+        """Erlenden homojen sıvı çekimi yapar ve opsiyonel olarak taze besiyeriyle tamamlar."""
+        from core.erlen_logic import homojen_cekim_ve_tamamla
+
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            veri = self._erlen_payload_coz(payload)
+            erlenler, idx = self._erlen_bul_veya_materyalize(p, deney, erlen_id)
+
+            m_name, inv_id = self._erlen_envanter_adi_coz(
+                resolved_pid,
+                veri.get("media_name", ""),
+                veri.get("inventory_id"),
+            )
+            guncel, event = homojen_cekim_ve_tamamla(
+                erlenler[idx],
+                withdraw_ml=veri.get("withdraw_ml", 0.0),
+                purpose=veri.get("purpose", ""),
+                auto_replenish=bool(veri.get("auto_replenish", False)),
+                media_name=m_name,
+                color_hex=str(veri.get("color_hex") or "").strip() or "#38BDF8",
+                inventory_id=inv_id,
+                add_estimated_pop=bool(veri.get("add_estimated_pop", True)),
+                elapsed_hours=veri.get("elapsed_hours"),
+                note=veri.get("note", ""),
+            )
+            erlenler[idx] = guncel
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_CEKIM",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {guncel['code']} — -{event['delta_withdraw_ml']} mL"
+                + (f" / +{event['delta_add_ml']} mL {event['added_media_name'] or ''}" if event["delta_add_ml"] > 0 else ""),
+            )
+            return self._erlen_yanit(guncel, erlenler, extra={"event": event})
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def erlen_besiyeri_ekle(self, pid: str, deney_id: str, erlen_id: str, payload) -> str:
+        """Erlene manuel besiyeri ekler veya hedef hacme tamamlar (`is_top_up=True`)."""
+        from core.erlen_logic import besiyeri_ekle_veya_tamamla
+
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            veri = self._erlen_payload_coz(payload)
+            erlenler, idx = self._erlen_bul_veya_materyalize(p, deney, erlen_id)
+
+            m_name, inv_id = self._erlen_envanter_adi_coz(
+                resolved_pid,
+                veri.get("media_name", ""),
+                veri.get("inventory_id"),
+            )
+            amount_val = veri.get("amount_or_target_ml")
+            if amount_val is None:
+                amount_val = veri.get("target_ml") if veri.get("is_top_up") else veri.get("amount_ml")
+
+            guncel, event = besiyeri_ekle_veya_tamamla(
+                erlenler[idx],
+                media_name=m_name,
+                color_hex=str(veri.get("color_hex") or "").strip() or "#38BDF8",
+                inventory_id=inv_id,
+                amount_or_target_ml=amount_val if amount_val is not None else 0.0,
+                is_top_up=bool(veri.get("is_top_up", False)),
+                add_estimated_pop=bool(veri.get("add_estimated_pop", False)),
+                elapsed_hours=veri.get("elapsed_hours"),
+                note=veri.get("note", ""),
+            )
+            erlenler[idx] = guncel
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_BESIYERI_EKLENDI",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {guncel['code']} — +{event['delta_add_ml']} mL {event['added_media_name'] or ''}",
+            )
+            return self._erlen_yanit(guncel, erlenler, extra={"event": event})
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def erlen_populasyon_kaydet(self, pid: str, deney_id: str, erlen_id: str, payload) -> str:
+        """Erlene yeni popülasyon ölçümü ekler veya `record_id` ile mevcut kaydı günceller."""
+        from core.erlen_logic import populasyon_ekle_veya_guncelle
+
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            veri = self._erlen_payload_coz(payload)
+            erlenler, idx = self._erlen_bul_veya_materyalize(p, deney, erlen_id)
+
+            fmt = veri.get("format") or veri.get("fmt") or veri.get("input_format") or "OD600"
+            guncel, record = populasyon_ekle_veya_guncelle(
+                erlenler[idx],
+                record_id=veri.get("record_id") or veri.get("id"),
+                fmt=fmt,
+                raw_value=veri.get("raw_value", 0.0),
+                mantissa=veri.get("mantissa"),
+                exponent=veri.get("exponent"),
+                elapsed_hours=veri.get("elapsed_hours"),
+                note=veri.get("note", ""),
+                is_estimated=bool(veri.get("is_estimated", False)),
+            )
+            erlenler[idx] = guncel
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_POPULASYON_KAYDEDILDI",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {guncel['code']} — {record['format']}={record['raw_value']}",
+            )
+            return self._erlen_yanit(guncel, erlenler, extra={"record": record})
+        except Exception as exc:
+            return self._json_hata(str(exc))
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def erlen_populasyon_sil(self, pid: str, deney_id: str, erlen_id: str, record_id: str) -> str:
+        """Erlendeki belirtilen popülasyon ölçüm kaydını siler."""
+        from core.erlen_logic import populasyon_sil
+
+        try:
+            resolved_pid, p, deney = self._erlen_deney_bul(pid, deney_id)
+            erlenler, idx = self._erlen_bul_veya_materyalize(p, deney, erlen_id)
+
+            rid = str(record_id or "").strip()
+            guncel, silindi = populasyon_sil(erlenler[idx], rid)
+            if not silindi:
+                raise ValueError(f"Popülasyon kaydı bulunamadı: {rid}")
+
+            erlenler[idx] = guncel
+            self._erlen_kaydet_ve_yayinla(
+                resolved_pid,
+                p,
+                "ERLEN_POPULASYON_SILINDI",
+                f"Deney: {deney.get('ad', deney_id)} — Erlen: {guncel['code']} — Kayıt: {rid}",
+            )
+            return self._erlen_yanit(guncel, erlenler, extra={"deleted_record_id": rid})
+        except Exception as exc:
+            return self._json_hata(str(exc))
 
     def _normalize_assigned_to(self, liste):
         return _normalize_assigned_to(liste, _kendi_adim(self.main_window))

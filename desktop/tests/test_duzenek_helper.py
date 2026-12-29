@@ -23,6 +23,7 @@ def test_bos_veya_none_deney_dort_bos_liste_doner(deney):
         "tupler": [],
         "plateler": [],
         "petriler": [],
+        "erlenler": [],
     }
 
 
@@ -34,6 +35,7 @@ def test_mevcut_duzenekler_korunur_ve_mutasyon_olmaz():
             "tupler": [{"id": "t1", "ad": "Tüp A"}],
             "plateler": [{"id": "p1", "ad": "96-well"}],
             "petriler": [{"id": "pt1", "ad": "Agar"}],
+            "erlenler": [{"id": "e1", "code": "E1", "label": "LB Kültür"}],
         },
     }
     orijinal_deney = copy.deepcopy(deney)
@@ -45,12 +47,14 @@ def test_mevcut_duzenekler_korunur_ve_mutasyon_olmaz():
         "tupler": [{"id": "t1", "ad": "Tüp A"}],
         "plateler": [{"id": "p1", "ad": "96-well"}],
         "petriler": [{"id": "pt1", "ad": "Agar"}],
+        "erlenler": [{"id": "e1", "code": "E1", "label": "LB Kültür"}],
     }
 
     # Dönen dict ve listeler üzerinde yapılan değişiklik orijinali etkilememeli
     sonuc["siseler"].append({"id": "s2", "ad": "Yeni"})
     sonuc["plateler"][0]["ad"] = "Değişti"
     sonuc["petriler"].clear()
+    sonuc["erlenler"].clear()
     assert deney == orijinal_deney
 
 
@@ -120,7 +124,11 @@ def test_setup_ids_ve_setups_dizisi_cozumlemesi():
         ("MICROPLATE", "plateler"),
         ("TUBERACK", "tupler"),
         ("BOTTLE", "siseler"),
+        ("FLASK", "siseler"),
         ("PETRI", "petriler"),
+        ("ERLEN", "erlenler"),
+        ("ERLENMEYER", "erlenler"),
+        ("ERLEN_FLASK", "erlenler"),
     ],
 )
 def test_tekil_setup_type_cozumlemesi(setup_type, beklenen_kategori):

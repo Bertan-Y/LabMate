@@ -1,0 +1,91 @@
+name: LabMate DevSecOps Security and Test Pipeline
+
+on:
+  push:
+    branches: [ "main", "master", "develop" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  # 1. GÜVENLİK TARAMALARI (Secret Scanning & Dependency CVE Checks)
+  security_scans:
+    name: DevSecOps Static Analysis & Secret Scanning
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # A. Gitleaks Secret Scanning (Unutulmuş API Key ve Hassas Veri Taraması)
+      - name: Run Gitleaks (Secret Scanner)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: false # Gizli veri bulunursa build işlemine İZİN VERME, İPTAL ET!
+
+      # B. OWASP Dependency-Check (Kütüphane CVE Açık Taraması)
+      - name: Run OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: 'LabMate Android'
+          path: '.'
+          format: 'HTML'
+          out: 'reports'
+          # Eğer kritiklik seviyesi (CVSS Score) >= 7.0 (High/Critical) olan bir CVE bulunursa build'i iptal et
+          args: '--failOnCVSS 7 --enableSupplementalAndDeprecated'
+
+      - name: Upload Security Vulnerability Reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-vulnerability-reports
+          path: reports
+
+  # 2. DERLEME VE SIZMA (RASP / KRİPTO) TESTLERİ
+  build_and_test:
+    name: Android Build & Cryptographic RASP Tests
+    runs-on: macos-13 # macOS runners support hardware acceleration for Android Emulator execution
+    needs: security_scans
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      # Eğer gradlew dosyası eksikse on-the-fly (anında) gradle wrapper üret
+      - name: Initialize Gradle Wrapper if Missing
+        run: |
+          if [ ! -f gradlew ]; then
+            echo "Gradle wrapper missing. Generating..."
+            gradle wrapper || jar -cvf dummy.jar . || true
+          fi
+          chmod +x gradlew || true
+
+      # A. Kriptografik Sıfır Tolerans JVM Unit Testlerini Çalıştır
+      - name: Run Cryptographic JVM Unit Tests
+        run: ./gradlew testDebugUnitTest --info
+
+      # B. Kırmızı Takım RASP ve Donanımsal Enclave Instrumented Testlerini Emülatörde Çalıştır
+      - name: Run RASP Red Team Instrumented Tests in Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: default
+          arch: x86_64
+          force-avd-creation: false
+          disable-spellchecker: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew connectedAndroidTest --info

@@ -16,6 +16,7 @@
                 <button type="button" id="hs-tab-btn-3" role="tab" aria-selected="false" onclick="hesapSekmeGoster(3)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">Yüzde Çözelti</button>
                 <button type="button" id="hs-tab-btn-4" role="tab" aria-selected="false" onclick="hesapSekmeGoster(4)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">PCR MasterMix</button>
                 <button type="button" id="hs-tab-btn-5" role="tab" aria-selected="false" onclick="hesapSekmeGoster(5)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">Deney Notu</button>
+                <button type="button" id="hs-tab-btn-6" role="tab" aria-selected="false" onclick="hesapSekmeGoster(6)" class="px-3 py-1.5 rounded text-xs font-bold transition-colors border bg-transparent text-[#b0b8d0] border-transparent hover:text-[#4fdbc8] hover:border-[#4fdbc8]/25">DoE &amp; Güç</button>
             </div>
 
             <div class="p-6 flex flex-col gap-4 bg-[#080e1e]/90 text-left overflow-y-auto flex-1">
@@ -153,6 +154,75 @@
                     </div>
                     <label for="hs-not-metin" class="block text-xs text-[#6b7394] font-bold uppercase">Markdown Önizleme</label>
                     <textarea id="hs-not-metin" rows="7" readonly class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-xs font-mono text-[#e2e8f8] focus:border-[#4fdbc8] outline-none resize-y" placeholder="Markdown çıktısı burada görünür..."></textarea>
+                </div>
+
+                <!-- 6) DoE & Güç Analizi -->
+                <div id="hs-sekme-6" role="tabpanel" class="hidden flex flex-col gap-5">
+                    <div class="flex flex-col gap-3">
+                        <h3 class="text-xs text-[#4fdbc8] font-bold uppercase tracking-wide">Güç Analizi (Sample Size)</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label for="hs-doe-test" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Test Tipi</label>
+                                <select id="hs-doe-test" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                                    <option value="t_ind" selected>Bağımsız t-testi (t_ind)</option>
+                                    <option value="t_paired">Eşleştirilmiş t-testi (t_paired)</option>
+                                    <option value="anova">Tek Yönlü ANOVA (anova)</option>
+                                    <option value="chi2">Ki-Kare (chi2)</option>
+                                    <option value="prop">Oran Karşılaştırma (prop)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="hs-doe-etki" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Etki Büyüklüğü</label>
+                                <input type="number" step="any" min="0.01" id="hs-doe-etki" value="0.5" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div>
+                                <label for="hs-doe-alpha" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Alpha (α)</label>
+                                <input type="number" step="0.005" min="0.001" max="0.5" id="hs-doe-alpha" value="0.05" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div>
+                                <label for="hs-doe-guc" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Güç (1-β)</label>
+                                <input type="number" step="0.05" min="0.1" max="0.999" id="hs-doe-guc" value="0.80" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div>
+                                <label for="hs-doe-grup" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Grup Sayısı</label>
+                                <input type="number" step="1" min="2" max="20" id="hs-doe-grup" value="2" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div class="flex items-end">
+                                <button type="button" id="hs-doe-hesapla-btn" class="w-full px-4 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm shadow-[0_0_10px_rgba(79,219,200,0.3)] flex items-center justify-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[18px]">calculate</span> Hesapla
+                                </button>
+                            </div>
+                        </div>
+                        <div id="hs-doe-guc-sonuc" aria-live="polite"></div>
+                    </div>
+
+                    <div class="border-t border-[#1e2d4a] pt-4 flex flex-col gap-3">
+                        <h3 class="text-xs text-[#4fdbc8] font-bold uppercase tracking-wide">Mikroplaka Yerleşimi</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-6">
+                                <label for="hs-doe-gruplar" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Grup Sayıları (Ad:Sayı)</label>
+                                <input type="text" id="hs-doe-gruplar" value="Kontrol:12, Doz1:12, Doz2:12" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none" placeholder="Örn: Kontrol:12, Doz1:12">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="hs-doe-satir" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Satır</label>
+                                <input type="number" step="1" min="1" max="16" id="hs-doe-satir" value="8" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-2.5 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="hs-doe-sutun" class="block text-xs text-[#6b7394] font-bold uppercase mb-1">Sütun</label>
+                                <input type="number" step="1" min="1" max="24" id="hs-doe-sutun" value="12" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-2.5 py-2 text-sm text-[#e2e8f8] focus:border-[#4fdbc8] outline-none">
+                            </div>
+                            <div class="sm:col-span-2 flex items-center h-9">
+                                <label class="inline-flex items-center gap-1.5 text-xs text-[#b0b8d0] cursor-pointer select-none">
+                                    <input type="checkbox" id="hs-doe-kenar" class="accent-[#4fdbc8] w-3.5 h-3.5" checked>
+                                    <span>Kenar Boş</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="button" id="hs-doe-plaka-btn" class="self-start px-4 py-2 bg-[rgba(79,219,200,0.12)] border border-[#4fdbc8]/40 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors font-bold text-sm flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]">grid_on</span> Plaka Yerleşimi Üret
+                        </button>
+                        <div id="hs-doe-plaka-sonuc" aria-live="polite"></div>
+                    </div>
                 </div>
 
             </div>

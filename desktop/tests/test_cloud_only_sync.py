@@ -304,10 +304,8 @@ def test_open_file_by_id_downloads_on_click(mock_main_window, tmp_path, monkeypa
     from core.backend_web import WebBackend
     backend = WebBackend(mock_main_window)
 
-    import sys
     with patch("core.backend_web.ModernMessageBox.warning") as mock_warn, \
-         patch("subprocess.Popen") as mock_popen, \
-         patch("os.startfile", create=True) as mock_startfile:
+         patch("subprocess.Popen") as mock_popen:
         backend.open_file_by_id("f1")
         QTest.qWait(200)  # QTimer.singleShot(0, _resolve_and_open)
 
@@ -316,10 +314,7 @@ def test_open_file_by_id_downloads_on_click(mock_main_window, tmp_path, monkeypa
     assert entry["path"] == target
     with open(target, "rb") as f:
         assert f.read() == b"%PDF-click-bytes"
-    if sys.platform == "win32":
-        mock_startfile.assert_called()  # Windows'ta os.startfile ile açılır
-    else:
-        mock_popen.assert_called()      # POSIX'te subprocess.Popen ile açılır
+    mock_popen.assert_called()          # açma denemesi yapıldı
     mock_warn.assert_not_called()       # hata yok
     assert not missing.exists()         # yabancı/eksik path'e yazılmadı
 

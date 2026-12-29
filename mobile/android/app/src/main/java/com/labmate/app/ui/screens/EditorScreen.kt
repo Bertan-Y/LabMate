@@ -1401,6 +1401,8 @@ fun PlateLayoutEditor(
                             is com.labmate.app.data.Microplate -> "${setup.type.name} Mikropile Şablonu"
                             is com.labmate.app.data.DynamicTubeRack -> "Dinamik Tüp Sporu (Tube Rack)"
                             is com.labmate.app.data.LabBottleSetup -> "Laboratuvar Şişesi / Kap"
+                            is com.labmate.app.data.PetriSetup -> "Petri Grubu (${setup.petris.size} petri)"
+                            is com.labmate.app.data.ErlenSetup -> "Sıvı Besiyeri Erlen Düzeneği (${setup.erlens.size} erlen)"
                             else -> "Düzenek"
                         },
                         style = MaterialTheme.typography.titleMedium,
@@ -1754,6 +1756,66 @@ fun PlateLayoutEditor(
                                     fontSize = 12.sp,
                                     color = if (hasEntries) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f) else textColor.copy(alpha = 0.6f)
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+            is com.labmate.app.data.ErlenSetup -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(surfaceColor, RoundedCornerShape(12.dp))
+                        .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "SIVI BESİYERİ ERLEN DÜZENEĞİ (${setup.erlens.size} ERLEN)",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp,
+                        color = accentColor
+                    )
+                    if (setup.erlens.isEmpty()) {
+                        Text(
+                            text = "Bu düzenekte henüz erlen yok. Tam etkileşimli yönetim için Deney Detay ekranından açabilirsiniz.",
+                            fontSize = 12.sp,
+                            color = textColor.copy(alpha = 0.7f)
+                        )
+                    } else {
+                        setup.erlens.forEach { flask ->
+                            val hacim = com.labmate.app.logic.ErlenKulturMantigi.toplamHacimMl(flask)
+                            val doluluk = com.labmate.app.logic.ErlenKulturMantigi.dolulukYuzdesi(flask).toInt()
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Science,
+                                        contentDescription = null,
+                                        tint = accentColor,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "${flask.code}${if (flask.label.isNotBlank()) " — ${flask.label}" else ""}",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 14.sp,
+                                            color = textColor
+                                        )
+                                        Text(
+                                            text = "${String.format(java.util.Locale.US, "%.1f", hacim)} / ${flask.capacityMl.toInt()} mL (%$doluluk) · ${flask.temperatureC}°C · ${flask.shakingRpm} RPM",
+                                            fontSize = 12.sp,
+                                            color = textColor.copy(alpha = 0.75f)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

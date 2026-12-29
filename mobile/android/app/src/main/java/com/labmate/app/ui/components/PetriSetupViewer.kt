@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.labmate.app.data.*
 import com.labmate.app.logic.*
+import com.labmate.app.ui.components.petri.HAZIR_PETRI_BESIYERLERI
 import com.labmate.app.ui.components.petri.PetriDishCanvas
 import com.labmate.app.ui.components.petri.besiyeriZemini
 import com.labmate.app.ui.viewmodel.LabMateViewModel
@@ -1219,6 +1220,20 @@ private fun PasajDialog(
                     }
                 }
 
+                Text("Besiyeri:", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    HAZIR_PETRI_BESIYERLERI.forEach { besiyeri ->
+                        FilterChip(
+                            selected = yeniBesiyeri.equals(besiyeri, ignoreCase = true),
+                            onClick = { yeniBesiyeri = besiyeri },
+                            label = { Text(besiyeri, fontSize = 10.5.sp) }
+                        )
+                    }
+                }
+
                 OutlinedTextField(
                     value = yeniBesiyeri,
                     onValueChange = { yeniBesiyeri = it },
@@ -1431,8 +1446,6 @@ private fun PetriDuzenleDialog(
     var targetHours by remember { mutableStateOf(petri?.targetDurationHours?.toString() ?: "24") }
     var seciliOrnekId by remember { mutableStateOf(petri?.sampleId) }
 
-    val hazirBesiyerleri = listOf("Mueller-Hinton Agar", "LB Agar", "Nutrient Agar", "Kanlı Agar", "MacConkey Agar", "Sabouraud Agar")
-
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(18.dp),
@@ -1511,9 +1524,9 @@ private fun PetriDuzenleDialog(
                 // Besiyeri
                 Text("Besiyeri:", fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    hazirBesiyerleri.forEach { b ->
+                    HAZIR_PETRI_BESIYERLERI.forEach { b ->
                         FilterChip(
-                            selected = mediaName == b,
+                            selected = mediaName.equals(b, ignoreCase = true),
                             onClick = { mediaName = b },
                             label = { Text(b, fontSize = 10.5.sp) }
                         )

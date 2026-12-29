@@ -41,13 +41,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.labmate.app.data.*
+import com.labmate.app.logic.ErlenKulturMantigi
+import com.labmate.app.logic.InventoryStore
 import com.labmate.app.ui.components.ProcedureTab
+import com.labmate.app.ui.components.erlen.BesiyeriKaynakSecici
+import com.labmate.app.ui.components.erlen.ERLEN_KAPASITE_ONAYARLARI
+import com.labmate.app.ui.components.erlen.ErlenSetupViewer
+import com.labmate.app.ui.components.erlen.SeciliBesiyeriKaynak
 import com.labmate.app.ui.components.hacimMetni
 import com.labmate.app.ui.components.miktarDogrulamaHatasi
 import com.labmate.app.ui.components.parseMiktarMetni
+import com.labmate.app.ui.components.petri.HAZIR_PETRI_BESIYERLERI
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.labmate.app.ui.viewmodel.LabMateViewModel
 import com.labmate.app.ui.viewmodel.WellFormat
 import com.labmate.app.ui.viewmodel.SelectionMode
@@ -454,8 +464,9 @@ fun ExperimentDetailScreen(
                                 items(setupFiles, key = { it.id }) { file ->
                                     val cnt = file.experimentSetupContainer ?: com.labmate.app.data.ExperimentSetupContainer(setupType = "MICROPLATE", plateType = com.labmate.app.data.PlateType.WELL_96, wells = emptyMap())
                                     val isPetri = cnt.setupType == "PETRI" || file.name.endsWith(".petri", ignoreCase = true)
+                                    val isErlen = cnt.setupType == "ERLEN" || file.name.endsWith(".erlen", ignoreCase = true)
                                     val isBottle = cnt.setupType == "BOTTLE" || file.name.endsWith(".bottle", ignoreCase = true)
-                                    val isMicroplate = !isPetri && !isBottle && cnt.setupType != "TUBERACK"
+                                    val isMicroplate = !isPetri && !isErlen && !isBottle && cnt.setupType != "TUBERACK"
                                     
                                     var showDeleteDialogForFile by remember { mutableStateOf(false) }
                                     
@@ -509,6 +520,7 @@ fun ExperimentDetailScreen(
                             Icon(
                                 when {
                                     isPetri -> Icons.Rounded.Biotech
+                                    isErlen -> Icons.Rounded.LocalDrink
                                     isBottle -> Icons.Rounded.WaterDrop
                                     isMicroplate -> Icons.Rounded.GridView
                                     else -> Icons.Rounded.Science
@@ -524,6 +536,11 @@ fun ExperimentDetailScreen(
                             Spacer(Modifier.height(4.dp))
                             val subLabel = when {
                                 isPetri -> "Petri Grubu · ${cnt.petris?.size ?: 0} petri"
+                                isErlen -> {
+                                    val erlenler = cnt.erlens ?: emptyList()
+                                    val toplamMl = erlenler.sumOf { ErlenKulturMantigi.toplamHacimMl(it) }
+                                    "Erlen Kültür · ${erlenler.size} erlen · ${hacimMetni(toplamMl)} mL"
+                                }
                                 isBottle -> "Şişe · ${hacimMetni(cnt.volumeMl)} mL"
                                 isMicroplate -> "Mikroplaka · ${cnt.plateType?.name ?: "Bilinmiyor"}"
                                 else -> "Tüp Rack · ${cnt.tubes?.size ?: 0} tüp"
@@ -1205,6 +1222,26 @@ fun ExperimentDetailScreen(
             var petriCondition by remember { mutableStateOf("Aerobik") }
             var petriTargetHoursText by remember { mutableStateOf("24") }
             var petriSampleId by remember { mutableStateOf<String?>(null) }
+            // Erlen sıvı besiyeri düzeneği başlangıç parametreleri
+            var erlenCapText by remember { mutableStateOf("500") }
+            var erlenInitVolText by remember { mutableStateOf("100") }
+            var erlenTempText by remember { mutableStateOf("37") }
+            var erlenRpmText by remember { mutableStateOf("180") }
+            var erlenOrganismText by remember { mutableStateOf("") }
+            var erlenMediaSource by remember { mutableStateOf(SeciliBesiyeriKaynak()) }
+            val dialogContext = LocalContext.current
+            var dialogEnvanterKayitlari by remember { mutableStateOf<List<EnvanterKayit>>(emptyList()) }
+            LaunchedEffect(project.id) {
+                dialogEnvanterKayitlari = withContext(Dispatchers.IO) {
+                    try {
+                        InventoryStore.init(dialogContext)
+                        EnvanterKayit.gorunurOlanlar(project.id)
+                            .sortedBy { it.ad.lowercase() }
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                }
+            }
             var locationText by remember { mutableStateOf("") }
             var incubationText by remember { mutableStateOf("") }
 
@@ -1223,7 +1260,8 @@ fun ExperimentDetailScreen(
                 "WELL_96" to "96-Well Mikroplaka (.plate)",
                 "TUBERACK" to "Dinamik Tüp Sporu (Portüp .tüp)",
                 "BOTTLE" to "Şişe (LabGlassware .bottle)",
-                "PETRI" to "Petri Grubu / Ekim (.petri)"
+                "PETRI" to "Petri Grubu / Ekim (.petri)",
+                "ERLEN" to "Erlen — Sıvı Besiyeri / Sürekli Kültür (.erlen)"
             )
 
             // Tür bazlı şart alanları: seçili türe göre tüp sayısı veya şişe hacmi
@@ -1283,10 +1321,24 @@ fun ExperimentDetailScreen(
                             }
                         }
 
+                        Text("Varsayılan Besiyeri", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            HAZIR_PETRI_BESIYERLERI.forEach { besiyeri ->
+                                FilterChip(
+                                    selected = petriMediaName.equals(besiyeri, ignoreCase = true),
+                                    onClick = { petriMediaName = besiyeri },
+                                    label = { Text(besiyeri, fontSize = 11.sp) }
+                                )
+                            }
+                        }
+
                         OutlinedTextField(
                             value = petriMediaName,
                             onValueChange = { petriMediaName = it },
-                            label = { Text("Varsayılan Besiyeri (Örn: LB Agar, Kanlı Agar)") },
+                            label = { Text("Varsayılan Besiyeri (Örn: TSA, NA, LB Agar, Kanlı Agar)") },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -1343,6 +1395,80 @@ fun ExperimentDetailScreen(
                                 }
                             }
                         }
+                    }
+                    "ERLEN" -> {
+                        Text("Erlen Kapasitesi (mL)", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            ERLEN_KAPASITE_ONAYARLARI.forEach { preset ->
+                                val secili = erlenCapText.trim().replace(",", ".").toDoubleOrNull()?.let { kotlin.math.abs(it - preset) < 0.5 } == true
+                                FilterChip(
+                                    selected = secili,
+                                    onClick = {
+                                        erlenCapText = preset.toInt().toString()
+                                        val idealInit = (preset * 0.2).toInt().coerceAtLeast(10)
+                                        erlenInitVolText = idealInit.toString()
+                                    },
+                                    label = { Text("${preset.toInt()} mL", fontSize = 11.sp) }
+                                )
+                            }
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = erlenCapText,
+                                onValueChange = { erlenCapText = it },
+                                label = { Text("Kapasite (mL)") },
+                                modifier = Modifier.weight(1f),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = erlenInitVolText,
+                                onValueChange = { erlenInitVolText = it },
+                                label = { Text("Başlangıç (mL)") },
+                                modifier = Modifier.weight(1f),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true
+                            )
+                        }
+
+                        BesiyeriKaynakSecici(
+                            secim = erlenMediaSource,
+                            onSecimDegisti = { erlenMediaSource = it },
+                            envanterKayitlari = dialogEnvanterKayitlari,
+                            baslik = "Başlangıç Sıvı Besiyeri"
+                        )
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(
+                                value = erlenTempText,
+                                onValueChange = { erlenTempText = it },
+                                label = { Text("Sıcaklık (°C)") },
+                                modifier = Modifier.weight(1f),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                value = erlenRpmText,
+                                onValueChange = { erlenRpmText = it },
+                                label = { Text("Çalkalama (RPM)") },
+                                modifier = Modifier.weight(1f),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                singleLine = true
+                            )
+                        }
+
+                        OutlinedTextField(
+                            value = erlenOrganismText,
+                            onValueChange = { erlenOrganismText = it },
+                            label = { Text("Organizma / Suş (opsiyonel)") },
+                            placeholder = { Text("Örn: E. coli BL21(DE3)") },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true
+                        )
                     }
                     else -> {
                         Text(
@@ -1473,6 +1599,7 @@ fun ExperimentDetailScreen(
                 confirmButton = {
                     Button(onClick = {
                         val finalSetupName = if (setupName.isNotBlank()) setupName else "Yeni Düzenek"
+                        val isErlenSecili = selectedType == "ERLEN"
                         viewModel.addSetupForExperiment(
                             projectId = project.id,
                             experimentId = experiment.id,
@@ -1481,13 +1608,26 @@ fun ExperimentDetailScreen(
                             tubeCountText = tubeCountText.trim().replace(",", "."),
                             initialPetriCount = (petriCountText.toIntOrNull() ?: 1).coerceIn(1, 10),
                             defaultInoculationType = petriInoculationType,
-                            defaultMediaName = petriMediaName.trim().ifBlank { "LB Agar" },
-                            defaultTempC = petriTempText.trim().replace(',', '.').toDoubleOrNull(),
+                            defaultMediaName = if (isErlenSecili) {
+                                erlenMediaSource.ad.trim().ifBlank { "LB Broth" }
+                            } else {
+                                petriMediaName.trim().ifBlank { "LB Agar" }
+                            },
+                            defaultTempC = if (isErlenSecili) {
+                                erlenTempText.trim().replace(',', '.').toDoubleOrNull() ?: 37.0
+                            } else {
+                                petriTempText.trim().replace(',', '.').toDoubleOrNull()
+                            },
                             defaultCondition = petriCondition.trim().ifBlank { "Aerobik" },
                             defaultTargetHours = (petriTargetHoursText.toIntOrNull() ?: 24).coerceAtLeast(1),
                             defaultSampleId = petriSampleId,
                             location = locationText.trim().ifBlank { null },
-                            incubationConditions = incubationText.trim().ifBlank { null }
+                            incubationConditions = incubationText.trim().ifBlank { null },
+                            defaultErlenCapacityMl = if (isErlenSecili) erlenCapText.trim().replace(',', '.').toDoubleOrNull() else null,
+                            defaultErlenInitialVolumeMl = if (isErlenSecili) erlenInitVolText.trim().replace(',', '.').toDoubleOrNull() else null,
+                            defaultErlenRpm = if (isErlenSecili) (erlenRpmText.trim().toIntOrNull() ?: 180).coerceAtLeast(0) else 180,
+                            defaultErlenOrganism = if (isErlenSecili) erlenOrganismText.trim() else "",
+                            defaultErlenMediaInventoryId = if (isErlenSecili) erlenMediaSource.envanterId else null
                         )
                     }) { Text("Oluştur") }
                 },
@@ -1726,6 +1866,8 @@ private fun ExperimentSetupDetailScreen(
     val hasBottle = container.setupType == "BOTTLE"
     // Petri düzenekleri (setupType == "PETRI" veya ".petri" uzantılı dosya).
     val hasPetri = container.setupType == "PETRI" || liveSetupFile.name.endsWith(".petri", ignoreCase = true)
+    // Erlen sıvı besiyeri düzenekleri (setupType == "ERLEN" veya ".erlen" uzantılı dosya).
+    val hasErlen = container.setupType == "ERLEN" || liveSetupFile.name.endsWith(".erlen", ignoreCase = true)
 
     var showFloatingExecutor by remember { mutableStateOf(false) }
     var executorOffset by remember { mutableStateOf(androidx.compose.ui.geometry.Offset(50f, 200f)) }
@@ -1741,6 +1883,7 @@ private fun ExperimentSetupDetailScreen(
 
     val tabs = buildList {
         if (hasPetri) add("Petri" to Icons.Rounded.Biotech)
+        if (hasErlen) add("Erlen" to Icons.Rounded.LocalDrink)
         if (hasMicroplate) add("Plate" to Icons.Rounded.GridView)
         if (hasTubeRack) add("Tüpler" to Icons.Rounded.Science)
         if (hasBottle) add("Şişe" to Icons.Rounded.WaterDrop)
@@ -1921,6 +2064,14 @@ private fun ExperimentSetupDetailScreen(
             val tabKey = tabs.getOrNull(activeTab)?.first ?: "Plate"
             when (tabKey) {
                 "Petri" -> com.labmate.app.ui.components.PetriSetupViewer(
+                    project = project,
+                    experiment = experiment,
+                    setupFile = liveSetupFile,
+                    container = container,
+                    viewModel = viewModel,
+                    isEditMode = isEditMode
+                )
+                "Erlen" -> ErlenSetupViewer(
                     project = project,
                     experiment = experiment,
                     setupFile = liveSetupFile,
@@ -3134,6 +3285,22 @@ private fun SetupSummaryTabContent(
                 Triple("${labState.olcumler.size}", "Ölçüm Hedefi", Color(0xFFBA7517))
             )
         }
+        "ERLEN" -> {
+            val erlens = container.erlens ?: emptyList()
+            val toplamSivi = erlens.sumOf { ErlenKulturMantigi.toplamHacimMl(it) }
+            val ortDoluluk = if (erlens.isNotEmpty()) {
+                erlens.map { ErlenKulturMantigi.dolulukYuzdesi(it) }.average()
+            } else 0.0
+            val toplamOlcum = erlens.sumOf { it.populationHistory.size }
+            topRowMetrics = listOf(
+                Triple("${erlens.size}", "Toplam Erlen", Color(0xFF1D9E75)),
+                Triple("${hacimMetni(toplamSivi)} mL", "Toplam Sıvı", Color(0xFF378ADD))
+            )
+            bottomRowMetrics = listOf(
+                Triple("%${ortDoluluk.toInt()}", "Ort. Doluluk", Color(0xFF7F77DD)),
+                Triple("$toplamOlcum", "Popülasyon Ölçümü", Color(0xFFBA7517))
+            )
+        }
         else -> {
             val totalWells = labState.wellPlateFormat.rows * labState.wellPlateFormat.cols
             val filledWells = labState.wellEntries.count { it.value.isNotEmpty() }
@@ -3153,6 +3320,11 @@ private fun SetupSummaryTabContent(
     val reagentRows: List<Triple<String, String, String>> = when (setupType) {
         "BOTTLE" -> labState.bottleEntries.map { entry ->
             Triple(entry.substanceName, "${hacimMetni(entry.amount)} ${entry.unit}".trim(), entry.typeName)
+        }
+        "ERLEN" -> (container.erlens ?: emptyList()).flatMap { flask ->
+            flask.components.map { comp ->
+                Triple(comp.mediaName, "${hacimMetni(comp.volumeMl)} mL", flask.code)
+            }
         }
         "TUBERACK" -> labState.tubeEntries.toSortedMap().flatMap { (tubeId, entries) ->
             val label = labState.tubeNames[tubeId] ?: "Tüp $tubeId"
@@ -3222,7 +3394,12 @@ private fun SetupSummaryTabContent(
         }
         item {
             Text(
-                if (setupType == "BOTTLE") "Şişe Özeti" else "Özet Metrikler",
+                when (setupType) {
+                    "BOTTLE" -> "Şişe Özeti"
+                    "ERLEN" -> "Erlen Kültür Özeti"
+                    "PETRI" -> "Petri Özeti"
+                    else -> "Özet Metrikler"
+                },
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             )

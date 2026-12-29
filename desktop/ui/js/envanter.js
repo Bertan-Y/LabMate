@@ -683,3 +683,193 @@
             }
         }
         window.debouncedRenderEnvanter = debounce(renderEnvanter, 200);
+
+        // Faz 1 #3: GS1 Barkod Çöz ve Sipariş Listesi
+        function _envInvokeSlot(slotFn, args, onSuccess, onError) {
+            if (typeof slotFn !== 'function') {
+                if (onError) onError(new Error('Slot mevcut değil'));
+                return;
+            }
+            let handled = false;
+            const done = function (res) {
+                if (handled) return;
+                handled = true;
+                if (onSuccess) onSuccess(res);
+            };
+            try {
+                const ret = slotFn.apply(pyBackend, (args || []).concat([done]));
+                if (ret && typeof ret.then === 'function') {
+                    ret.then(done, function (err) {
+                        if (!handled) {
+                            handled = true;
+                            if (onError) onError(err);
+                        }
+                    });
+                }
+            } catch (err) {
+                if (!handled) {
+                    handled = true;
+                    if (onError) onError(err);
+                }
+            }
+        }
+
+        function _envParseJson(raw, fallback) {
+            if (raw == null || raw === '') return fallback;
+            if (typeof raw === 'string') {
+                try { return JSON.parse(raw); } catch (e) { return fallback; }
+            }
+            return raw;
+        }
+
+        function closeEnvanterAkilliPanel() {
+            const panel = document.getElementById('env-akilli-panel');
+            if (panel) panel.classList.add('hidden');
+        }
+        window.closeEnvanterAkilliPanel = closeEnvanterAkilliPanel;
+
+        function renderGs1Sonuc(veri) {
+            const panel = document.getElementById('env-akilli-panel');
+            const baslik = document.getElementById('env-akilli-baslik');
+            const icerik = document.getElementById('env-akilli-icerik');
+            if (!panel || !icerik) return;
+            if (baslik) baslik.innerText = '📦 GS1 Barkod Ayrıştırma Sonucu';
+
+            const escFn = typeof escapeHtml === 'function' ? escapeHtml : envEsc;
+            const v = veri || {};
+            const gtinBadge = v.gtin
+                ? (v.gtin_gecerli
+                    ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[rgba(45,212,168,0.15)] border border-[#2dd4a8]/40 text-[#2dd4a8]">Geçerli</span>'
+                    : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[rgba(255,84,81,0.15)] border border-[#ff5451]/40 text-[#ff5451]">Hatalı Checksum</span>')
+                : '';
+
+            icerik.innerHTML =
+                '<div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">' +
+                    '<div class="p-2.5 rounded bg-[#111a30] border border-[#1e2d4a]">' +
+                        '<div class="text-[10px] text-[#6b7394] uppercase font-bold">Biçim</div>' +
+                        '<div class="text-[#e2e8f8] font-mono mt-1">' + escFn(v.format || 'bilinmeyen') + '</div>' +
+                    '</div>' +
+                    '<div class="p-2.5 rounded bg-[#111a30] border border-[#1e2d4a]">' +
+                        '<div class="text-[10px] text-[#6b7394] uppercase font-bold">GTIN</div>' +
+                        '<div class="text-[#4fdbc8] font-mono mt-1 flex items-center gap-1.5 flex-wrap">' + escFn(v.gtin || '-') + ' ' + gtinBadge + '</div>' +
+                    '</div>' +
+                    '<div class="p-2.5 rounded bg-[#111a30] border border-[#1e2d4a]">' +
+                        '<div class="text-[10px] text-[#6b7394] uppercase font-bold">Lot / Parti</div>' +
+                        '<div class="text-[#e2e8f8] font-mono mt-1">' + escFn(v.lot || '-') + '</div>' +
+                    '</div>' +
+                    '<div class="p-2.5 rounded bg-[#111a30] border border-[#1e2d4a]">' +
+                        '<div class="text-[10px] text-[#6b7394] uppercase font-bold">SKT</div>' +
+                        '<div class="text-[#ffd166] font-mono mt-1">' + escFn(v.skt || '-') + '</div>' +
+                    '</div>' +
+                    '<div class="p-2.5 rounded bg-[#111a30] border border-[#1e2d4a]">' +
+                        '<div class="text-[10px] text-[#6b7394] uppercase font-bold">Seri No</div>' +
+                        '<div class="text-[#e2e8f8] font-mono mt-1">' + escFn(v.seri_no || '-') + '</div>' +
+                    '</div>' +
+                '</div>';
+            panel.classList.remove('hidden');
+        }
+        window.renderGs1Sonuc = renderGs1Sonuc;
+
+        function parseGs1Barkod() {
+            const input = document.getElementById('env-gs1-input');
+            const barkod = input ? String(input.value || '').trim() : '';
+            if (!barkod) {
+                if (typeof showModernAlert === 'function') {
+                    showModernAlert('Barkod Gerekli', 'Lütfen ayrıştırılacak bir GS1 veya EAN barkod girin.', 'warning');
+                }
+                return;
+            }
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.gs1_barkod_ayristir !== 'function') {
+                if (typeof showModernAlert === 'function') {
+                    showModernAlert('Bağlantı Hatası', 'GS1 ayrıştırma servisi kullanılamıyor.', 'critical');
+                }
+                return;
+            }
+            _envInvokeSlot(
+                pyBackend.gs1_barkod_ayristir,
+                [barkod],
+                function (raw) {
+                    renderGs1Sonuc(_envParseJson(raw, {}));
+                },
+                function () {
+                    if (typeof showModernAlert === 'function') {
+                        showModernAlert('Hata', 'Barkod ayrıştırılamadı.', 'critical');
+                    }
+                }
+            );
+        }
+        window.parseGs1Barkod = parseGs1Barkod;
+
+        function renderSiparisListesi(liste) {
+            const panel = document.getElementById('env-akilli-panel');
+            const baslik = document.getElementById('env-akilli-baslik');
+            const icerik = document.getElementById('env-akilli-icerik');
+            if (!panel || !icerik) return;
+            if (baslik) baslik.innerText = '🛒 Kritik Stok & SKT Sipariş Listesi (' + (Array.isArray(liste) ? liste.length : 0) + ')';
+
+            const escFn = typeof escapeHtml === 'function' ? escapeHtml : envEsc;
+            if (!Array.isArray(liste) || liste.length === 0) {
+                icerik.innerHTML = '<div class="text-xs text-[#6b7394] text-center py-3">Sipariş gerektiren kritik stok veya yaklaşan SKT kaydı bulunmuyor.</div>';
+                panel.classList.remove('hidden');
+                return;
+            }
+
+            const rows = liste.map(function (item) {
+                const nedenList = Array.isArray(item.neden) ? item.neden : [];
+                const nedenHtml = nedenList.map(function (n) {
+                    return '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[rgba(255,84,81,0.14)] border border-[#ff5451]/40 text-[#ff5451]">' + escFn(n) + '</span>';
+                }).join(' ');
+                const miktarText = envGosterSayi(item.mevcut_miktar) + (item.birim ? (' ' + item.birim) : '');
+                const esikText = envGosterSayi(item.uyari_esigi);
+                return (
+                    '<tr class="border-b border-[#1e2d4a] hover:bg-[rgba(79,219,200,0.04)]">' +
+                        '<td class="px-3 py-2 font-semibold text-[#e2e8f8]">' + escFn(item.ad || '-') + '</td>' +
+                        '<td class="px-3 py-2 text-[#b0b8d0]">' + escFn(item.tedarikci || '-') + '</td>' +
+                        '<td class="px-3 py-2 font-mono text-[#b0b8d0]">' + escFn(item.katalog_no || '-') + '</td>' +
+                        '<td class="px-3 py-2 font-mono text-[#ffd166]">' + escFn(miktarText) + '</td>' +
+                        '<td class="px-3 py-2 font-mono text-[#6b7394]">' + escFn(esikText) + '</td>' +
+                        '<td class="px-3 py-2">' + (nedenHtml || '-') + '</td>' +
+                    '</tr>'
+                );
+            }).join('');
+
+            icerik.innerHTML =
+                '<table class="w-full text-xs text-left">' +
+                    '<thead class="text-[10px] text-[#6b7394] uppercase bg-[#111a30] border-b border-[#1e2d4a]">' +
+                        '<tr>' +
+                            '<th class="px-3 py-2">Malzeme</th>' +
+                            '<th class="px-3 py-2">Tedarikçi</th>' +
+                            '<th class="px-3 py-2">Katalog No</th>' +
+                            '<th class="px-3 py-2">Mevcut</th>' +
+                            '<th class="px-3 py-2">Eşik</th>' +
+                            '<th class="px-3 py-2">Neden</th>' +
+                        '</tr>' +
+                    '</thead>' +
+                    '<tbody>' + rows + '</tbody>' +
+                '</table>';
+            panel.classList.remove('hidden');
+        }
+        window.renderSiparisListesi = renderSiparisListesi;
+
+        function showSiparisListesi() {
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.envanter_siparis_listesi !== 'function') {
+                if (typeof showModernAlert === 'function') {
+                    showModernAlert('Bağlantı Hatası', 'Sipariş listesi servisi kullanılamıyor.', 'critical');
+                }
+                return;
+            }
+            _envInvokeSlot(
+                pyBackend.envanter_siparis_listesi,
+                [],
+                function (raw) {
+                    const liste = _envParseJson(raw, []);
+                    renderSiparisListesi(Array.isArray(liste) ? liste : []);
+                },
+                function () {
+                    if (typeof showModernAlert === 'function') {
+                        showModernAlert('Hata', 'Sipariş listesi alınamadı.', 'critical');
+                    }
+                }
+            );
+        }
+        window.showSiparisListesi = showSiparisListesi;

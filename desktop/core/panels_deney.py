@@ -15,6 +15,12 @@ from core import theme as _theme
 from core.lab_widgets import LabTubeWidget, LabBottleWidget, MicroplateWidget
 from core.petri_panel import PetriSetupPanel
 from core.duzenek_helper import normalize_duzenekler
+from core.erlen_logic import (
+    ERLEN_STATUS_TITLES,
+    hesapla_buyume_kinetigi,
+    normalize_erlen_dict,
+    toplam_hacim_ml,
+)
 from core.dialogs_project import (
     NotEkleDialog, ProsedurDialog, ErtelemeDialog, HesapSihirbaziDialog,
     ProsedurQrPaylasDialog, ProsedurQrIcerAktarDialog,
@@ -467,10 +473,12 @@ class DeneyDetayPanel(QWidget):
         self.tab_tupler = QWidget(); inner_tabs.addTab(self.tab_tupler, "Tüpler (Rack)")
         self.tab_plate = QWidget(); inner_tabs.addTab(self.tab_plate, "Plateler")
         self.tab_petri = QWidget(); inner_tabs.addTab(self.tab_petri, "Petriler")
+        self.tab_erlen = QWidget(); inner_tabs.addTab(self.tab_erlen, "Erlenler")
         self._build_siseler()
         self._build_tupler()
         self._build_plate()
         self._build_petri()
+        self._build_erlenler()
 
     def _build_petri(self):
         lay = QVBoxLayout(self.tab_petri); lay.setContentsMargins(0,0,0,0)
@@ -482,6 +490,61 @@ class DeneyDetayPanel(QWidget):
             parent=self.tab_petri,
         )
         lay.addWidget(self.petri_panel)
+
+    def _build_erlenler(self):
+        t = _theme._CURRENT_THEME
+        lay = QVBoxLayout(self.tab_erlen); lay.setContentsMargins(16,16,16,16)
+        scroll = QScrollArea(); scroll.setWidgetResizable(True); cont = QWidget()
+        hl = QHBoxLayout(cont)
+        dosyalar = self.proje.get("dosyalar") if isinstance(self.proje, dict) else None
+        erlen_data = normalize_duzenekler(self.deney, dosyalar).get("erlenler", [])
+        if not erlen_data:
+            hl.addWidget(make_label("Bu deneyde sıvı besiyeri erleni bulunmuyor.", size=12, color=t["text3"]))
+        else:
+            for ham in erlen_data:
+                if not isinstance(ham, dict):
+                    continue
+                e = normalize_erlen_dict(ham)
+                vw = QVBoxLayout()
+                baslik = f"{e['code']} — {e['label']}" if e["label"] else e["code"]
+                vw.addWidget(make_label(baslik, bold=True), alignment=Qt.AlignCenter)
+
+                toplam_ml = toplam_hacim_ml(e)
+                cap_ml = e["capacity_ml"]
+                oran = int(round((toplam_ml / cap_ml) * 100)) if cap_ml > 0 else 0
+                vw.addWidget(
+                    make_label(f"{toplam_ml:.1f} / {cap_ml:.0f} mL (%{oran})", size=11, color=t["text2"]),
+                    alignment=Qt.AlignCenter,
+                )
+
+                kosullar = []
+                if e.get("temperature_c") is not None:
+                    kosullar.append(f"{e['temperature_c']}°C")
+                if e.get("shaking_rpm") is not None:
+                    kosullar.append(f"{e['shaking_rpm']} RPM")
+                durum_txt = ERLEN_STATUS_TITLES.get(e["status"], e["status"])
+                kosullar.append(durum_txt)
+                vw.addWidget(
+                    make_label(" • ".join(kosullar), size=11, color=t["text3"]),
+                    alignment=Qt.AlignCenter,
+                )
+
+                if e["components"] and toplam_ml > 0:
+                    bilesim = " • ".join(
+                        f"{c['media_name']} {c['volume_ml']:.1f} mL (%{round((c['volume_ml'] / toplam_ml) * 100)})"
+                        for c in e["components"]
+                    )
+                    vw.addWidget(make_label(bilesim, size=11, color=t["text2"]), alignment=Qt.AlignCenter)
+
+                kinetik = hesapla_buyume_kinetigi(e)
+                if kinetik.get("latest_od600") is not None:
+                    k_metin = f"OD600: {kinetik['latest_od600']:.3f}"
+                    if kinetik.get("doubling_time_min") is not None:
+                        k_metin += f" • td: {kinetik['doubling_time_min']:.1f} dk"
+                    vw.addWidget(make_label(k_metin, size=11, color=t["text3"]), alignment=Qt.AlignCenter)
+
+                hl.addLayout(vw)
+        scroll.setWidget(cont); SmoothScrollHelper.apply(scroll); lay.addWidget(scroll)
         
     def _build_siseler(self):
         t = _theme._CURRENT_THEME

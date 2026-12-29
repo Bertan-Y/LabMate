@@ -1244,7 +1244,7 @@ def test_copy_prosedur_hata_yanitinda_hata_metni_sizmaz(
     _yazim_yok(mock_main_window, backend)
 
     patlayan = RuntimeError(
-        "/home/labuser/gizli/labmate/ayarlar.json okunamadi"
+        "/home/bertanyurteri/gizli/labmate/ayarlar.json okunamadi"
     )
     monkeypatch.setattr(
         backend, "_kullanici_proje_kumeleri", MagicMock(side_effect=patlayan)

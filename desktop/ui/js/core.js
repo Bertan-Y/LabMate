@@ -349,6 +349,9 @@
                 if (typeof pyBackend.get_darwin_chat_state === 'function') {
                     try { pyBackend.get_darwin_chat_state(); } catch (e) { console.warn("get_darwin_chat_state init error:", e); }
                 }
+                if (typeof window.refreshDailyBriefing === 'function') {
+                    try { window.refreshDailyBriefing(); } catch (e) { console.warn("refreshDailyBriefing init error:", e); }
+                }
             }, 300);
         });
 
@@ -668,6 +671,9 @@
             
             if (viewName === 'dashboard') {
                 document.getElementById('nav-dashboard').className = "w-full text-left px-3 py-2 rounded bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2";
+                if (typeof window.refreshDailyBriefing === 'function') {
+                    try { window.refreshDailyBriefing(); } catch (e) { /* ignore */ }
+                }
             } else if (viewName === 'files') {
                 document.getElementById('nav-files').className = "w-full text-left px-3 py-2 rounded bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] transition-colors text-sm font-medium flex items-center gap-2";
                 renderProjectFiles();

@@ -30,7 +30,16 @@
                     </div>
                 </div>
 
-                <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="ornek-tab-liste" onclick="setOrneklerSekme('liste')" class="px-3.5 py-2 rounded border border-[#4fdbc8]/60 bg-[rgba(79,219,200,0.12)] text-[#4fdbc8] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                        <span>🧪 Örnek Listesi</span>
+                    </button>
+                    <button type="button" id="ornek-tab-dondurucu" onclick="setOrneklerSekme('dondurucu')" class="px-3.5 py-2 rounded border border-[#1e2d4a] bg-[#111a30] text-[#b0b8d0] hover:text-[#e2e8f8] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer">
+                        <span>❄️ Dondurucu Haritası</span>
+                    </button>
+                </div>
+
+                <div id="ornekler-table-panel" class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">
                     <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.05)]">
                         <input type="text" id="ornekler-search" placeholder="🔍 Örneklerde ara..." oninput="debouncedRenderOrnekler()" class="w-full bg-[#111a30] border border-[#1e2d4a] rounded px-3 py-2 text-sm focus:outline-none focus:border-[#4fdbc8] text-[#e2e8f8]">
                     </div>
@@ -53,6 +62,28 @@
                                 <!-- JS tarafından doldurulacak -->
                             </tbody>
                         </table>
+                    </div>
+                </div>
+
+                <!-- Dondurucu Haritası Paneli (#6) -->
+                <div id="freezer-map-panel" class="hidden flex-1 grid grid-cols-1 lg:grid-cols-3 gap-4 min-h-0 relative z-10">
+                    <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-[360px]">
+                        <div class="p-3 border-b border-[#1e2d4a] flex justify-between items-center bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.06)]">
+                            <h3 class="text-sm font-bold text-[#e2e8f8]">❄️ Dondurucu → Raf → Kutu</h3>
+                            <button type="button" onclick="loadFreezerTree()" class="px-2.5 py-1 rounded bg-[#111a30] border border-[#1e2d4a] text-[#4fdbc8] hover:border-[#4fdbc8] text-xs font-semibold cursor-pointer">↻ Yenile</button>
+                        </div>
+                        <div id="freezer-tree-list" class="p-3 space-y-1.5 overflow-y-auto flex-1 text-xs">
+                            <p class="text-[#6b7394] text-center py-6">Dondurucu ağacı yükleniyor...</p>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-[360px]">
+                        <div class="p-3 border-b border-[#1e2d4a] flex justify-between items-center flex-wrap gap-2 bg-gradient-to-r from-[#0c1228] to-[rgba(96,165,250,0.06)]">
+                            <h3 id="freezer-grid-title" class="text-sm font-bold text-[#e2e8f8]">Kutu Izgarası</h3>
+                            <div id="freezer-grid-stats" class="flex items-center gap-2 text-xs"></div>
+                        </div>
+                        <div id="freezer-grid-container" class="p-4 overflow-auto flex-1">
+                            <p class="text-xs text-[#6b7394] text-center py-10">Izgarayı görmek için soldan bir kutu seçin.</p>
+                        </div>
                     </div>
                 </div>
             </div>

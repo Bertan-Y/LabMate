@@ -145,7 +145,7 @@ def test_yeni_deney_sapmalar_default_bos(backend, mock_main_window):
     kayit = p["deneyler"][0]
     assert kayit["id"]  # uuid otomatik atandı
     assert kayit["sapmalar"] == []
-    assert kayit["duzenekler"] == {"siseler": [], "tupler": [], "plateler": [], "petriler": []}
+    assert kayit["duzenekler"] == {"siseler": [], "tupler": [], "plateler": [], "petriler": [], "erlenler": []}
     assert kayit["bagli_ornekler"] == []
     mock_main_window._proje_guncelle_sync.assert_called_once_with(p)
 

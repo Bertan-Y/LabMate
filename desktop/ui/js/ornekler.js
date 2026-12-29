@@ -660,3 +660,246 @@
         window.updateLabelPreview = updateLabelPreview;
         window.executePrint = executePrint;
         window.debouncedRenderOrnekler = debounce(renderOrnekler, 200);
+
+        // Faz 1 #6: Dondurucu Haritası
+        let _aktifFreezerKonteynerId = null;
+
+        function _ornekInvokeSlot(slotFn, args, onSuccess, onError) {
+            if (typeof slotFn !== 'function') {
+                if (onError) onError(new Error('Slot mevcut değil'));
+                return;
+            }
+            let handled = false;
+            const done = function (res) {
+                if (handled) return;
+                handled = true;
+                if (onSuccess) onSuccess(res);
+            };
+            try {
+                const ret = slotFn.apply(pyBackend, (args || []).concat([done]));
+                if (ret && typeof ret.then === 'function') {
+                    ret.then(done, function (err) {
+                        if (!handled) {
+                            handled = true;
+                            if (onError) onError(err);
+                        }
+                    });
+                }
+            } catch (err) {
+                if (!handled) {
+                    handled = true;
+                    if (onError) onError(err);
+                }
+            }
+        }
+
+        function _ornekParseJson(raw, fallback) {
+            if (raw == null || raw === '') return fallback;
+            if (typeof raw === 'string') {
+                try { return JSON.parse(raw); } catch (e) { return fallback; }
+            }
+            return raw;
+        }
+
+        function setOrneklerSekme(sekme) {
+            const tabListe = document.getElementById('ornek-tab-liste');
+            const tabDondurucu = document.getElementById('ornek-tab-dondurucu');
+            const tablePanel = document.getElementById('ornekler-table-panel');
+            const freezerPanel = document.getElementById('freezer-map-panel');
+            const aktifCls = 'px-3.5 py-2 rounded border border-[#4fdbc8]/60 bg-[rgba(79,219,200,0.12)] text-[#4fdbc8] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer';
+            const pasifCls = 'px-3.5 py-2 rounded border border-[#1e2d4a] bg-[#111a30] text-[#b0b8d0] hover:text-[#e2e8f8] text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer';
+
+            if (sekme === 'dondurucu') {
+                if (tabListe) tabListe.className = pasifCls;
+                if (tabDondurucu) tabDondurucu.className = aktifCls;
+                if (tablePanel) tablePanel.classList.add('hidden');
+                if (freezerPanel) freezerPanel.classList.remove('hidden');
+                loadFreezerTree();
+            } else {
+                if (tabListe) tabListe.className = aktifCls;
+                if (tabDondurucu) tabDondurucu.className = pasifCls;
+                if (tablePanel) tablePanel.classList.remove('hidden');
+                if (freezerPanel) freezerPanel.classList.add('hidden');
+            }
+        }
+
+        function _freezerNodeHtml(dugum, derinlik) {
+            if (!dugum || typeof dugum !== 'object') return '';
+            const kid = String(dugum.id || '');
+            const ad = escapeHtml(dugum.ad || kid || 'Konteyner');
+            const tip = String(dugum.tip || '').toLowerCase();
+            const satir = Number(dugum.satir_sayisi || 0);
+            const sutun = Number(dugum.sutun_sayisi || 0);
+            const kutuMu = tip === 'kutu' || (satir > 0 && sutun > 0);
+            const ikon = kutuMu ? '🧊' : (tip === 'raf' ? '🗄️' : '❄️');
+            const padLeft = Math.min(derinlik * 14, 42);
+            const seciliMi = _aktifFreezerKonteynerId && _aktifFreezerKonteynerId === kid;
+            const satirCls = kutuMu
+                ? (seciliMi
+                    ? 'bg-[rgba(79,219,200,0.14)] border-[#4fdbc8]/60 text-[#4fdbc8]'
+                    : 'bg-[#111a30] border-[#1e2d4a] text-[#e2e8f8] hover:border-[#4fdbc8]/40 cursor-pointer')
+                : 'bg-[#0c1228] border-[#1e2d4a] text-[#b0b8d0]';
+            const boyutRozet = (satir > 0 && sutun > 0)
+                ? '<span class="ml-auto px-1.5 py-0.5 rounded bg-[#0c1228] border border-[#1e2d4a] text-[10px] font-mono text-[#6b7394]">' + escapeHtml(satir + '×' + sutun) + '</span>'
+                : '';
+            const kutuAttr = kutuMu ? (' data-konteyner-id="' + escapeHtml(kid) + '"') : '';
+            const kutuCls = kutuMu ? ' freezer-kutu-item' : '';
+
+            const altlar = Array.isArray(dugum.alt_konteynerler) ? dugum.alt_konteynerler : [];
+            const altHtml = altlar.map(function (alt) {
+                return _freezerNodeHtml(alt, derinlik + 1);
+            }).join('');
+
+            return (
+                '<div style="margin-left:' + padLeft + 'px">' +
+                    '<div' + kutuAttr + ' class="px-2.5 py-1.5 rounded border flex items-center gap-2 transition-colors ' + satirCls + kutuCls + '">' +
+                        '<span>' + ikon + '</span>' +
+                        '<span class="font-semibold truncate">' + ad + '</span>' +
+                        boyutRozet +
+                    '</div>' +
+                    (altHtml ? '<div class="mt-1 space-y-1">' + altHtml + '</div>' : '') +
+                '</div>'
+            );
+        }
+
+        function renderFreezerTree(agac) {
+            const listEl = document.getElementById('freezer-tree-list');
+            if (!listEl) return;
+            if (!listEl.dataset.bound) {
+                listEl.dataset.bound = '1';
+                listEl.addEventListener('click', function (ev) {
+                    const el = ev.target && ev.target.closest ? ev.target.closest('[data-konteyner-id]') : null;
+                    if (!el || !listEl.contains(el)) return;
+                    const kid = el.dataset.konteynerId;
+                    if (kid) loadFreezerGrid(kid);
+                });
+            }
+            if (!Array.isArray(agac) || agac.length === 0) {
+                listEl.innerHTML = '<div class="text-xs text-[#6b7394] text-center py-6">Henüz tanımlı dondurucu veya kutu bulunmuyor.</div>';
+                return;
+            }
+            listEl.innerHTML = agac.map(function (kok) {
+                return _freezerNodeHtml(kok, 0);
+            }).join('');
+        }
+
+        function loadFreezerTree() {
+            const listEl = document.getElementById('freezer-tree-list');
+            if (!listEl) return;
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.dondurucu_agaci_getir !== 'function') {
+                listEl.innerHTML = '<div class="text-xs text-[#6b7394] text-center py-6">Dondurucu ağacı servisi hazır değil.</div>';
+                return;
+            }
+            _ornekInvokeSlot(
+                pyBackend.dondurucu_agaci_getir,
+                [],
+                function (raw) {
+                    const agac = _ornekParseJson(raw, []);
+                    renderFreezerTree(Array.isArray(agac) ? agac : []);
+                },
+                function () {
+                    listEl.innerHTML = '<div class="text-xs text-[#ff5451] text-center py-6">Dondurucu ağacı yüklenemedi.</div>';
+                }
+            );
+        }
+
+        function renderFreezerGrid(izgara) {
+            const titleEl = document.getElementById('freezer-grid-title');
+            const statsEl = document.getElementById('freezer-grid-stats');
+            const gridEl = document.getElementById('freezer-grid-container');
+            if (!gridEl) return;
+
+            if (!izgara || izgara.ok === false) {
+                if (titleEl) titleEl.innerText = 'Kutu Izgarası';
+                if (statsEl) statsEl.innerHTML = '';
+                gridEl.innerHTML = '<div class="text-xs text-[#ff5451] text-center py-8">' + escapeHtml((izgara && izgara.hata) || 'Kutu ızgarası yüklenemedi.') + '</div>';
+                return;
+            }
+
+            const satirSayisi = Number(izgara.satir_sayisi || 0);
+            const sutunSayisi = Number(izgara.sutun_sayisi || 0);
+            const doluSayisi = Number(izgara.dolu_sayisi || 0);
+            const bosSayisi = Number(izgara.bos_sayisi || 0);
+            const cakismalar = Array.isArray(izgara.cakismalar) ? izgara.cakismalar : [];
+            const cakismaSet = new Set(cakismalar.map(function (c) { return String(c.satir) + ':' + String(c.sutun); }));
+
+            if (titleEl) {
+                titleEl.innerText = '🧊 Kutu: ' + String(izgara.konteyner_id || '') + ' (' + satirSayisi + '×' + sutunSayisi + ')';
+            }
+            if (statsEl) {
+                statsEl.innerHTML =
+                    '<span class="px-2 py-0.5 rounded bg-[rgba(45,212,168,0.14)] border border-[#2dd4a8]/40 text-[#2dd4a8] font-bold">Dolu: ' + escapeHtml(doluSayisi) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded bg-[#111a30] border border-[#1e2d4a] text-[#b0b8d0] font-bold">Boş: ' + escapeHtml(bosSayisi) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded ' + (cakismalar.length > 0 ? 'bg-[rgba(255,84,81,0.16)] border border-[#ff5451]/50 text-[#ff5451]' : 'bg-[#111a30] border border-[#1e2d4a] text-[#6b7394]') + ' font-bold">Çakışma: ' + escapeHtml(cakismalar.length) + '</span>';
+            }
+
+            if (!Number.isFinite(satirSayisi) || !Number.isFinite(sutunSayisi) || satirSayisi < 1 || sutunSayisi < 1 || !Array.isArray(izgara.hucreler)) {
+                gridEl.innerHTML = '<div class="text-xs text-[#6b7394] text-center py-8">Geçerli ızgara verisi bulunamadı.</div>';
+                return;
+            }
+
+            let cellsHtml = '';
+            for (let r = 0; r < satirSayisi; r++) {
+                const rowArr = Array.isArray(izgara.hucreler[r]) ? izgara.hucreler[r] : [];
+                for (let c = 0; c < sutunSayisi; c++) {
+                    const ornek = rowArr[c];
+                    const posKey = String(r + 1) + ':' + String(c + 1);
+                    const cakismaVar = cakismaSet.has(posKey);
+                    const etiket = String.fromCharCode(65 + (r % 26)) + String(c + 1);
+                    if (cakismaVar) {
+                        const ad = ornek ? (ornek.kod || ornek.ad || 'Örnek') : 'Çakışma';
+                        cellsHtml +=
+                            '<div class="p-1.5 rounded border border-[#ff5451]/60 bg-[rgba(255,84,81,0.14)] text-[#ff5451] flex flex-col justify-between min-h-[54px]" title="Konum çakışması">' +
+                                '<span class="text-[9px] font-mono opacity-80">' + escapeHtml(etiket) + ' ⚠️</span>' +
+                                '<span class="text-[10px] font-bold truncate">' + escapeHtml(ad) + '</span>' +
+                            '</div>';
+                    } else if (ornek) {
+                        const ad = ornek.kod || ornek.ad || 'Dolu';
+                        cellsHtml +=
+                            '<div class="p-1.5 rounded border border-[#4fdbc8]/50 bg-[rgba(79,219,200,0.12)] text-[#e2e8f8] flex flex-col justify-between min-h-[54px]" title="' + escapeHtml(ornek.ad || ad) + '">' +
+                                '<span class="text-[9px] font-mono text-[#4fdbc8]">' + escapeHtml(etiket) + '</span>' +
+                                '<span class="text-[10px] font-bold truncate">' + escapeHtml(ad) + '</span>' +
+                            '</div>';
+                    } else {
+                        cellsHtml +=
+                            '<div class="p-1.5 rounded border border-[#1e2d4a] bg-[#0c1228]/70 text-[#6b7394] flex flex-col justify-between min-h-[54px]">' +
+                                '<span class="text-[9px] font-mono">' + escapeHtml(etiket) + '</span>' +
+                                '<span class="text-[10px] opacity-60">Boş</span>' +
+                            '</div>';
+                    }
+                }
+            }
+
+            gridEl.innerHTML =
+                '<div class="grid gap-1.5" style="grid-template-columns: repeat(' + sutunSayisi + ', minmax(54px, 1fr));">' +
+                    cellsHtml +
+                '</div>';
+        }
+
+        function loadFreezerGrid(konteynerId) {
+            _aktifFreezerKonteynerId = String(konteynerId || '');
+            const gridEl = document.getElementById('freezer-grid-container');
+            if (!gridEl) return;
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.dondurucu_izgara_getir !== 'function') {
+                gridEl.innerHTML = '<div class="text-xs text-[#6b7394] text-center py-8">Dondurucu ızgara servisi hazır değil.</div>';
+                return;
+            }
+            _ornekInvokeSlot(
+                pyBackend.dondurucu_izgara_getir,
+                [_aktifFreezerKonteynerId],
+                function (raw) {
+                    const izgara = _ornekParseJson(raw, {});
+                    renderFreezerGrid(izgara);
+                    loadFreezerTree();
+                },
+                function () {
+                    gridEl.innerHTML = '<div class="text-xs text-[#ff5451] text-center py-8">Kutu ızgarası yüklenemedi.</div>';
+                }
+            );
+        }
+
+        window.setOrneklerSekme = setOrneklerSekme;
+        window.loadFreezerTree = loadFreezerTree;
+        window.renderFreezerTree = renderFreezerTree;
+        window.loadFreezerGrid = loadFreezerGrid;
+        window.renderFreezerGrid = renderFreezerGrid;

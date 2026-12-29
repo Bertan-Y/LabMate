@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import os
 import stat
-import sys
 from types import SimpleNamespace
 
 import httpx
@@ -39,10 +38,9 @@ def test_keyvault_encrypted_file_fallback_and_permissions(tmp_path):
     assert backend == "encrypted_file"
     assert vault_file.exists()
 
-    # Dosya izni POSIX'te kesinlikle 0o600 olmalı (Windows NTFS'te POSIX mode biti yok)
-    if sys.platform != "win32":
-        mode = stat.S_IMODE(os.stat(vault_file).st_mode)
-        assert mode == 0o600
+    # Dosya izni kesinlikle 0o600 olmalı (grup/diğer kullanıcılara kapalı)
+    mode = stat.S_IMODE(os.stat(vault_file).st_mode)
+    assert mode == 0o600
 
     # Diskte düz metin olarak saklanmamalı
     raw_bytes = vault_file.read_bytes()

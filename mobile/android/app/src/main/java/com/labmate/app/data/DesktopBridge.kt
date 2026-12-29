@@ -171,13 +171,69 @@ object DesktopBridge {
             }
         }
 
+        // Dosyalardaki ERLEN düzeneklerinde iç içe `erlen_setup.erlens` varsa üst `erlens` anahtarına normalize et
+        forEachObject(root, "dosyalar") { fo ->
+            val container = fo.get("experiment_setup") as? JsonObject ?: return@forEachObject
+            val containerType = container.get("setup_type")?.takeIf { it.isJsonPrimitive }?.asString
+            if (containerType == "ERLEN" && !container.has("erlens")) {
+                val nested = (container.get("erlen_setup") as? JsonObject)?.get("erlens") as? JsonArray
+                if (nested != null) {
+                    container.add("erlens", nested.deepCopy())
+                }
+            }
+        }
+
         // Deneyler (deneyler ↔ experiments): masaüstü COMPLETED → Android FINISHED
+        // ve masaüstü `duzenekler.erlenler` → Android `dosyalar` + `setup_ids` çift yönlü köprüsü
         for (anahtar in listOf("deneyler", "experiments")) {
             forEachObject(root, anahtar) { d ->
                 preferDesktop(d, "planlananBitis", "planlanan_bitis")
                 val durum = d.get("durum")?.takeIf { it.isJsonPrimitive }?.asString
                 if (durum == "COMPLETED") {
                     d.addProperty("durum", "FINISHED")
+                }
+                val duz = d.get("duzenekler") as? JsonObject
+                val erlenler = duz?.get("erlenler") as? JsonArray
+                if (erlenler != null && erlenler.size() > 0) {
+                    val expId = d.get("id")?.takeIf { it.isJsonPrimitive }?.asString?.trim().orEmpty()
+                    val expAd = d.get("ad")?.takeIf { it.isJsonPrimitive }?.asString?.trim().orEmpty()
+                    val setupIds = (d.get("setup_ids") as? JsonArray) ?: JsonArray().also { d.add("setup_ids", it) }
+                    val sidSet = setupIds.mapNotNull { if (it.isJsonPrimitive) it.asString else null }.toSet()
+                    val dosyalarArr = (root.get("dosyalar") as? JsonArray) ?: JsonArray().also { root.add("dosyalar", it) }
+
+                    var mevcutErlenDosyasiVar = false
+                    for (fEl in dosyalarArr) {
+                        val fo = fEl as? JsonObject ?: continue
+                        val fid = fo.get("id")?.takeIf { it.isJsonPrimitive }?.asString ?: continue
+                        if (fid !in sidSet) continue
+                        val c = fo.get("experiment_setup") as? JsonObject ?: continue
+                        if (c.get("setup_type")?.takeIf { it.isJsonPrimitive }?.asString == "ERLEN") {
+                            mevcutErlenDosyasiVar = true
+                            break
+                        }
+                    }
+
+                    if (!mevcutErlenDosyasiVar) {
+                        val bridgeFileId = if (expId.isNotEmpty()) "erlen_bridge_$expId" else "erlen_bridge_${System.identityHashCode(d)}"
+                        val bridgeSetupId = if (expId.isNotEmpty()) "erlen_setup_$expId" else "erlen_setup_${System.identityHashCode(d)}"
+                        val dosyaAdi = "${expAd.ifEmpty { "Sıvı Kültür" }}.erlen"
+                        val containerObj = JsonObject().apply {
+                            addProperty("id", bridgeSetupId)
+                            addProperty("setup_type", "ERLEN")
+                            add("erlens", erlenler.deepCopy())
+                        }
+                        val dosyaObj = JsonObject().apply {
+                            addProperty("id", bridgeFileId)
+                            addProperty("name", dosyaAdi)
+                            addProperty("type", "file")
+                            addProperty("path", "")
+                            add("experiment_setup", containerObj)
+                        }
+                        dosyalarArr.add(dosyaObj)
+                        if (bridgeFileId !in sidSet) {
+                            setupIds.add(JsonPrimitive(bridgeFileId))
+                        }
+                    }
                 }
             }
         }
@@ -464,6 +520,7 @@ object DesktopBridge {
                 val tupler = JsonArray()
                 val plateler = JsonArray()
                 val petriler = JsonArray()
+                val erlenler = JsonArray()
                 for (fEl in dosyalarArr) {
                     val fo = fEl as? JsonObject ?: continue
                     val fid = fo.get("id")?.takeIf { it.isJsonPrimitive }?.asString ?: continue
@@ -474,6 +531,10 @@ object DesktopBridge {
                         val dishes = (container.get("petri_setup") as? JsonObject)?.get("petri_dishes") as? JsonArray
                             ?: container.get("petris") as? JsonArray
                         dishes?.forEach { petriler.add(it.deepCopy()) }
+                    } else if (containerType == "ERLEN") {
+                        val flasks = (container.get("erlen_setup") as? JsonObject)?.get("erlens") as? JsonArray
+                            ?: container.get("erlens") as? JsonArray
+                        flasks?.forEach { erlenler.add(it.deepCopy()) }
                     }
                     val setups = container?.get("setups") as? JsonArray
                     if (setups != null && setups.size() > 0) {
@@ -500,6 +561,11 @@ object DesktopBridge {
                                         ?: so.get("petris") as? JsonArray
                                     dishes?.forEach { petriler.add(it.deepCopy()) }
                                 }
+                                stype == "ERLEN" -> {
+                                    val flasks = (so.get("erlen_setup") as? JsonObject)?.get("erlens") as? JsonArray
+                                        ?: so.get("erlens") as? JsonArray
+                                    flasks?.forEach { erlenler.add(it.deepCopy()) }
+                                }
                                 else -> {
                                     val bo = JsonObject()
                                     bo.addProperty("id", so.get("id")?.takeIf { it.isJsonPrimitive }?.asString ?: fid)
@@ -515,11 +581,36 @@ object DesktopBridge {
                 duz.add("tupler", tupler)
                 duz.add("plateler", plateler)
                 duz.add("petriler", petriler)
+                duz.add("erlenler", erlenler)
                 o.add("duzenekler", duz)
             } else if (o.has("duzenekler")) {
                 val existingDuz = o.get("duzenekler") as? JsonObject
-                if (existingDuz != null && !existingDuz.has("petriler")) {
-                    existingDuz.add("petriler", JsonArray())
+                if (existingDuz != null) {
+                    if (!existingDuz.has("petriler")) {
+                        existingDuz.add("petriler", JsonArray())
+                    }
+                    if (setupIds != null && setupIds.size() > 0 && dosyalarArr != null) {
+                        val sidSet = setupIds.mapNotNull { if (it.isJsonPrimitive) it.asString else null }.toSet()
+                        val bagliErlenler = JsonArray()
+                        for (fEl in dosyalarArr) {
+                            val fo = fEl as? JsonObject ?: continue
+                            val fid = fo.get("id")?.takeIf { it.isJsonPrimitive }?.asString ?: continue
+                            if (fid !in sidSet) continue
+                            val container = fo.get("experiment_setup") as? JsonObject
+                            if (container?.get("setup_type")?.takeIf { it.isJsonPrimitive }?.asString == "ERLEN") {
+                                val flasks = (container.get("erlen_setup") as? JsonObject)?.get("erlens") as? JsonArray
+                                    ?: container.get("erlens") as? JsonArray
+                                flasks?.forEach { bagliErlenler.add(it.deepCopy()) }
+                            }
+                        }
+                        if (bagliErlenler.size() > 0) {
+                            existingDuz.add("erlenler", bagliErlenler)
+                        } else if (!existingDuz.has("erlenler")) {
+                            existingDuz.add("erlenler", JsonArray())
+                        }
+                    } else if (!existingDuz.has("erlenler")) {
+                        existingDuz.add("erlenler", JsonArray())
+                    }
                 }
             }
         }

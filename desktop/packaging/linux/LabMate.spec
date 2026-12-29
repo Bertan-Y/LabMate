@@ -60,11 +60,12 @@ a = Analysis(
         # Misc
         'pkg_resources.py2_warn', 'charset_normalizer',
         'dateutil', 'dateutil.parser',
+        'scipy', 'statsmodels', 'matplotlib', 'matplotlib.backends.backend_agg', 'sklearn',
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter', 'matplotlib'],
+    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter'],
     noarchive=False,
     optimize=1,
 )

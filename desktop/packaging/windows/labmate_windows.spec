@@ -28,14 +28,20 @@
 # ============================================================
 
 import os
-from PyInstaller.utils.hooks import collect_submodules
+from PyInstaller.utils.hooks import collect_all, collect_submodules
 
-# Spec: desktop/packaging/windows/ altındadır → desktop kökü = iki üst dizin.
+# Spec: labmate windows/ altındadır → repo kökü = bir üst dizin.
 ROOT = os.path.abspath(os.path.join(SPECPATH, '..', '..'))
+
+# PyQtWebEngine icin tum DLL, veri ve import'lari topla
+qe_datas, qe_binaries, qe_hiddenimports = collect_all('PyQt5.QtWebEngineWidgets')
+qe2_datas, qe2_binaries, qe2_hiddenimports = collect_all('PyQt5.QtWebEngine')
+qwch_datas, qwch_binaries, qwch_hiddenimports = collect_all('PyQt5.QtWebChannel')
+qnet_datas, qnet_binaries, qnet_hiddenimports = collect_all('PyQt5.QtNetwork')
 
 a = Analysis(
     [os.path.join(ROOT, 'app0.9.py')],
-    pathex=[ROOT],
+    pathex=[],
     binaries=[],
     datas=[
         (os.path.join(ROOT, 'LabMate.png'), '.'),
@@ -43,20 +49,17 @@ a = Analysis(
         (os.path.join(ROOT, 'assets'), 'assets'),
         (os.path.join(ROOT, 'modern_latex_editor.html'), '.'),
         (os.path.join(ROOT, 'pdfjs'), 'pdfjs'),
-        # Security: credentials.json / internal_credentials.json are NEVER bundled.
+        # Güvenlik: Google OAuth kimlik bilgileri (credentials.json, internal_credentials.json)
+        # dağıtım paketine gömülmez; kullanıcı çalışma dizininden veya ortamdan sağlanmalıdır.
         (os.path.join(ROOT, 'ui'), 'ui'),
         # v0.9 eklemeleri:
         (os.path.join(ROOT, 'latex'), 'latex'),        # LaTeX editör şablonları
         (os.path.join(ROOT, 'mic_icon.svg'), '.'),      # eski smoke log'unda eksikti
-        (os.path.join(ROOT, 'share.py'), '.'),
-        (os.path.join(ROOT, 'app0.9.py'), '.'),
-        (os.path.join(ROOT, 'update_manager.py'), '.'),
-        (os.path.join(ROOT, 'update.md_sablonu'), '.'),
         # import.py: runtime'da importlib.import_module("import") çağrıları var.
         # analysis zaten bu modülü yakalar (PYZ'de); dosya ayrıca diske de
         # kopyalanır — diskten versiyon/tarama erişimi için güvenli olsun diye.
         (os.path.join(ROOT, 'import.py'), '.'),
-    ],
+    ] + qe_datas + qe2_datas + qwch_datas + qnet_datas,
     hiddenimports=[
         # Yerel modüller (kök)
         'latex_editor', 'zotero_connector', 'git_manager',
@@ -65,8 +68,6 @@ a = Analysis(
         'update_manager', 'mali_core', 'zero_trust', 'export_tools', 'share',
         # v0.9: kök yeni modüller
         'search_matcher', 'solution_calc', 'planner_logic', 'qr_procedure_share',
-        'qrcode', 'PIL', 'PIL.Image', 'importlib', 'import',
-        *collect_submodules('core'),
         # core paketi (dinamik import + frozen bundle) — v0.9 gerçek yapısı
         'core', 'core.theme', 'core.dialogs_common', 'core.drive', 'core.sync',
         'core.audio', 'core.monitor', 'core.revisions', 'core.backend_web',
@@ -79,6 +80,11 @@ a = Analysis(
         'core.boot', 'core.comments', 'core.html_loader', 'core.lab_widgets',
         'core.metadata', 'core.onboarding', 'core.planner_share', 'core.rag_thread',
         'core.ui_kit',
+        # V0.10: tüm core/* alt modülleri (event_log, schema_version, briefing,
+        # briefing_providers, gs1, freezer_lineage, cihaz_store, doe_engine,
+        # instrument_import, assay_analysis, live_figures, review_response,
+        # coauthor_credit, vision_classic, literature_map, ai.darwin_abstract_worker vb.)
+        *collect_submodules('core'),
         # Keyring (zero_trust.py) — WINDOWS backend (Linux backend'leri silindi)
         'keyring', 'keyring.backends', 'keyring.backends.Windows',
         # Google Drive
@@ -88,7 +94,11 @@ a = Analysis(
         'google.oauth2', 'google.oauth2.credentials',
         # Data / AI
         'pandas', 'pandas._libs.tslibs.np_datetime',
+        'scipy', 'statsmodels',
+        'matplotlib', 'matplotlib.backends.backend_agg',
+        'sklearn',
         'faster_whisper', 'faster_whisper.transcribe',
+        'ctranslate2', 'onnxruntime', 'tokenizers',
         # Audio
         'pyaudio', 'wave',
         # Notifications (plyer — WINDOWS platformu; linux* silindi)
@@ -103,15 +113,14 @@ a = Analysis(
         # psutil
         'psutil', 'psutil._pswindows',
         # Misc
-        'charset_normalizer',
+        'pkg_resources.py2_warn', 'charset_normalizer',
         'dateutil', 'dateutil.parser',
-        'httpx', 'defusedxml', 'pypdf',
-    ],
+    ] + qe_hiddenimports + qe2_hiddenimports + qwch_hiddenimports + qnet_hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
     # NOT: 'numpy' bilinçli olarak exclude edilmiyor (pandas buna ihtiyaç duyar).
-    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter', 'matplotlib', 'onnxruntime'],
+    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter'],
     noarchive=False,
     optimize=1,
 )
@@ -129,7 +138,7 @@ exe = EXE(
     strip=False,
     upx=False,  # SmartScreen/antivirüs riski — UPX kapalı
     console=False,
-    icon=os.path.join(SPECPATH, 'LabMate.ico'),  # .ico ZORUNLU (png kabul edilmez)
+    icon='LabMate.ico',  # .ico ZORUNLU (png kabul edilmez); spec dizinine göre çözülür
 )
 
 coll = COLLECT(

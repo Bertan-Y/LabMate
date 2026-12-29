@@ -290,7 +290,18 @@ fun NotebookDetailScreen(
                         items(setups) { setup ->
                             ListItem(
                                 headlineContent = { Text(setup.name) },
-                                supportingContent = { Text(if (setup.experimentSetupContainer?.setupType == "MICROPLATE") "Plate (${setup.experimentSetupContainer?.plateType})" else "Tüp Sporu (Rack)") },
+                                supportingContent = {
+                                    val st = setup.experimentSetupContainer?.setupType
+                                    Text(
+                                        when (st) {
+                                            "MICROPLATE" -> "Plate (${setup.experimentSetupContainer?.plateType})"
+                                            "PETRI" -> "Petri Grubu (${setup.experimentSetupContainer?.petris?.size ?: 0} petri)"
+                                            "ERLEN" -> "Erlen Kültür (${setup.experimentSetupContainer?.erlens?.size ?: 0} erlen)"
+                                            "BOTTLE" -> "Şişe (${setup.experimentSetupContainer?.volumeMl?.toInt() ?: 1000} mL)"
+                                            else -> "Tüp Sporu (Rack)"
+                                        }
+                                    )
+                                },
                                 modifier = Modifier.clickable {
                                     if (!attachedSetups.contains(setup.id)) {
                                         attachedSetups.add(setup.id)
@@ -480,7 +491,16 @@ fun NotebookDetailScreen(
                             AssistChip(
                                 onClick = { onSetupClick(projectId, setupId) },
                                 label = { Text(setupFile.name) },
-                                leadingIcon = { Icon(if (setupFile.experimentSetupContainer?.setupType == "MICROPLATE") Icons.Rounded.Apps else Icons.Rounded.Science, null, modifier = Modifier.size(16.dp)) },
+                                leadingIcon = {
+                                    val ikon = when (setupFile.experimentSetupContainer?.setupType) {
+                                        "MICROPLATE" -> Icons.Rounded.Apps
+                                        "PETRI" -> Icons.Rounded.Biotech
+                                        "ERLEN" -> Icons.Rounded.LocalDrink
+                                        "BOTTLE" -> Icons.Rounded.WaterDrop
+                                        else -> Icons.Rounded.Science
+                                    }
+                                    Icon(ikon, null, modifier = Modifier.size(16.dp))
+                                },
                                 trailingIcon = if (isEditing) {
                                     { Icon(Icons.Rounded.Close, null, modifier = Modifier.size(16.dp).clickable { attachedSetups.remove(setupId) }) }
                                 } else null

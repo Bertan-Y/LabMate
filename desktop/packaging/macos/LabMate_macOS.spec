@@ -52,12 +52,13 @@ a = Analysis(
         'plyer.platforms.macosx.notification',
         # Misc
         'charset_normalizer', 'dateutil', 'dateutil.parser',
+        'scipy', 'statsmodels', 'matplotlib', 'matplotlib.backends.backend_agg', 'sklearn',
         'httpx', 'defusedxml', 'pypdf',
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter', 'matplotlib'],
+    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter'],
     noarchive=False,
     optimize=1,
 )

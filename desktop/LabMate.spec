@@ -51,6 +51,9 @@ a = Analysis(
         'google.oauth2', 'google.oauth2.credentials',
         # Data / AI
         'pandas', 'pandas._libs.tslibs.np_datetime',
+        'scipy', 'statsmodels',
+        'matplotlib', 'matplotlib.backends.backend_agg',
+        'sklearn',
         'faster_whisper', 'faster_whisper.transcribe',
         # Audio
         'pyaudio', 'wave',
@@ -64,7 +67,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter', 'matplotlib'],
+    excludes=['PyQt6', 'PySide2', 'PySide6', 'tkinter'],
     noarchive=False,
     optimize=1,
 )

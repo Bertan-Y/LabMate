@@ -32,6 +32,16 @@ numpy>=1.24
 openpyxl>=3.1
 python-dateutil>=2.8
 
+# === Bilimsel Hesaplama / Grafik (V0.10 Faz 2–4) ===
+scipy>=1.11
+# core/assay_analysis.py, core/vision_classic.py
+statsmodels>=0.14
+# core/doe_engine.py
+matplotlib>=3.8
+# core/live_figures.py
+scikit-learn>=1.3
+# core/literature_map.py
+
 # === Google Drive ===
 google-api-python-client>=2.100
 google-auth-oauthlib>=1.2

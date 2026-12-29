@@ -417,21 +417,35 @@
                 modal.classList.remove('hidden');
             } else {
                 modal.classList.add('hidden');
+                if (typeof window.erlenStopAnimation === 'function') {
+                    window.erlenStopAnimation();
+                }
             }
         }
         
         function switchDeneyTab(tabId) {
-            ['genel', 'duzenek', 'prosedur', 'defter', 'planlama', 'sapma'].forEach(t => {
-                document.getElementById('deney-tab-' + t).classList.add('hidden');
-                document.getElementById('tab-btn-' + t).className = "w-full text-left px-3 py-2 rounded bg-transparent text-sm font-bold flex items-center gap-2 text-[#b0b8d0] hover:text-[#4fdbc8] border border-transparent hover:border-[#4fdbc8]/30 transition-colors";
+            ['genel', 'duzenek', 'prosedur', 'defter', 'planlama', 'sapma', 'analiz'].forEach(t => {
+                const tabEl = document.getElementById('deney-tab-' + t);
+                if (tabEl) tabEl.classList.add('hidden');
+                const btnEl = document.getElementById('tab-btn-' + t);
+                if (btnEl) btnEl.className = "w-full text-left px-3 py-2 rounded bg-transparent text-sm font-bold flex items-center gap-2 text-[#b0b8d0] hover:text-[#4fdbc8] border border-transparent hover:border-[#4fdbc8]/30 transition-colors";
             });
-            document.getElementById('deney-tab-' + tabId).classList.remove('hidden');
-            document.getElementById('tab-btn-' + tabId).className = "w-full text-left px-3 py-2 rounded text-sm font-bold flex items-center gap-2 bg-[rgba(79,219,200,0.1)] text-[#4fdbc8] border border-[#4fdbc8]/30";
+            const aktifTab = document.getElementById('deney-tab-' + tabId);
+            if (aktifTab) aktifTab.classList.remove('hidden');
+            const aktifBtn = document.getElementById('tab-btn-' + tabId);
+            if (aktifBtn) aktifBtn.className = "w-full text-left px-3 py-2 rounded text-sm font-bold flex items-center gap-2 bg-[rgba(79,219,200,0.1)] text-[#4fdbc8] border border-[#4fdbc8]/30";
+            if (tabId === 'analiz') _initAssayAnalizListeners();
+            if (tabId === 'duzenek' && window._aktifDuzenekSekme === 'erlenler') {
+                if (typeof window.erlenRenderPanel === 'function') window.erlenRenderPanel();
+            } else if (tabId !== 'duzenek') {
+                if (typeof window.erlenStopAnimation === 'function') window.erlenStopAnimation();
+            }
         }
         
         function switchDuzenekTab(tabId) {
-            const sekmeler = ['siseler', 'tupler', 'plateler', 'petriler'];
+            const sekmeler = ['siseler', 'tupler', 'plateler', 'petriler', 'erlenler'];
             const aktifSekme = sekmeler.indexOf(tabId) !== -1 ? tabId : 'siseler';
+            window._aktifDuzenekSekme = aktifSekme;
             sekmeler.forEach(t => {
                 const panel = document.getElementById('duz-tab-' + t);
                 if (panel) panel.classList.add('hidden');
@@ -447,14 +461,24 @@
             if (aktifBtn) {
                 aktifBtn.className = "bg-transparent px-4 py-2 text-sm font-bold text-[#4fdbc8] border-b-2 border-[#4fdbc8]";
             }
+            const ekleBtn = document.getElementById('duz-ekle-ac-btn');
+            if (ekleBtn) ekleBtn.classList.toggle('hidden', aktifSekme === 'erlenler');
+            if (aktifSekme === 'erlenler') {
+                toggleDuzenekForm(false);
+                if (typeof window.erlenRenderPanel === 'function') {
+                    window.erlenRenderPanel();
+                }
+            } else if (typeof window.erlenStopAnimation === 'function') {
+                window.erlenStopAnimation();
+            }
         }
         
         // ── Düzenek kartları (web'e gelen veri {id, ad, format} kadar da eksik olabilir) ──
         const DENEY_DUZENEK_ETIKET = {
-            siseler: 'Şişeler', tupler: 'Tüpler', plateler: 'Plateler', petriler: 'Petriler'
+            siseler: 'Şişeler', tupler: 'Tüpler', plateler: 'Plateler', petriler: 'Petriler', erlenler: 'Erlenler'
         };
         const DENEY_DUZENEK_BOS_ETIKET = {
-            siseler: 'şişe', tupler: 'tüp', plateler: 'plate', petriler: 'petri'
+            siseler: 'şişe', tupler: 'tüp', plateler: 'plate', petriler: 'petri', erlenler: 'erlen'
         };
 
         function deneyDuzenekSayisiYaz(anahtar, sayi) {
@@ -805,6 +829,7 @@
             const tupler = Array.isArray(d.tupler) ? d.tupler : [];
             const plateler = Array.isArray(d.plateler) ? d.plateler : [];
             const petriler = Array.isArray(d.petriler) ? d.petriler : [];
+            const erlenler = Array.isArray(d.erlenler) ? d.erlenler : [];
 
             deneyDuzenekBolumRender('siseler', siseler, (s, idx) => deneyDuzenekKarti(s, {
                 ikon: 'science', renk: '#60a5fa', varsayilanAd: 'Şişe'
@@ -814,6 +839,10 @@
             }, 'tupler', idx));
             deneyDuzenekBolumRender('plateler', plateler, (p, idx) => deneyPlateKarti(p, idx));
             deneyDuzenekBolumRender('petriler', petriler, (p, idx) => deneyPetriKarti(p, idx));
+            deneyDuzenekSayisiYaz('erlenler', erlenler.length);
+            if (typeof window.erlenSetContext === 'function') {
+                window.erlenSetContext(data, erlenler);
+            }
             
             // Prosedürler
             const prosedurTab = document.getElementById('deney-tab-prosedur');
@@ -1431,5 +1460,237 @@
             }
         }
 
+        // ── Faz 2 #8: Klasik Analiz (Standart Eğri & qPCR ΔΔCt) ──
+
+        function _deneyEsc(s) {
+            if (typeof escapeHtml === 'function') return escapeHtml(s);
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function _deneyInvokeSlot(slotFn, args, onSuccess, onError) {
+            if (typeof slotFn !== 'function') {
+                if (onError) onError(new Error('Backend slotu mevcut değil.'));
+                return;
+            }
+            let handled = false;
+            const done = function (res) {
+                if (handled) return;
+                handled = true;
+                if (onSuccess) onSuccess(res);
+            };
+            try {
+                const ret = slotFn.apply(pyBackend, (args || []).concat([done]));
+                if (ret && typeof ret.then === 'function') {
+                    ret.then(done, function (err) {
+                        if (!handled) {
+                            handled = true;
+                            if (onError) onError(err);
+                        }
+                    });
+                }
+            } catch (err) {
+                if (!handled) {
+                    handled = true;
+                    if (onError) onError(err);
+                }
+            }
+        }
+
+        function _deneyParseJson(raw) {
+            if (raw == null || raw === '') return null;
+            if (typeof raw === 'string') {
+                try {
+                    return JSON.parse(raw);
+                } catch (e) {
+                    return { hata: 'Yanıt ayrıştırılamadı.' };
+                }
+            }
+            return raw;
+        }
+
+        function _parseSayiListesi(metin) {
+            return String(metin || '')
+                .split(/[\s,;]+/)
+                .map(function (p) { return p.trim(); })
+                .filter(function (p) { return p.length > 0; })
+                .map(function (p) { return Number(p.replace(',', '.')); })
+                .filter(function (n) { return Number.isFinite(n); });
+        }
+
+        function assayStandartEgriHesapla() {
+            const g = function (id) { return document.getElementById(id); };
+            const sonucEl = g('assay-egri-sonuc');
+            if (!sonucEl) return;
+
+            const model = g('assay-egri-model') ? g('assay-egri-model').value : 'linear';
+            const x = _parseSayiListesi(g('assay-egri-x') ? g('assay-egri-x').value : '');
+            const y = _parseSayiListesi(g('assay-egri-y') ? g('assay-egri-y').value : '');
+            const bilRaw = g('assay-egri-bilinmeyen') ? g('assay-egri-bilinmeyen').value.trim() : '';
+            const bilinmeyenY = bilRaw ? _parseSayiListesi(bilRaw) : null;
+
+            if (x.length < 2 || x.length !== y.length) {
+                sonucEl.innerHTML = '<span class="text-[#facc15] text-xs font-bold">X ve Y değerleri eşit uzunlukta ve en az 2 nokta olmalıdır.</span>';
+                return;
+            }
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.assay_standart_egri_hesapla !== 'function') {
+                sonucEl.innerHTML = '<span class="text-[#ff5451] text-xs font-bold">Backend bağlantısı hazır değil.</span>';
+                return;
+            }
+
+            const payload = { x: x, y: y, model: model };
+            if (bilinmeyenY && bilinmeyenY.length > 0) payload.bilinmeyen_y = bilinmeyenY;
+
+            sonucEl.innerHTML = '<span class="text-xs text-[#6b7394]">Eğri hesaplanıyor...</span>';
+            _deneyInvokeSlot(
+                pyBackend.assay_standart_egri_hesapla,
+                [JSON.stringify(payload)],
+                function (raw) {
+                    const data = _deneyParseJson(raw);
+                    if (!data || data.hata || data.error) {
+                        const msg = (data && (data.hata || data.error)) || 'Standart eğri hesaplanamadı.';
+                        sonucEl.innerHTML = '<span class="text-[#facc15] text-xs font-bold">' + _deneyEsc(msg) + '</span>';
+                        return;
+                    }
+                    const egri = data.egri || {};
+                    const r2 = egri.r2 != null ? Number(egri.r2).toFixed(4) : '-';
+                    let ozetHtml = '<div class="flex flex-wrap gap-x-5 gap-y-1 text-xs mb-2">' +
+                        '<span class="text-[#6b7394]">Model: <b class="text-[#e2e8f8]">' + _deneyEsc(String(egri.model || model)) + '</b></span>' +
+                        '<span class="text-[#6b7394]">R²: <b class="text-[#4fdbc8]">' + _deneyEsc(r2) + '</b></span>';
+                    if (egri.model === 'linear') {
+                        if (egri.egim != null) ozetHtml += '<span class="text-[#6b7394]">Eğim: <b class="text-[#e2e8f8]">' + _deneyEsc(Number(egri.egim).toFixed(4)) + '</b></span>';
+                        if (egri.kesim != null) ozetHtml += '<span class="text-[#6b7394]">Kesim: <b class="text-[#e2e8f8]">' + _deneyEsc(Number(egri.kesim).toFixed(4)) + '</b></span>';
+                        if (egri.lod != null) ozetHtml += '<span class="text-[#6b7394]">LOD: <b class="text-[#e2e8f8]">' + _deneyEsc(Number(egri.lod).toFixed(4)) + '</b></span>';
+                        if (egri.loq != null) ozetHtml += '<span class="text-[#6b7394]">LOQ: <b class="text-[#e2e8f8]">' + _deneyEsc(Number(egri.loq).toFixed(4)) + '</b></span>';
+                    } else {
+                        ['a', 'b', 'c', 'd'].forEach(function (k) {
+                            if (egri[k] != null) ozetHtml += '<span class="text-[#6b7394]">' + _deneyEsc(k.toUpperCase()) + ': <b class="text-[#e2e8f8]">' + _deneyEsc(Number(egri[k]).toFixed(4)) + '</b></span>';
+                        });
+                    }
+                    ozetHtml += '</div>';
+
+                    let tabloHtml = '';
+                    if (Array.isArray(data.bilinmeyenler) && data.bilinmeyenler.length > 0 && bilinmeyenY) {
+                        const rows = data.bilinmeyenler.map(function (val, idx) {
+                            const yVal = bilinmeyenY[idx] != null ? String(bilinmeyenY[idx]) : '-';
+                            const xTahmin = val != null && Number.isFinite(Number(val)) ? Number(val).toFixed(4) : 'Aralık dışı';
+                            return '<tr class="border-b border-[#1e2d4a]/60">' +
+                                '<td class="px-3 py-1.5 text-[#b0b8d0]">' + _deneyEsc(String(idx + 1)) + '</td>' +
+                                '<td class="px-3 py-1.5 text-[#e2e8f8] font-mono">' + _deneyEsc(yVal) + '</td>' +
+                                '<td class="px-3 py-1.5 text-[#4fdbc8] font-mono font-bold">' + _deneyEsc(xTahmin) + '</td>' +
+                                '</tr>';
+                        }).join('');
+                        tabloHtml = '<table class="w-full text-xs text-left bg-[#0c1228] rounded border border-[#1e2d4a]">' +
+                            '<thead class="text-[#6b7394] uppercase border-b border-[#1e2d4a]"><tr><th class="px-3 py-1.5">#</th><th class="px-3 py-1.5">Ölçülen Y</th><th class="px-3 py-1.5">Tahmini Konsantrasyon</th></tr></thead>' +
+                            '<tbody>' + rows + '</tbody></table>';
+                    }
+
+                    sonucEl.innerHTML = '<div class="bg-[rgba(79,219,200,0.08)] border border-[#4fdbc8]/30 rounded p-3">' + ozetHtml + tabloHtml + '</div>';
+                },
+                function (err) {
+                    sonucEl.innerHTML = '<span class="text-[#ff5451] text-xs font-bold">' + _deneyEsc((err && err.message) || 'Eğri hesaplama hatası.') + '</span>';
+                }
+            );
+        }
+
+        function assayQpcrDdctHesapla() {
+            const g = function (id) { return document.getElementById(id); };
+            const sonucEl = g('assay-qpcr-sonuc');
+            if (!sonucEl) return;
+
+            const kontrol = g('assay-qpcr-kontrol') ? g('assay-qpcr-kontrol').value.trim() : '';
+            const refGen = g('assay-qpcr-ref') ? g('assay-qpcr-ref').value.trim() : '';
+            const rawLines = (g('assay-qpcr-olcumler') ? g('assay-qpcr-olcumler').value : '').split(/\r?\n/);
+
+            const olcumler = [];
+            for (let i = 0; i < rawLines.length; i++) {
+                const line = rawLines[i].trim();
+                if (!line) continue;
+                const parts = line.split(',').map(function (p) { return p.trim(); });
+                if (parts.length < 4) {
+                    sonucEl.innerHTML = '<span class="text-[#facc15] text-xs font-bold">Satır formatı "Örnek, Grup, Gen, Ct" olmalıdır: ' + _deneyEsc(line) + '</span>';
+                    return;
+                }
+                const ct = Number(parts[3].replace(',', '.'));
+                if (!Number.isFinite(ct)) {
+                    sonucEl.innerHTML = '<span class="text-[#facc15] text-xs font-bold">Geçersiz Ct değeri: ' + _deneyEsc(parts[3]) + '</span>';
+                    return;
+                }
+                olcumler.push({ ornek: parts[0], grup: parts[1], gen: parts[2], ct: ct });
+            }
+
+            if (!kontrol || !refGen || olcumler.length === 0) {
+                sonucEl.innerHTML = '<span class="text-[#facc15] text-xs font-bold">Kontrol grubu, referans gen ve en az bir ölçüm satırı gereklidir.</span>';
+                return;
+            }
+            if (typeof pyBackend === 'undefined' || !pyBackend || typeof pyBackend.assay_qpcr_ddct_hesapla !== 'function') {
+                sonucEl.innerHTML = '<span class="text-[#ff5451] text-xs font-bold">Backend bağlantısı hazır değil.</span>';
+                return;
+            }
+
+            sonucEl.innerHTML = '<span class="text-xs text-[#6b7394]">qPCR ΔΔCt hesaplanıyor...</span>';
+            _deneyInvokeSlot(
+                pyBackend.assay_qpcr_ddct_hesapla,
+                [JSON.stringify({ olcumler: olcumler, kontrol_grubu: kontrol, referans_gen: refGen })],
+                function (raw) {
+                    const data = _deneyParseJson(raw);
+                    if (!data || data.hata || data.error) {
+                        const msg = (data && (data.hata || data.error)) || 'qPCR analizi hesaplanamadı.';
+                        sonucEl.innerHTML = '<span class="text-[#facc15] text-xs font-bold">' + _deneyEsc(msg) + '</span>';
+                        return;
+                    }
+                    const liste = Array.isArray(data) ? data : [];
+                    if (liste.length === 0) {
+                        sonucEl.innerHTML = '<span class="text-xs text-[#6b7394]">Sonuç bulunamadı.</span>';
+                        return;
+                    }
+                    const rows = liste.map(function (r) {
+                        return '<tr class="border-b border-[#1e2d4a]/60">' +
+                            '<td class="px-3 py-1.5 text-[#e2e8f8] font-bold">' + _deneyEsc(String(r.ornek || '')) + '</td>' +
+                            '<td class="px-3 py-1.5 text-[#b0b8d0]">' + _deneyEsc(String(r.grup || '')) + '</td>' +
+                            '<td class="px-3 py-1.5 text-[#b0b8d0]">' + _deneyEsc(String(r.gen || '')) + '</td>' +
+                            '<td class="px-3 py-1.5 font-mono text-[#e2e8f8]">' + _deneyEsc(Number(r.ortalama_ct).toFixed(2)) + '</td>' +
+                            '<td class="px-3 py-1.5 font-mono text-[#e2e8f8]">' + _deneyEsc(Number(r.delta_ct).toFixed(2)) + '</td>' +
+                            '<td class="px-3 py-1.5 font-mono text-[#e2e8f8]">' + _deneyEsc(Number(r.delta_delta_ct).toFixed(2)) + '</td>' +
+                            '<td class="px-3 py-1.5 font-mono font-bold text-[#4fdbc8]">' + _deneyEsc(Number(r.kat_degisimi).toFixed(3)) + '</td>' +
+                            '</tr>';
+                    }).join('');
+                    sonucEl.innerHTML =
+                        '<div class="overflow-x-auto bg-[#0c1228] rounded border border-[#1e2d4a]">' +
+                        '<table class="w-full text-xs text-left">' +
+                        '<thead class="text-[#6b7394] uppercase border-b border-[#1e2d4a]"><tr>' +
+                        '<th class="px-3 py-1.5">Örnek</th><th class="px-3 py-1.5">Grup</th><th class="px-3 py-1.5">Gen</th>' +
+                        '<th class="px-3 py-1.5">Ort. Ct</th><th class="px-3 py-1.5">ΔCt</th><th class="px-3 py-1.5">ΔΔCt</th><th class="px-3 py-1.5">2^(-ΔΔCt)</th>' +
+                        '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+                },
+                function (err) {
+                    sonucEl.innerHTML = '<span class="text-[#ff5451] text-xs font-bold">' + _deneyEsc((err && err.message) || 'qPCR hesaplama hatası.') + '</span>';
+                }
+            );
+        }
+
+        function _initAssayAnalizListeners() {
+            const egriBtn = document.getElementById('assay-egri-hesapla-btn');
+            if (egriBtn && !egriBtn.dataset.bound) {
+                egriBtn.dataset.bound = '1';
+                egriBtn.addEventListener('click', assayStandartEgriHesapla);
+            }
+            const qpcrBtn = document.getElementById('assay-qpcr-hesapla-btn');
+            if (qpcrBtn && !qpcrBtn.dataset.bound) {
+                qpcrBtn.dataset.bound = '1';
+                qpcrBtn.addEventListener('click', assayQpcrDdctHesapla);
+            }
+        }
+
+        if (typeof document !== 'undefined' && document.addEventListener) {
+            document.addEventListener('DOMContentLoaded', _initAssayAnalizListeners);
+        }
+
+        window.assayStandartEgriHesapla = assayStandartEgriHesapla;
+        window.assayQpcrDdctHesapla = assayQpcrDdctHesapla;
         window.renderDeneyler = renderDeneyler;
         window.debouncedRenderDeneyler = debounce(renderDeneyler, 200);

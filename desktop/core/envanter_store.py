@@ -20,7 +20,7 @@ import re
 import tempfile
 import threading
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 APP_NAME = "LabMate"
 if os.name == "nt":
@@ -54,6 +54,8 @@ GUNCELLE_ALANLARI = frozenset({
     "kapsam", "ad", "miktar", "birim", "skt", "saklama_kosulu", "lokasyon",
     "uyari_esigi", "notlar", "tarih", "proje_ids", "bagli_projeler", "silindi",
     "mol_agirligi", "formul", "cas",
+    "gtin", "lot", "katalog_no", "tedarikci", "birim_fiyat", "para_birimi",
+    "acilis_tarihi", "acildiktan_sonra_omur_gun", "tuketim_gecmisi",
 })
 
 _BIRIM_CARPAN = {
@@ -329,14 +331,62 @@ def gorunur(
     return False
 
 
+def _tarih_coz(deger) -> date | None:
+    """YYYY-MM-DD (veya ISO tarih) string'ini date nesnesine çevirir; geçersizse None."""
+    metin = str(deger or "").strip()
+    if not metin:
+        return None
+    try:
+        return date.fromisoformat(metin[:10])
+    except ValueError:
+        return None
+
+
+def etkin_skt(kayit: dict) -> str | None:
+    """skt ile acilis_tarihi + acildiktan_sonra_omur_gun tarihlerinden erken olanı döner."""
+    if not isinstance(kayit, dict):
+        return None
+    adaylar: list[date] = []
+    skt_dt = _tarih_coz(kayit.get("skt"))
+    if skt_dt is not None:
+        adaylar.append(skt_dt)
+    acilis_dt = _tarih_coz(kayit.get("acilis_tarihi"))
+    omur = _sayi(kayit.get("acildiktan_sonra_omur_gun"), varsayilan=0.0)
+    if acilis_dt is not None and omur > 0:
+        adaylar.append(acilis_dt + timedelta(days=int(omur)))
+    if not adaylar:
+        return None
+    return min(adaylar).isoformat()
+
+
+def skt_durumu(kayit: dict, bugun: date | None = None) -> dict:
+    """Kaydın etkin SKT tarihine göre kalan gün ve uyarı seviyesini hesaplar."""
+    eskt = etkin_skt(kayit)
+    if eskt is None:
+        return {"etkin_skt": None, "kalan_gun": None, "seviye": "yok"}
+    ref = bugun or date.today()
+    kalan_gun = (date.fromisoformat(eskt) - ref).days
+    if kalan_gun < 0:
+        seviye = "dolmus"
+    elif kalan_gun <= 7:
+        seviye = "kritik_7"
+    elif kalan_gun <= 30:
+        seviye = "uyari_30"
+    else:
+        seviye = "normal"
+    return {"etkin_skt": eskt, "kalan_gun": kalan_gun, "seviye": seviye}
+
+
 def uyari_gerekir(kayit: dict) -> bool:
-    """Eşik açık (0 < uyari_esigi) ve miktar eşikte/in altındaysa True."""
+    """Stok eşiği aşıldıysa veya SKT kritik/dolmuşsa True döner."""
     if not isinstance(kayit, dict):
         return False
     esik = _sayi(kayit.get("uyari_esigi"), varsayilan=0.0)
-    if not esik > 0:
-        return False
-    return _sayi(kayit.get("miktar"), varsayilan=0.0) <= esik
+    if esik > 0 and _sayi(kayit.get("miktar"), varsayilan=0.0) <= esik:
+        return True
+    if str(kayit.get("skt") or "").strip() or str(kayit.get("acilis_tarihi") or "").strip():
+        return skt_durumu(kayit)["seviye"] in ("kritik_7", "dolmus")
+    return False
 
 
 def dusme_hedefi(
@@ -460,12 +510,21 @@ def ekle(kayit: dict, hedef: str) -> dict:
     silindi = str(kayit.get("silindi") or "").strip()
     if silindi:
         yeni["silindi"] = silindi
-    # Opsiyonel kimyasal alanları (guncelle_allowlist ile uyumlu): yalnız
-    # dolu gelirse kayda eklenir; boş/null kayıt şişirilmez.
-    for _ek_alan in ("mol_agirligi", "formul", "cas"):
+    # Opsiyonel kimyasal ve akıllı envanter alanları (GUNCELLE_ALANLARI ile uyumlu):
+    # yalnız dolu gelirse kayda eklenir; boş/null kayıt şişirilmez.
+    for _ek_alan in (
+        "mol_agirligi", "formul", "cas",
+        "gtin", "lot", "katalog_no", "tedarikci", "para_birimi", "acilis_tarihi",
+    ):
         _deger = kayit.get(_ek_alan)
         if _deger is not None and str(_deger).strip() != "":
             yeni[_ek_alan] = _deger
+    for _sayisal_alan in ("birim_fiyat", "acildiktan_sonra_omur_gun"):
+        _deger = kayit.get(_sayisal_alan)
+        if _deger is not None and str(_deger).strip() != "":
+            yeni[_sayisal_alan] = _sayi(_deger)
+    if isinstance(kayit.get("tuketim_gecmisi"), list) and kayit["tuketim_gecmisi"]:
+        yeni["tuketim_gecmisi"] = _derin_kopya(kayit["tuketim_gecmisi"])
     with _YAZ_KILIT:
         if eid in tumunu_oku():
             raise ValueError(f"eid zaten kayıtlı: {eid}")
@@ -513,6 +572,12 @@ def guncelle(
                 continue
             if alan in ("miktar", "uyari_esigi"):
                 hedef_k[alan] = _sayi(deger, varsayilan=0.0) if alan == "uyari_esigi" else _sayi(deger)
+            elif alan in ("birim_fiyat", "acildiktan_sonra_omur_gun"):
+                hedef_k[alan] = None if deger is None or str(deger).strip() == "" else _sayi(deger)
+            elif alan == "tuketim_gecmisi":
+                if not isinstance(deger, list):
+                    raise ValueError("tuketim_gecmisi liste olmalı")
+                hedef_k[alan] = _derin_kopya(deger)
             elif alan == "ad":
                 ad = str(deger or "").strip()
                 if not ad:
@@ -678,3 +743,217 @@ def migrate_projects_to_store(projeler: dict, kime_ait_kapsam: str = "proje") ->
             p.pop("envanter", None)
             p["envanter_migrated"] = True
     return toplam
+
+
+def tuketim_kaydi_ekle(
+    dosya_yolu: str,
+    eid: str,
+    miktar_delta: float,
+    birim: str,
+    kaynak: str = "",
+) -> dict:
+    """Kaydın miktarını düşürür ve tuketim_gecmisi listesine işlem kaydı ekler."""
+    _dosya_kontrol(dosya_yolu)
+    with _YAZ_KILIT:
+        kayitlar = _dosyadan_oku(dosya_yolu)
+        hedef = next(
+            (k for k in kayitlar if str(k.get("eid") or "") == str(eid).strip()), None
+        )
+        if hedef is None:
+            raise ValueError(f"Kayıt bulunamadı: {eid}")
+        dusulecek = _sayi(miktar_delta)
+        if dusulecek < 0:
+            raise ValueError("miktar negatif olamaz")
+        hedef_birim = str(hedef.get("birim") or "")
+        donusumlu = _birim_donusumu(dusulecek, birim, hedef_birim)
+        yeni = _sayi(hedef.get("miktar"), varsayilan=0.0) - donusumlu
+        kisitli = yeni < 0
+        if kisitli:
+            yeni = 0.0
+        simdi = datetime.now().isoformat(timespec="seconds")
+        hedef["miktar"] = yeni
+        hedef["guncelleme"] = simdi
+        gecmis = hedef.get("tuketim_gecmisi")
+        if not isinstance(gecmis, list):
+            gecmis = []
+        gecmis.append({
+            "id": uuid.uuid4().hex,
+            "t": simdi,
+            "miktar": -abs(float(donusumlu)),
+            "birim": hedef_birim or str(birim or ""),
+            "kaynak": str(kaynak or ""),
+        })
+        hedef["tuketim_gecmisi"] = gecmis
+        _dosyaya_yaz(dosya_yolu, kayitlar)
+        return {"yeni_miktar": yeni, "kisitli": kisitli, "kayit": _derin_kopya(hedef)}
+
+
+def bitis_tahmini_gun(
+    kayit: dict,
+    pencere_gun: int = 30,
+    bugun: date | None = None,
+) -> float | None:
+    """tuketim_gecmisi içindeki düşümlerden kalan tahmini günü hesaplar."""
+    if not isinstance(kayit, dict) or pencere_gun <= 0:
+        return None
+    gecmis = kayit.get("tuketim_gecmisi")
+    if not isinstance(gecmis, list) or not gecmis:
+        return None
+
+    ref = bugun or date.today()
+    sinir = ref - timedelta(days=int(pencere_gun))
+    kayit_birimi = str(kayit.get("birim") or "")
+    toplam_tuketim = 0.0
+    tarihler: list[date] = []
+
+    for islem in gecmis:
+        if not isinstance(islem, dict):
+            continue
+        dt = _tarih_coz(islem.get("t"))
+        if dt is None or dt < sinir or dt > ref:
+            continue
+        miktar_val = _sayi(islem.get("miktar"), varsayilan=0.0)
+        if miktar_val >= 0:
+            continue
+        islem_birimi = str(islem.get("birim") or kayit_birimi)
+        try:
+            donusumlu = _birim_donusumu(abs(miktar_val), islem_birimi, kayit_birimi)
+        except ValueError:
+            continue
+        toplam_tuketim += donusumlu
+        tarihler.append(dt)
+
+    if not tarihler or toplam_tuketim <= 0:
+        return None
+
+    mevcut = _sayi(kayit.get("miktar"), varsayilan=0.0)
+    if mevcut <= 0:
+        return 0.0
+
+    span_gun = max(1, min(int(pencere_gun), (ref - min(tarihler)).days or 1))
+    gunluk_hiz = toplam_tuketim / span_gun
+    if gunluk_hiz <= 0:
+        return None
+    return round(mevcut / gunluk_hiz, 2)
+
+
+def siparis_listesi_olustur(
+    kayitlar: list[dict] | dict | None = None,
+    bugun: date | None = None,
+) -> list[dict]:
+    """Kritik stokta veya SKT'si 30 gün içinde dolacak/dolmuş aktif kayıtları sıralı döner."""
+    if kayitlar is None:
+        liste = list(tumunu_oku().values())
+    elif isinstance(kayitlar, dict):
+        liste = list(kayitlar.values())
+    elif isinstance(kayitlar, list):
+        liste = kayitlar
+    else:
+        raise ValueError("kayitlar list, dict veya None olmalı")
+
+    seviye_oncelik = {"dolmus": 0, "kritik_7": 1, "uyari_30": 3, "normal": 4, "yok": 4}
+    sonuc: list[tuple[int, str, str, dict]] = []
+
+    for kayit in liste:
+        if not isinstance(kayit, dict) or kayit.get("silindi"):
+            continue
+        miktar = _sayi(kayit.get("miktar"), varsayilan=0.0)
+        esik = _sayi(kayit.get("uyari_esigi"), varsayilan=0.0)
+        stok_kritik = esik > 0 and miktar <= esik
+        skt_bilgi = skt_durumu(kayit, bugun=bugun)
+        skt_kritik = skt_bilgi["seviye"] in ("uyari_30", "kritik_7", "dolmus")
+
+        if not (stok_kritik or skt_kritik):
+            continue
+
+        neden: list[str] = []
+        if stok_kritik:
+            neden.append("kritik_stok")
+        if skt_kritik:
+            neden.append(f"skt_{skt_bilgi['seviye']}")
+
+        oncelik = seviye_oncelik.get(skt_bilgi["seviye"], 4)
+        if stok_kritik and oncelik > 2:
+            oncelik = 2
+
+        tedarikci = str(kayit.get("tedarikci") or "")
+        ad = str(kayit.get("ad") or "")
+        oge = {
+            "eid": str(kayit.get("eid") or ""),
+            "ad": ad,
+            "tedarikci": tedarikci,
+            "katalog_no": str(kayit.get("katalog_no") or ""),
+            "mevcut_miktar": miktar,
+            "birim": str(kayit.get("birim") or ""),
+            "uyari_esigi": esik,
+            "birim_fiyat": kayit.get("birim_fiyat"),
+            "para_birimi": str(kayit.get("para_birimi") or ""),
+            "skt_durumu": skt_bilgi,
+            "neden": neden,
+        }
+        sonuc.append((oncelik, tedarikci.casefold(), ad.casefold(), oge))
+
+    sonuc.sort(key=lambda x: (x[0], x[1], x[2]))
+    return [x[3] for x in sonuc]
+
+
+from core.briefing import BriefingItem
+
+
+class EnvanterBriefingProvider:
+    """Stok veya SKT uyarısı olan envanter kayıtlarını BriefingItem listesine çevirir."""
+
+    def __init__(self, kayitlar: list[dict] | dict | None = None) -> None:
+        """İsteğe bağlı bellek içi envanter kayıtlarıyla sağlayıcıyı başlatır."""
+        self._kayitlar = kayitlar
+
+    def items(self, now_ms: int | None = None) -> list[BriefingItem]:
+        """Belirtilen zaman (ms) için envanter uyarı öğelerini döndürür."""
+        bugun = (
+            datetime.fromtimestamp(now_ms / 1000.0).date()
+            if now_ms is not None
+            else date.today()
+        )
+        ogeler: list[BriefingItem] = []
+        for sira_oge in siparis_listesi_olustur(kayitlar=self._kayitlar, bugun=bugun):
+            ad = sira_oge["ad"] or "Malzeme"
+            nedenler = sira_oge["neden"]
+            skt_b = sira_oge["skt_durumu"]
+            parcalar: list[str] = []
+            if "kritik_stok" in nedenler:
+                parcalar.append(
+                    f"Stok: {sira_oge['mevcut_miktar']} {sira_oge['birim']} "
+                    f"(eşik: {sira_oge['uyari_esigi']})"
+                )
+            if skt_b["seviye"] not in ("normal", "yok"):
+                parcalar.append(
+                    f"SKT: {skt_b['etkin_skt']} ({skt_b['kalan_gun']} gün)"
+                )
+
+            kritik = (
+                "kritik_stok" in nedenler
+                or skt_b["seviye"] in ("dolmus", "kritik_7")
+            )
+            ciddiyet = 1.0 if kritik else 0.6
+            hedef_zaman_ms: int | None = None
+            if skt_b.get("etkin_skt"):
+                dt = datetime.combine(
+                    date.fromisoformat(skt_b["etkin_skt"]),
+                    datetime.min.time(),
+                )
+                hedef_zaman_ms = int(dt.timestamp() * 1000)
+
+            ogeler.append(
+                BriefingItem(
+                    id=f"envanter:{sira_oge['eid']}",
+                    kaynak="envanter",
+                    baslik=ad,
+                    aciklama=" | ".join(parcalar),
+                    neden=", ".join(nedenler),
+                    ciddiyet=ciddiyet,
+                    hedef_zaman_ms=hedef_zaman_ms,
+                    etiket="SKT" if skt_b["seviye"] not in ("normal", "yok") else "Stok",
+                    eylem_rotasi="envanter",
+                )
+            )
+        return ogeler

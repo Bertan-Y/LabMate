@@ -39,6 +39,9 @@
                         <span class="material-symbols-outlined text-[18px]">warning</span> Sapmalar
                         <span id="tab-btn-sapma-sayi" class="ml-auto text-[10px] font-bold text-[#6b7394]" aria-hidden="true">(0)</span>
                     </button>
+                    <button onclick="switchDeneyTab('analiz')" id="tab-btn-analiz" class="w-full text-left px-3 py-2 rounded bg-transparent text-sm font-bold flex items-center gap-2 text-[#b0b8d0] hover:text-[#4fdbc8] border border-transparent hover:border-[#4fdbc8]/30 transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">analytics</span> Klasik Analiz
+                    </button>
                 </div>
                 
                 <!-- Content Area -->
@@ -101,6 +104,7 @@
                                 <button type="button" onclick="switchDuzenekTab('tupler')" id="duz-btn-tupler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Tüpler <span id="duz-sayi-tupler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
                                 <button type="button" onclick="switchDuzenekTab('plateler')" id="duz-btn-plateler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Plateler <span id="duz-sayi-plateler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
                                 <button type="button" onclick="switchDuzenekTab('petriler')" id="duz-btn-petriler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Petriler <span id="duz-sayi-petriler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
+                                <button type="button" onclick="switchDuzenekTab('erlenler')" id="duz-btn-erlenler" class="bg-transparent px-4 py-2 text-sm font-bold text-[#6b7394] border-b-2 border-transparent hover:text-[#e2e8f8]">Erlenler <span id="duz-sayi-erlenler" class="ml-1 text-[10px] font-bold opacity-80" aria-hidden="true">(0)</span></button>
                             </div>
                             <button type="button" id="duz-ekle-ac-btn" onclick="toggleDuzenekForm(true)" class="px-3 py-1 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap">
                                 + Düzenek Ekle
@@ -159,6 +163,7 @@
                         <div id="duz-tab-tupler" class="hidden flex flex-wrap gap-4"></div>
                         <div id="duz-tab-plateler" class="hidden flex flex-wrap gap-4"></div>
                         <div id="duz-tab-petriler" class="hidden flex flex-wrap gap-4"></div>
+                        <div id="duz-tab-erlenler" class="hidden flex flex-col gap-4 w-full"></div>
                     </div>
 
                     <!-- Tab: Prosedürler -->
@@ -268,6 +273,63 @@
                                     <!-- JS inject -->
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Klasik Analiz (Eğri / qPCR) -->
+                    <div id="deney-tab-analiz" class="hidden flex flex-col gap-6">
+                        <div class="glass-panel p-4 rounded cyber-border bg-[#111a30]/50 flex flex-col gap-3">
+                            <h3 class="text-sm text-[#4fdbc8] font-bold uppercase">Klasik Analiz (Eğri / qPCR) — Standart Eğri</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-3">
+                                    <label for="assay-egri-model" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Model</label>
+                                    <select id="assay-egri-model" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]">
+                                        <option value="linear" selected>Doğrusal (Linear)</option>
+                                        <option value="4pl">4PL Lojistik</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label for="assay-egri-x" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Standart X (Konsantrasyon)</label>
+                                    <input type="text" id="assay-egri-x" value="0, 10, 20, 40, 80" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]" placeholder="0, 10, 20, 40, 80">
+                                </div>
+                                <div class="sm:col-span-5">
+                                    <label for="assay-egri-y" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Standart Y (Sinyal / OD)</label>
+                                    <input type="text" id="assay-egri-y" value="0.05, 0.25, 0.45, 0.85, 1.65" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]" placeholder="0.05, 0.25, 0.45, 0.85, 1.65">
+                                </div>
+                                <div class="sm:col-span-8">
+                                    <label for="assay-egri-bilinmeyen" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Bilinmeyen Y Değerleri (Opsiyonel)</label>
+                                    <input type="text" id="assay-egri-bilinmeyen" value="0.55, 1.10" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]" placeholder="Örn: 0.55, 1.10">
+                                </div>
+                                <div class="sm:col-span-4 flex items-end">
+                                    <button type="button" id="assay-egri-hesapla-btn" class="w-full px-3 py-2 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-sm">Eğri Uydur &amp; Hesapla</button>
+                                </div>
+                            </div>
+                            <div id="assay-egri-sonuc" aria-live="polite"></div>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded cyber-border bg-[#111a30]/50 flex flex-col gap-3">
+                            <h3 class="text-sm text-[#4fdbc8] font-bold uppercase">qPCR 2^(-ΔΔCt) Analizi</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                <div class="sm:col-span-4">
+                                    <label for="assay-qpcr-kontrol" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Kontrol Grubu</label>
+                                    <input type="text" id="assay-qpcr-kontrol" value="Kontrol" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]" placeholder="Örn: Kontrol">
+                                </div>
+                                <div class="sm:col-span-4">
+                                    <label for="assay-qpcr-ref" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Referans Gen</label>
+                                    <input type="text" id="assay-qpcr-ref" value="GAPDH" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-sm text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]" placeholder="Örn: GAPDH">
+                                </div>
+                                <div class="sm:col-span-4 flex items-end">
+                                    <button type="button" id="assay-qpcr-hesapla-btn" class="w-full px-3 py-2 bg-[rgba(79,219,200,0.12)] border border-[#4fdbc8]/40 text-[#4fdbc8] rounded hover:bg-[#4fdbc8] hover:text-[#0a2a26] transition-colors font-bold text-sm">ΔΔCt Hesapla</button>
+                                </div>
+                                <div class="sm:col-span-12">
+                                    <label for="assay-qpcr-olcumler" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Ölçümler (Her satır: Örnek, Grup, Gen, Ct)</label>
+                                    <textarea id="assay-qpcr-olcumler" rows="4" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-3 py-2 text-xs font-mono text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]" placeholder="S1, Kontrol, GAPDH, 18.2&#10;S1, Kontrol, TP53, 24.5&#10;S2, Doz1, GAPDH, 18.4&#10;S2, Doz1, TP53, 22.1">S1, Kontrol, GAPDH, 18.2
+S1, Kontrol, TP53, 24.5
+S2, Doz1, GAPDH, 18.4
+S2, Doz1, TP53, 22.1</textarea>
+                                </div>
+                            </div>
+                            <div id="assay-qpcr-sonuc" aria-live="polite"></div>
                         </div>
                     </div>
 

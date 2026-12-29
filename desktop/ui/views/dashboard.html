@@ -61,6 +61,64 @@
                             </div>
                         </div>
 
+                        <!-- Günlük Brifing Kartı (#26) -->
+                        <div id="daily-briefing-card" class="glass-panel rounded border border-[#1e2d4a] flex flex-col">
+                            <div class="p-3.5 border-b border-[#1e2d4a] flex justify-between items-center bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.06)]">
+                                <h2 class="font-bold flex items-center gap-2 text-sm text-[#e2e8f8]">📋 Günlük Brifing</h2>
+                                <button type="button" onclick="refreshDailyBriefing()" class="px-2.5 py-1 rounded bg-[#111a30] border border-[#1e2d4a] text-[#4fdbc8] hover:border-[#4fdbc8] text-xs font-semibold transition-colors cursor-pointer">
+                                    ↻ Yenile
+                                </button>
+                            </div>
+                            <div id="daily-briefing-list" class="p-3 space-y-2 max-h-[240px] overflow-y-auto">
+                                <p class="text-xs text-[#6b7394] text-center py-3">Günlük brifing yükleniyor...</p>
+                            </div>
+                        </div>
+
+                        <!-- Ortak Cihazlar & Rezervasyon Kartı (#4) -->
+                        <div id="cihaz-rezervasyon-card" class="glass-panel rounded border border-[#1e2d4a] flex flex-col">
+                            <div class="p-3.5 border-b border-[#1e2d4a] flex justify-between items-center bg-gradient-to-r from-[#0c1228] to-[rgba(79,219,200,0.06)]">
+                                <h2 class="font-bold flex items-center gap-2 text-sm text-[#e2e8f8]">🔬 Ortak Cihazlar &amp; Rezervasyon</h2>
+                                <button type="button" id="btn-cihaz-yenile" class="px-2.5 py-1 rounded bg-[#111a30] border border-[#1e2d4a] text-[#4fdbc8] hover:border-[#4fdbc8] text-xs font-semibold transition-colors cursor-pointer">
+                                    ↻ Yenile
+                                </button>
+                            </div>
+                            <div class="p-3 flex flex-col gap-3">
+                                <div id="cihaz-durum-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-[160px] overflow-y-auto">
+                                    <p class="text-xs text-[#6b7394] col-span-full text-center py-2">Cihaz listesi yükleniyor...</p>
+                                </div>
+
+                                <div class="border-t border-[#1e2d4a] pt-3 grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+                                    <div class="sm:col-span-3">
+                                        <label for="cihaz-rez-select" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Cihaz</label>
+                                        <select id="cihaz-rez-select" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-2.5 py-1.5 text-xs text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]">
+                                            <option value="">Cihaz seçin...</option>
+                                        </select>
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label for="cihaz-rez-baslangic" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Başlangıç</label>
+                                        <input type="datetime-local" id="cihaz-rez-baslangic" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-2 py-1.5 text-xs text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]">
+                                    </div>
+                                    <div class="sm:col-span-3">
+                                        <label for="cihaz-rez-bitis" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Bitiş</label>
+                                        <input type="datetime-local" id="cihaz-rez-bitis" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-2 py-1.5 text-xs text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]">
+                                    </div>
+                                    <div class="sm:col-span-3 flex gap-2 items-end">
+                                        <div class="flex-1 min-w-0">
+                                            <label for="cihaz-rez-amac" class="block text-[10px] text-[#6b7394] font-bold uppercase mb-1">Amaç</label>
+                                            <input type="text" id="cihaz-rez-amac" placeholder="Örn: qPCR" class="w-full bg-[#0c1228] border border-[#1e2d4a] rounded px-2 py-1.5 text-xs text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8]">
+                                        </div>
+                                        <button type="button" id="btn-cihaz-rez-yap" class="px-3 py-1.5 bg-[#4fdbc8] text-[#0a2a26] rounded hover:brightness-110 transition-colors font-bold text-xs shrink-0">Rezerve Et</button>
+                                    </div>
+                                </div>
+
+                                <div id="cihaz-rez-sonuc" aria-live="polite"></div>
+
+                                <div id="cihaz-rez-list" class="space-y-1.5 max-h-[140px] overflow-y-auto">
+                                    <!-- JS inject -->
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Dosya Yöneticisi -->
                         <div class="glass-panel rounded border border-[#1e2d4a] flex flex-col h-[500px]">
                             <div class="p-4 border-b border-[#1e2d4a] flex justify-between items-center">

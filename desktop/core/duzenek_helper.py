@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Deney düzeneklerini (şişeler, tüpler, plateler, petriler) tek biçime çözen yardımcı.
+"""Deney düzeneklerini (şişeler, tüpler, plateler, petriler, erlenler) tek biçime çözen yardımcı.
 
 Hem masaüstü ``deney["duzenekler"]`` yapısını hem de mobil/Drive kaynaklı
 ``deney["setup_ids"]`` + ``dosyalar[*]["experiment_setup"]`` yapısını
@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 
-_DUZENEK_KEYS = ("siseler", "tupler", "plateler", "petriler")
+_DUZENEK_KEYS = ("siseler", "tupler", "plateler", "petriler", "erlenler")
 
 
 def _hedef_kategori(setup_type: Any) -> str | None:
@@ -19,6 +19,8 @@ def _hedef_kategori(setup_type: Any) -> str | None:
         return None
     if "PETRI" in st:
         return "petriler"
+    if "ERLEN" in st:
+        return "erlenler"
     if "MICROPLATE" in st or st.startswith("PLATE") or "PLATE" in st:
         return "plateler"
     if "TUBERACK" in st or "TUBE" in st or "TUP" in st:
@@ -55,9 +57,11 @@ def _setup_ogesini_ekle(
 
     kategori = _hedef_kategori(raw.get("setup_type") or raw.get("type") or raw.get("tip"))
     if not kategori:
-        # Eğer açık setup_type yoksa petri/wells/format ipuçlarına bak
+        # Eğer açık setup_type yoksa petri/erlen/wells/format ipuçlarına bak
         if isinstance(raw.get("petri_setup"), dict) or isinstance(raw.get("petri_dishes"), list) or isinstance(raw.get("petris"), list):
             kategori = "petriler"
+        elif isinstance(raw.get("erlen_setup"), dict) or isinstance(raw.get("erlens"), list) or isinstance(raw.get("erlen_flasks"), list):
+            kategori = "erlenler"
         elif "wells" in raw or "format" in raw:
             kategori = "plateler"
         else:
@@ -88,20 +92,45 @@ def _setup_ogesini_ekle(
                 _ekle_dedup(sonuc["petriler"], seen_map["petriler"], kopya)
             return
 
+    if kategori == "erlenler":
+        erlen_list: list[Any] | None = None
+        erlen_setup = raw.get("erlen_setup")
+        if isinstance(erlen_setup, dict):
+            flasks = erlen_setup.get("erlens")
+            if isinstance(flasks, list):
+                erlen_list = flasks
+            elif isinstance(erlen_setup.get("erlen_flasks"), list):
+                erlen_list = erlen_setup["erlen_flasks"]
+        if erlen_list is None:
+            if isinstance(raw.get("erlens"), list):
+                erlen_list = raw["erlens"]
+            elif isinstance(raw.get("erlen_flasks"), list):
+                erlen_list = raw["erlen_flasks"]
+
+        if erlen_list is not None:
+            for flask in erlen_list:
+                if not isinstance(flask, dict):
+                    continue
+                kopya = dict(flask)
+                if not kopya.get("ad") and (kopya.get("label") or kopya.get("name")):
+                    kopya["ad"] = kopya.get("label") or kopya.get("name")
+                _ekle_dedup(sonuc["erlenler"], seen_map["erlenler"], kopya)
+            return
+
     kopya = dict(raw)
     if not str(kopya.get("id") or "").strip() and fallback_id:
         kopya["id"] = fallback_id
     if not kopya.get("ad"):
-        ad = kopya.get("name") or fallback_ad
+        ad = kopya.get("label") or kopya.get("name") or fallback_ad
         if ad:
             kopya["ad"] = ad
     _ekle_dedup(sonuc[kategori], seen_map[kategori], kopya)
 
 
 def normalize_duzenekler(deney: dict[str, Any] | None, dosyalar: list[dict[str, Any]] | None = None) -> dict[str, list[Any]]:
-    """Deneyin düzeneklerini her zaman 4 anahtarlı yeni bir dict olarak döndürür.
+    """Deneyin düzeneklerini her zaman 5 anahtarlı yeni bir dict olarak döndürür.
 
-    Dönen anahtarlar: ``siseler``, ``tupler``, ``plateler``, ``petriler``.
+    Dönen anahtarlar: ``siseler``, ``tupler``, ``plateler``, ``petriler``, ``erlenler``.
     Orijinal ``deney`` ve ``dosyalar`` nesneleri mutasyona uğratılmaz.
     """
     sonuc: dict[str, list[Any]] = {k: [] for k in _DUZENEK_KEYS}
@@ -148,7 +177,16 @@ def normalize_duzenekler(deney: dict[str, Any] | None, dosyalar: list[dict[str, 
                 if isinstance(s, dict):
                     _setup_ogesini_ekle(sonuc, seen_map, s, fallback_ad=dosya_ad)
 
-        if exp_setup.get("setup_type") or exp_setup.get("type") or isinstance(exp_setup.get("petri_setup"), dict) or isinstance(exp_setup.get("petri_dishes"), list) or isinstance(exp_setup.get("petris"), list):
+        if (
+            exp_setup.get("setup_type")
+            or exp_setup.get("type")
+            or isinstance(exp_setup.get("petri_setup"), dict)
+            or isinstance(exp_setup.get("petri_dishes"), list)
+            or isinstance(exp_setup.get("petris"), list)
+            or isinstance(exp_setup.get("erlen_setup"), dict)
+            or isinstance(exp_setup.get("erlens"), list)
+            or isinstance(exp_setup.get("erlen_flasks"), list)
+        ):
             _setup_ogesini_ekle(sonuc, seen_map, exp_setup, fallback_id=dosya_id, fallback_ad=dosya_ad)
 
     return sonuc

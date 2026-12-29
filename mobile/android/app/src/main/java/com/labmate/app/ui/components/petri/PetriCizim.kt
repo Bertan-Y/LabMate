@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -34,22 +36,40 @@ import com.labmate.app.data.PetriInoculationType
 import com.labmate.app.logic.PetriGeometri
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.random.Random
 
+/** Yaygın laboratuvar petri besiyerleri için ortak hızlı seçim listesi. */
+val HAZIR_PETRI_BESIYERLERI: List<String> = listOf(
+    "TSA",
+    "NA",
+    "LB Agar",
+    "Mueller-Hinton Agar",
+    "Nutrient Agar",
+    "Kanlı Agar",
+    "MacConkey Agar",
+    "EMB Agar",
+    "Sabouraud Agar"
+)
+
 /** Besiyeri adına göre agar zemin renk paleti. */
 fun besiyeriZemini(mediaName: String): Color {
     val m = mediaName.lowercase()
+    val trimmed = m.trim()
     return when {
-        "kanlı" in m || "blood agar" in m || m.trim() == "blood" -> Color(0xFF7A1C1C)
+        "kanlı" in m || "blood agar" in m || trimmed == "blood" -> Color(0xFF7A1C1C)
         "çikolata" in m || "chocolate" in m -> Color(0xFF5D4037)
         "emb" in m || "eosin" in m -> Color(0xFF4A148C)
         "macconkey" in m || "mac conkey" in m || "macconkey" in m.replace(" ", "") -> Color(0xFFAD1457)
         "xld" in m -> Color(0xFFC62828)
         "cetrimide" in m -> Color(0xFF9E9D24)
-        "lb agar" in m || m.trim() == "lb" || "nutrient" in m ||
-            "mueller" in m || "müller" in m || "m-h" in m || "mh agar" in m || "tsa" in m || "tryptic" in m -> Color(0xFFE0C068)
+        "tsa" in m || "tryptic" in m -> Color(0xFFD9B45A)
+        trimmed == "na" || trimmed.startsWith("na ") || trimmed.startsWith("na(") ||
+            "(na)" in m || "na agar" in m || "nutrient" in m -> Color(0xFFE2C675)
+        "lb agar" in m || trimmed == "lb" ||
+            "mueller" in m || "müller" in m || "m-h" in m || "mh agar" in m -> Color(0xFFE0C068)
         "sabouraud" in m || "sab" in m || "pda" in m || "potato" in m -> Color(0xFFF5E6C8)
         else -> Color(0xFFD7CCC8)
     }
@@ -796,6 +816,217 @@ private fun quadPoint(p0: Offset, p1: Offset, p2: Offset, t: Float): Offset {
     )
 }
 
+/** Nokta listesini düz çizgi segmentleriyle açık bir Path'e çevirir. */
+private fun buildPolylinePath(pts: List<Offset>): Path {
+    val path = Path()
+    if (pts.size < 2) return path
+    path.moveTo(pts[0].x, pts[0].y)
+    for (i in 1 until pts.size) {
+        path.lineTo(pts[i].x, pts[i].y)
+    }
+    return path
+}
+
+/** Açık nokta listesini orta-nokta quadratic eğrileriyle akıcı bir Path'e çevirir. */
+private fun buildSmoothOpenPath(pts: List<Offset>): Path {
+    val path = Path()
+    if (pts.size < 2) return path
+    path.moveTo(pts[0].x, pts[0].y)
+    if (pts.size == 2) {
+        path.lineTo(pts[1].x, pts[1].y)
+    } else {
+        for (i in 1 until pts.size - 1) {
+            val mx = (pts[i].x + pts[i + 1].x) * 0.5f
+            val my = (pts[i].y + pts[i + 1].y) * 0.5f
+            path.quadraticTo(pts[i].x, pts[i].y, mx, my)
+        }
+        val last = pts.last()
+        path.lineTo(last.x, last.y)
+    }
+    return path
+}
+
+/** Poliline boyunca sabit piksel aralıklarla nokta örnekler (`stepPx <= 0.5f` korumalı). */
+private fun samplePolyline(pts: List<Offset>, stepPx: Float): List<Offset> {
+    if (pts.isEmpty()) return emptyList()
+    if (pts.size < 2 || stepPx <= 0.5f) return pts
+    val out = ArrayList<Offset>()
+    for (i in 0 until pts.size - 1) {
+        val a = pts[i]
+        val b = pts[i + 1]
+        val dx = b.x - a.x
+        val dy = b.y - a.y
+        val dist = hypot(dx, dy)
+        val steps = (dist / stepPx).toInt().coerceAtLeast(1)
+        for (s in 0 until steps) {
+            val t = s.toFloat() / steps
+            out.add(Offset(a.x + dx * t, a.y + dy * t))
+        }
+    }
+    out.add(pts.last())
+    return out
+}
+
+/** 3D kabartmalı bakteriyel şerit çizimi (alt temas gölgesi + kremsi gövde + üst speküler parlama). */
+private fun DrawScope.drawBioStreak(
+    path: Path,
+    width: Float,
+    color: Color,
+    alpha: Float
+) {
+    val clampedAlpha = alpha.coerceIn(0f, 1f)
+    val safeWidth = width.coerceAtLeast(0.8f)
+    if (clampedAlpha <= 0.01f) return
+
+    // Alt temas gölgesi
+    translate(left = safeWidth * 0.16f, top = safeWidth * 0.20f) {
+        drawPath(
+            path = path,
+            color = Color.Black.copy(alpha = 0.24f * clampedAlpha),
+            style = Stroke(width = safeWidth * 1.08f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+    }
+    // Ana kremsi gövde
+    drawPath(
+        path = path,
+        color = color.copy(alpha = clampedAlpha),
+        style = Stroke(width = safeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    )
+    // Üst speküler parlama
+    translate(left = -safeWidth * 0.10f, top = -safeWidth * 0.12f) {
+        drawPath(
+            path = path,
+            color = Color.White.copy(alpha = 0.36f * clampedAlpha),
+            style = Stroke(width = safeWidth * 0.34f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
+    }
+}
+
+/** Azaltma ekiminin 4 bölgesi ve üst dikey eksen noktaları. */
+private data class StreakZones(
+    val axis: List<Offset>,
+    val zone1: List<Offset>,
+    val zone2: List<Offset>,
+    val zone3: List<Offset>,
+    val zone4: List<Offset>
+)
+
+/** 1. Çizgi Ekim: 2 eğik/dikey + 2 sağ yatay akıcı çizgi koordinatları. */
+private fun lineStrokes(merkez: Offset, yaricap: Float): List<List<Offset>> {
+    fun p(x: Float, y: Float) = Offset(merkez.x + x * yaricap, merkez.y + y * yaricap)
+    return listOf(
+        listOf(p(-0.34f, -0.24f), p(-0.48f, 0.16f), p(-0.64f, 0.56f)),
+        listOf(p(0.04f, -0.80f), p(-0.04f, -0.06f), p(-0.12f, 0.68f)),
+        listOf(p(0.22f, -0.34f), p(0.48f, -0.33f), p(0.74f, -0.31f)),
+        listOf(p(0.18f, 0.16f), p(0.43f, 0.17f), p(0.68f, 0.19f))
+    )
+}
+
+/** 2. Yayma Ekim: Merkezden dışa açılan Arşimet spirali koordinatları. */
+private fun spreadSpiralPoints(merkez: Offset, yaricap: Float): List<Offset> {
+    val turns = 3.55
+    val steps = 200
+    val startAngle = PI * 0.45
+    return List(steps + 1) { i ->
+        val t = i.toFloat() / steps
+        val theta = startAngle + t * turns * PI * 2.0
+        val r = (0.025f + 0.79f * t) * yaricap
+        Offset(
+            merkez.x + (cos(theta) * r).toFloat(),
+            merkez.y + (sin(theta) * r).toFloat()
+        )
+    }
+}
+
+/** 3. Sık Ekim: Yatay (15 satır) + dikey (13 sütun) çapraz sık zikzak yolları. */
+private fun denseZigzagPaths(merkez: Offset, yaricap: Float): Pair<Path, Path> {
+    val limit = 0.88f
+    val horizPts = ArrayList<Offset>(30)
+    val hRows = 15
+    for (i in 0 until hRows) {
+        val yNorm = -0.82f + (1.64f * i) / (hRows - 1)
+        val xSpan = sqrt((limit * limit - yNorm * yNorm).coerceAtLeast(0.01f))
+        if (i % 2 == 0) {
+            horizPts.add(Offset(merkez.x - xSpan * yaricap, merkez.y + yNorm * yaricap))
+            horizPts.add(Offset(merkez.x + xSpan * yaricap, merkez.y + yNorm * yaricap))
+        } else {
+            horizPts.add(Offset(merkez.x + xSpan * yaricap, merkez.y + yNorm * yaricap))
+            horizPts.add(Offset(merkez.x - xSpan * yaricap, merkez.y + yNorm * yaricap))
+        }
+    }
+
+    val vertPts = ArrayList<Offset>(26)
+    val vCols = 13
+    for (i in 0 until vCols) {
+        val xNorm = -0.78f + (1.56f * i) / (vCols - 1)
+        val ySpan = sqrt((limit * limit - xNorm * xNorm).coerceAtLeast(0.01f))
+        if (i % 2 == 0) {
+            vertPts.add(Offset(merkez.x + xNorm * yaricap, merkez.y - ySpan * yaricap))
+            vertPts.add(Offset(merkez.x + xNorm * yaricap, merkez.y + ySpan * yaricap))
+        } else {
+            vertPts.add(Offset(merkez.x + xNorm * yaricap, merkez.y + ySpan * yaricap))
+            vertPts.add(Offset(merkez.x + xNorm * yaricap, merkez.y - ySpan * yaricap))
+        }
+    }
+
+    return buildPolylinePath(horizPts) to buildPolylinePath(vertPts)
+}
+
+/** 4. Azaltma Ekim: Üst yoğun zikzak + dikey eksen → 3 seyrek bölge noktaları. */
+private fun streakZonePoints(merkez: Offset, yaricap: Float): StreakZones {
+    fun p(x: Float, y: Float) = Offset(merkez.x + x * yaricap, merkez.y + y * yaricap)
+
+    val axis = listOf(p(0.0f, -0.89f), p(-0.04f, -0.02f))
+
+    val zone1 = ArrayList<Offset>(24)
+    val z1Rows = 11
+    val limit = 0.86f
+    for (i in 0 until z1Rows) {
+        val yNorm = -0.83f + (0.75f * i) / (z1Rows - 1)
+        val xSpan = sqrt((limit * limit - yNorm * yNorm).coerceAtLeast(0.02f))
+        if (i % 2 == 0) {
+            zone1.add(p(-xSpan, yNorm))
+            zone1.add(p(xSpan, yNorm))
+        } else {
+            zone1.add(p(xSpan, yNorm))
+            zone1.add(p(-xSpan, yNorm))
+        }
+    }
+    val rightJoin = p(0.84f, -0.06f)
+    zone1.add(rightJoin)
+
+    val zone2 = listOf(
+        rightJoin,
+        p(0.62f, 0.42f),
+        p(0.42f, 0.56f),
+        p(0.56f, 0.22f),
+        p(0.24f, 0.46f),
+        p(0.36f, 0.16f),
+        p(0.08f, 0.36f),
+        p(0.14f, 0.12f)
+    )
+
+    val zone3 = listOf(
+        p(-0.04f, 0.24f),
+        p(-0.26f, 0.36f),
+        p(-0.04f, 0.48f),
+        p(-0.30f, 0.62f),
+        p(-0.02f, 0.72f),
+        p(-0.16f, 0.84f)
+    )
+
+    val zone4 = listOf(
+        p(-0.78f, 0.08f),
+        p(-0.66f, 0.46f),
+        p(-0.56f, 0.14f),
+        p(-0.44f, 0.34f),
+        p(-0.28f, 0.14f),
+        p(-0.18f, 0.16f)
+    )
+
+    return StreakZones(axis = axis, zone1 = zone1, zone2 = zone2, zone3 = zone3, zone4 = zone4)
+}
+
 /**
  * Ekim yöntemine ve büyüme seviyesine göre organik mikrobiyolojik üreme deseni çizimi.
  */
@@ -826,266 +1057,214 @@ private fun DrawScope.cizGercekciEkim(
     val olcek = 0.35f + buyume * 0.65f
 
     when (ekimTipi) {
-        // ── 1. STREAK (Organik 4 Kadranlı Azaltma Ekimi) ──────────────────────
-        PetriInoculationType.STREAK -> {
-            val genislik = (yaricap * 0.044f * olcek).coerceAtLeast(1.5f)
+        // ── 1. LINE (Çizgi Ekim — 2 Eğik/Dikey + 2 Yatay Çizgi) ──────────────
+        PetriInoculationType.LINE -> {
+            val strokes = lineStrokes(merkez, yaricap)
+            strokes.forEach { s ->
+                // 3D kabartmalı ana üreme bandı
+                drawBioStreak(buildSmoothOpenPath(s), yaricap * 0.095f * olcek, koloniRenk, 0.90f * opaklik)
 
-            // KADRAN 1 (Sol Üst): Yumuşak kenarlı confluent çim + akıcı öze yayları
-            val k1Center = merkez + Offset(-yaricap * 0.50f, -yaricap * 0.45f)
-            drawCircle(
-                brush = Brush.radialGradient(
-                    0.0f to koloniRenk.copy(alpha = opaklik * 0.85f),
-                    0.65f to koloniRenk.copy(alpha = opaklik * 0.62f),
-                    1.0f to Color.Transparent,
-                    center = k1Center,
-                    radius = yaricap * 0.46f
-                ),
-                radius = yaricap * 0.46f,
-                center = k1Center
-            )
-
-            // 1. Kadran kavisli paralel öze sürükleme yayları
-            for (step in 0..7) {
-                val t = step / 7f
-                val p0 = Offset(merkez.x - yaricap * (0.86f - t * 0.40f), merkez.y - yaricap * (0.08f + t * 0.52f))
-                val p2 = Offset(merkez.x - yaricap * (0.54f - t * 0.44f), merkez.y - yaricap * (0.48f + t * 0.34f))
-                val ctrl = Offset((p0.x + p2.x) * 0.5f - yaricap * 0.05f, (p0.y + p2.y) * 0.5f - yaricap * 0.05f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, koloniRenk.copy(alpha = opaklik * 0.90f), style = Stroke(width = genislik * 1.75f, cap = StrokeCap.Round))
-                drawPath(path, Color.White.copy(alpha = 0.28f * opaklik), style = Stroke(width = genislik * 0.55f, cap = StrokeCap.Round))
-            }
-
-            // 1. Kadran içe bakan akıcı S-eğrisi öze dönüşleri
-            val k1Wave = Path().apply {
-                moveTo(merkez.x - yaricap * 0.42f, merkez.y - yaricap * 0.42f)
-                cubicTo(
-                    merkez.x - yaricap * 0.16f, merkez.y - yaricap * 0.48f,
-                    merkez.x - yaricap * 0.18f, merkez.y - yaricap * 0.34f,
-                    merkez.x - yaricap * 0.42f, merkez.y - yaricap * 0.28f
-                )
-                cubicTo(
-                    merkez.x - yaricap * 0.14f, merkez.y - yaricap * 0.30f,
-                    merkez.x - yaricap * 0.14f, merkez.y - yaricap * 0.18f,
-                    merkez.x - yaricap * 0.36f, merkez.y - yaricap * 0.15f
-                )
-            }
-            drawPath(k1Wave, koloniRenk.copy(alpha = opaklik * 0.88f), style = Stroke(width = genislik * 1.85f, cap = StrokeCap.Round))
-            drawPath(k1Wave, Color.White.copy(alpha = 0.28f * opaklik), style = Stroke(width = genislik * 0.55f, cap = StrokeCap.Round))
-
-            // 1 -> 2 Geçiş yayları
-            for (j in 0..3) {
-                val yOfs = yaricap * (0.78f - j * 0.055f)
-                val p0 = Offset(merkez.x - yaricap * (0.42f - j * 0.04f), merkez.y - yOfs)
-                val p2 = Offset(merkez.x + yaricap * (0.44f + j * 0.05f), merkez.y - yOfs + yaricap * 0.04f)
-                val ctrl = Offset((p0.x + p2.x) * 0.5f, merkez.y - yOfs - yaricap * 0.07f)
-                val arcPath = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(arcPath, koloniRenk.copy(alpha = opaklik * 0.72f), style = Stroke(width = genislik * 1.2f, cap = StrokeCap.Round))
-            }
-
-            // KADRAN 2 (Sağ Üst): İncelen kavisli öze çizgileri ve mikro koloniler
-            for (step in 0..6) {
-                val t = step / 6f
-                val p0 = Offset(merkez.x + yaricap * (0.20f + t * 0.44f), merkez.y - yaricap * (0.68f - t * 0.34f))
-                val p2 = Offset(merkez.x + yaricap * (0.56f + t * 0.28f), merkez.y - yaricap * (0.42f - t * 0.44f))
-                val ctrl = Offset((p0.x + p2.x) * 0.5f + yaricap * 0.05f, (p0.y + p2.y) * 0.5f - yaricap * 0.04f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, koloniRenk.copy(alpha = opaklik * 0.68f), style = Stroke(width = genislik * 1.15f, cap = StrokeCap.Round))
-
-                val adim = 5
-                for (k in 0..adim) {
-                    val pt = quadPoint(p0, ctrl, p2, k.toFloat() / adim) +
-                        Offset((rnd.nextFloat() - 0.5f) * 2.5f, (rnd.nextFloat() - 0.5f) * 2.5f)
+                // Şerit üzerinde ve kenarlarında boncuklu 3D kubbeli koloniler
+                samplePolyline(s, yaricap * 0.055f).forEach { pt ->
+                    val jx = (rnd.nextFloat() - 0.5f) * yaricap * 0.055f
+                    val jy = (rnd.nextFloat() - 0.5f) * yaricap * 0.055f
                     drawColony(
-                        center = pt,
-                        radius = (1.6f + rnd.nextFloat() * 0.8f) * olcek,
+                        center = Offset(pt.x + jx, pt.y + jy),
+                        radius = yaricap * (0.036f + rnd.nextFloat() * 0.025f) * olcek,
                         color = koloniRenk,
-                        alpha = opaklik * 0.90f,
+                        alpha = 0.97f * opaklik,
+                        hasHalo = false
+                    )
+                }
+
+                // Çizgi kenarlarında hafif taşmış küçük uydu koloniler
+                samplePolyline(s, yaricap * 0.16f).forEach { pt ->
+                    if (rnd.nextFloat() > 0.45f) {
+                        val ox = (rnd.nextFloat() - 0.5f) * yaricap * 0.13f
+                        val oy = (rnd.nextFloat() - 0.5f) * yaricap * 0.13f
+                        drawColony(
+                            center = Offset(pt.x + ox, pt.y + oy),
+                            radius = yaricap * (0.022f + rnd.nextFloat() * 0.018f) * olcek,
+                            color = koloniRenk,
+                            alpha = 0.95f * opaklik,
+                            hasHalo = true
+                        )
+                    }
+                }
+            }
+        }
+
+        // ── 2. STREAK (Azaltma Ekim — Üst Yoğun + Dikey Eksen → 3 Seyrek Bölge) ──
+        PetriInoculationType.STREAK -> {
+            val zones = streakZonePoints(merkez, yaricap)
+
+            // 1. BÖLGE (Üst): Üst yarıya kırpılmış confluent parıltı + yatay şeritler + dikey merkez çizgi
+            clipRect(
+                left = merkez.x - yaricap,
+                top = merkez.y - yaricap,
+                right = merkez.x + yaricap,
+                bottom = merkez.y - yaricap * 0.06f
+            ) {
+                val glowCenter = Offset(merkez.x, merkez.y - yaricap * 0.44f)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        0.0f to koloniRenk.copy(alpha = 0.85f * opaklik),
+                        0.75f to koloniRenk.copy(alpha = 0.56f * opaklik),
+                        1.0f to koloniRenk.copy(alpha = 0.15f * opaklik),
+                        center = glowCenter,
+                        radius = yaricap * 0.72f
+                    ),
+                    topLeft = Offset(merkez.x - yaricap, merkez.y - yaricap),
+                    size = Size(yaricap * 2f, yaricap * 0.94f)
+                )
+            }
+            drawBioStreak(buildPolylinePath(zones.zone1), yaricap * 0.072f * olcek, koloniRenk, 0.92f * opaklik)
+            drawBioStreak(buildPolylinePath(zones.axis), yaricap * 0.068f * olcek, koloniRenk, 0.96f * opaklik)
+
+            // 2. BÖLGE (Sağ Alt): İncelen iz + boncuklu yarı-ayrık koloniler
+            drawBioStreak(buildPolylinePath(zones.zone2), yaricap * 0.044f * olcek, koloniRenk, 0.58f * opaklik)
+            samplePolyline(zones.zone2, yaricap * 0.088f).forEach { pt ->
+                drawColony(
+                    center = Offset(
+                        pt.x + (rnd.nextFloat() - 0.5f) * yaricap * 0.055f,
+                        pt.y + (rnd.nextFloat() - 0.5f) * yaricap * 0.055f
+                    ),
+                    radius = yaricap * (0.032f + rnd.nextFloat() * 0.020f) * olcek,
+                    color = koloniRenk,
+                    alpha = 0.97f * opaklik,
+                    hasHalo = false
+                )
+            }
+
+            // 3. BÖLGE (Alt Orta): Çok soluk akıcı iz + belirgin ayrık 3D kubbeli koloniler
+            drawPath(
+                path = buildSmoothOpenPath(zones.zone3),
+                color = koloniRenk.copy(alpha = 0.22f * opaklik),
+                style = Stroke(
+                    width = (yaricap * 0.020f * olcek).coerceAtLeast(1.0f),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round
+                )
+            )
+            samplePolyline(zones.zone3, yaricap * 0.16f).forEach { pt ->
+                drawColony(
+                    center = Offset(
+                        pt.x + (rnd.nextFloat() - 0.5f) * yaricap * 0.06f,
+                        pt.y + (rnd.nextFloat() - 0.5f) * yaricap * 0.06f
+                    ),
+                    radius = yaricap * (0.040f + rnd.nextFloat() * 0.024f) * olcek,
+                    color = koloniRenk,
+                    alpha = 0.99f * opaklik,
+                    hasHalo = true
+                )
+            }
+
+            // 4. BÖLGE (Sol Alt): En soluk iz + iri, tam izole 3D koloniler
+            drawPath(
+                path = buildSmoothOpenPath(zones.zone4),
+                color = koloniRenk.copy(alpha = 0.16f * opaklik),
+                style = Stroke(
+                    width = (yaricap * 0.016f * olcek).coerceAtLeast(0.9f),
+                    cap = StrokeCap.Round,
+                    join = StrokeJoin.Round
+                )
+            )
+            samplePolyline(zones.zone4, yaricap * 0.20f).forEach { pt ->
+                drawColony(
+                    center = Offset(
+                        pt.x + (rnd.nextFloat() - 0.5f) * yaricap * 0.06f,
+                        pt.y + (rnd.nextFloat() - 0.5f) * yaricap * 0.06f
+                    ),
+                    radius = yaricap * (0.046f + rnd.nextFloat() * 0.026f) * olcek,
+                    color = koloniRenk,
+                    alpha = opaklik,
+                    hasHalo = true
+                )
+            }
+        }
+
+        // ── 3. SPREAD (Yayma Ekim — Merkezden Dışa Spiral) ───────────────────
+        PetriInoculationType.SPREAD -> {
+            val pts = spreadSpiralPoints(merkez, yaricap)
+            drawBioStreak(buildPolylinePath(pts), yaricap * 0.068f * olcek, koloniRenk, 0.56f * opaklik)
+
+            // Spiral boyunca içten dışa giderek belirginleşen 3D kubbeli koloniler
+            val samples = samplePolyline(pts, yaricap * 0.082f)
+            val totalSamples = samples.size.coerceAtLeast(1)
+            val extraThreshold = 0.42f + (1f - buyume.coerceIn(0f, 1f)) * 0.30f
+            samples.forEachIndexed { idx, pt ->
+                val progress = idx.toFloat() / totalSamples
+                val jitter = yaricap * (0.035f + progress * 0.055f)
+                val jx = (rnd.nextFloat() - 0.5f) * jitter
+                val jy = (rnd.nextFloat() - 0.5f) * jitter
+                val colR = yaricap * (0.028f + progress * 0.015f + rnd.nextFloat() * 0.022f) * olcek
+                drawColony(
+                    center = Offset(pt.x + jx, pt.y + jy),
+                    radius = colR,
+                    color = koloniRenk,
+                    alpha = 0.96f * opaklik,
+                    hasHalo = progress > 0.35f
+                )
+
+                // Spiral halkaları arasında ekstra mikro koloniler
+                if (rnd.nextFloat() > extraThreshold) {
+                    val sx = pt.x + (rnd.nextFloat() - 0.5f) * yaricap * 0.11f
+                    val sy = pt.y + (rnd.nextFloat() - 0.5f) * yaricap * 0.11f
+                    drawColony(
+                        center = Offset(sx, sy),
+                        radius = yaricap * (0.018f + rnd.nextFloat() * 0.016f) * olcek,
+                        color = koloniRenk,
+                        alpha = 0.90f * opaklik,
                         hasHalo = false
                     )
                 }
             }
-
-            // 2. Kadran içe bakan akıcı dalga
-            val k2Wave = Path().apply {
-                moveTo(merkez.x + yaricap * 0.48f, merkez.y - yaricap * 0.44f)
-                cubicTo(
-                    merkez.x + yaricap * 0.16f, merkez.y - yaricap * 0.42f,
-                    merkez.x + yaricap * 0.16f, merkez.y - yaricap * 0.30f,
-                    merkez.x + yaricap * 0.44f, merkez.y - yaricap * 0.26f
-                )
-                cubicTo(
-                    merkez.x + yaricap * 0.14f, merkez.y - yaricap * 0.22f,
-                    merkez.x + yaricap * 0.14f, merkez.y - yaricap * 0.12f,
-                    merkez.x + yaricap * 0.36f, merkez.y - yaricap * 0.10f
-                )
-            }
-            drawPath(k2Wave, koloniRenk.copy(alpha = opaklik * 0.65f), style = Stroke(width = genislik * 1.25f, cap = StrokeCap.Round))
-
-            // KADRAN 3 (Sağ Alt): İnce öze izleri ve artan ayrık koloniler
-            for (step in 0..4) {
-                val t = step / 4f
-                val p0 = Offset(merkez.x + yaricap * (0.78f - t * 0.34f), merkez.y + yaricap * (0.06f + t * 0.44f))
-                val p2 = Offset(merkez.x + yaricap * (0.48f - t * 0.38f), merkez.y + yaricap * (0.46f + t * 0.40f))
-                val ctrl = Offset((p0.x + p2.x) * 0.5f + yaricap * 0.06f, (p0.y + p2.y) * 0.5f + yaricap * 0.04f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, koloniRenk.copy(alpha = opaklik * 0.30f), style = Stroke(width = genislik * 0.75f, cap = StrokeCap.Round))
-
-                val koloniAdet = 6 + step
-                for (k in 0..koloniAdet) {
-                    val pt = quadPoint(p0, ctrl, p2, k.toFloat() / koloniAdet) +
-                        Offset((rnd.nextFloat() - 0.5f) * 3.5f, (rnd.nextFloat() - 0.5f) * 3.5f)
-                    drawColony(
-                        center = pt,
-                        radius = (1.9f + rnd.nextFloat() * 1.2f) * olcek,
-                        color = koloniRenk,
-                        alpha = opaklik * 0.94f,
-                        hasHalo = true
-                    )
-                }
-            }
-
-            // 3 -> 4 Geçişi (yumuşak kavisli öze ucu izi)
-            val k4GecisIzi = Path().apply {
-                moveTo(merkez.x + yaricap * 0.12f, merkez.y + yaricap * 0.48f)
-                cubicTo(
-                    merkez.x - yaricap * 0.05f, merkez.y + yaricap * 0.40f,
-                    merkez.x - yaricap * 0.16f, merkez.y + yaricap * 0.24f,
-                    merkez.x - yaricap * 0.32f, merkez.y + yaricap * 0.16f
-                )
-            }
-            drawPath(k4GecisIzi, koloniRenk.copy(alpha = opaklik * 0.22f), style = Stroke(width = genislik * 0.55f, cap = StrokeCap.Round))
-
-            // KADRAN 4 (Sol Alt & Merkez): Parlak 3D kubbeli izole koloniler
-            val izoleKoloniler = listOf(
-                Offset(-0.08f, 0.12f), Offset(-0.17f, 0.10f), Offset(-0.29f, 0.14f),
-                Offset(-0.41f, 0.12f), Offset(-0.53f, 0.15f), Offset(-0.68f, 0.13f),
-                Offset(-0.78f, 0.11f), Offset(-0.18f, 0.25f), Offset(-0.33f, 0.23f),
-                Offset(-0.46f, 0.29f), Offset(-0.59f, 0.26f), Offset(-0.70f, 0.33f),
-                Offset(-0.12f, 0.39f), Offset(-0.26f, 0.36f), Offset(-0.39f, 0.41f),
-                Offset(-0.52f, 0.43f), Offset(-0.64f, 0.49f), Offset(-0.07f, 0.62f),
-                Offset(-0.19f, 0.60f), Offset(-0.31f, 0.65f), Offset(-0.43f, 0.68f),
-                Offset(-0.55f, 0.60f)
-            )
-            izoleKoloniler.forEach { rel ->
-                val jitter = Offset((rnd.nextFloat() - 0.5f) * 0.03f, (rnd.nextFloat() - 0.5f) * 0.03f)
-                val pt = merkez + Offset((rel.x + jitter.x) * yaricap, (rel.y + jitter.y) * yaricap)
-                val cR = (2.7f + rnd.nextFloat() * 1.7f) * olcek
-                drawColony(center = pt, radius = cR, color = koloniRenk, alpha = opaklik, hasHalo = true)
-            }
         }
 
-        // ── 2. SPREAD (Drigalski Spatülü ile Homojen Yayma Ekim) ───────────────
-        PetriInoculationType.SPREAD -> {
-            // Spatülün döner tabla üzerinde bıraktığı kavisli yayılma izleri
-            val spatulRenk = koloniRenk.copy(alpha = 0.09f * opaklik)
-            for (halka in 1..4) {
-                val hR = yaricap * (halka * 0.22f)
-                drawArc(
-                    color = spatulRenk,
-                    startAngle = (halka * 47f) % 360f,
-                    sweepAngle = 250f,
-                    useCenter = false,
-                    topLeft = merkez - Offset(hR, hR),
-                    size = Size(hR * 2f, hR * 2f),
-                    style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
-
-            // Merkezde garantili koloniler
-            val merkezNoktalar = listOf(
-                Offset(0f, 0f), Offset(0.05f, 0.03f), Offset(-0.04f, -0.05f),
-                Offset(0.02f, -0.08f), Offset(-0.07f, 0.04f), Offset(0.08f, -0.02f),
-                Offset(-0.03f, 0.09f)
-            )
-            merkezNoktalar.forEach { rel ->
-                val pt = merkez + Offset(rel.x * yaricap, rel.y * yaricap)
-                drawColony(
-                    center = pt,
-                    radius = (2.2f + rnd.nextFloat() * 1.5f) * olcek,
-                    color = koloniRenk,
-                    alpha = opaklik
-                )
-            }
-
-            // Tüm tabağa dağılan homojen 3D koloniler
-            val koloniAdedi = (105 * buyume).toInt().coerceAtLeast(24)
-            repeat(koloniAdedi) {
-                val pt = rastgeleNokta(0.92f)
-                drawColony(
-                    center = pt,
-                    radius = (1.6f + rnd.nextFloat() * 2.2f) * olcek,
-                    color = koloniRenk,
-                    alpha = opaklik
-                )
-            }
-        }
-
-        // ── 3. DENSE_LAWN & WELL_DIFFUSION (Kadifemsi Çim Ekim) ──────────────
+        // ── 4. DENSE_LAWN & WELL_DIFFUSION (Sık Ekim — Yatay + Dikey Çapraz Zikzak) ──
         PetriInoculationType.DENSE_LAWN, PetriInoculationType.WELL_DIFFUSION -> {
-            // Kadifemsi yumuşak bakteri halısı
-            val lawnCenter = merkez - Offset(yaricap * 0.10f, yaricap * 0.10f)
+            val (horizPath, vertPath) = denseZigzagPaths(merkez, yaricap)
+
+            // Yumuşak radial gradient confluent bakteri çimi tabanı
+            val lawnCenter = merkez - Offset(yaricap * 0.12f, yaricap * 0.12f)
             drawCircle(
                 brush = Brush.radialGradient(
-                    0.0f to lerp(koloniRenk, Color.White, 0.10f).copy(alpha = 0.88f * opaklik),
-                    0.78f to koloniRenk.copy(alpha = 0.84f * opaklik),
-                    0.95f to koloniRenk.copy(alpha = 0.70f * opaklik),
+                    0.0f to koloniRenk.copy(alpha = 0.78f * opaklik),
+                    0.84f to koloniRenk.copy(alpha = 0.70f * opaklik),
+                    0.96f to koloniRenk.copy(alpha = 0.45f * opaklik),
                     1.0f to Color.Transparent,
                     center = lawnCenter,
-                    radius = yaricap * 0.99f
+                    radius = yaricap * 0.96f
                 ),
-                radius = yaricap * 0.98f,
+                radius = yaricap * 0.95f,
                 center = merkez
             )
 
-            // İnce yarı-saydam kavisli eküvyon fırça dokusu (mekanik ızgara yerine)
-            val brushStrokeWidth = (yaricap * 0.11f).coerceAtLeast(6.dp.toPx())
-            for (i in 0 until 14) {
-                val angle = i * (PI / 7.0) + rnd.nextDouble(-0.2, 0.2)
-                val rDist = yaricap * (0.15f + rnd.nextFloat() * 0.55f)
-                val midPt = merkez + Offset((cos(angle) * rDist).toFloat(), (sin(angle) * rDist).toFloat())
-                val tangent = Offset((-sin(angle)).toFloat(), cos(angle).toFloat())
-                val span = yaricap * (0.45f + rnd.nextFloat() * 0.35f)
-                val p0 = midPt - tangent * span
-                val p2 = midPt + tangent * span
-                val ctrl = midPt + Offset((cos(angle) * yaricap * 0.12f).toFloat(), (sin(angle) * yaricap * 0.12f).toFloat())
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
+            // Yatay + dikey çapraz sık ekim kabartıları (eküvyon/öze izi dokusu)
+            drawBioStreak(horizPath, yaricap * 0.062f * olcek, koloniRenk, 0.62f * opaklik)
+            drawBioStreak(vertPath, yaricap * 0.062f * olcek, koloniRenk, 0.62f * opaklik)
+
+            // Yüzeyde 110 adet mikro kadife koloni / parlama beneği
+            repeat(110) {
+                val a = rnd.nextDouble() * 2.0 * PI
+                val d = sqrt(rnd.nextDouble()).toFloat() * yaricap * 0.89f
+                val pt = merkez + Offset((cos(a) * d).toFloat(), (sin(a) * d).toFloat())
+                val cr = yaricap * (0.014f + rnd.nextFloat() * 0.020f) * olcek
+                if (rnd.nextFloat() > 0.55f) {
+                    drawColony(
+                        center = pt,
+                        radius = cr,
+                        color = koloniRenk,
+                        alpha = 0.62f * opaklik,
+                        hasHalo = false
+                    )
+                } else {
+                    drawCircle(
+                        color = Color.White.copy(alpha = 0.22f * opaklik),
+                        radius = cr,
+                        center = pt
+                    )
                 }
-                val tone = if (i % 2 == 0) Color.White.copy(alpha = 0.08f * opaklik) else Color(0x0B000000)
-                drawPath(path, tone, style = Stroke(width = brushStrokeWidth, cap = StrokeCap.Round))
-            }
-
-            // Çepeçevre yumuşak swab kenar halesi
-            drawCircle(
-                color = Color.White.copy(alpha = 0.16f * opaklik),
-                radius = yaricap * 0.91f,
-                center = merkez,
-                style = Stroke(width = 2.2.dp.toPx())
-            )
-
-            // Mikro kadife doku benekleri
-            repeat(75) {
-                val pt = rastgeleNokta(0.93f)
-                val cR = (1.1f + rnd.nextFloat() * 2.0f) * olcek
-                val alpha = (0.12f + rnd.nextFloat() * 0.18f) * opaklik
-                drawCircle(
-                    color = if (rnd.nextBoolean()) Color.White.copy(alpha = alpha) else koloniRenk.copy(alpha = alpha),
-                    radius = cR,
-                    center = pt
-                )
             }
         }
 
@@ -1423,99 +1602,58 @@ private fun DrawScope.drawContaminationMycelium(
 private fun DrawScope.cizSolukEkimIzi(ekimTipi: String, merkez: Offset, yaricap: Float, stabCount: Int = 1) {
     val izRenk = Color.White.copy(alpha = 0.30f)
     when (ekimTipi) {
+        PetriInoculationType.LINE -> {
+            val strokeW = (yaricap * 0.030f).coerceAtLeast(1.8.dp.toPx())
+            val style = Stroke(width = strokeW, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            lineStrokes(merkez, yaricap).forEach { s ->
+                drawPath(buildSmoothOpenPath(s), Color.White.copy(alpha = 0.38f), style = style)
+            }
+        }
         PetriInoculationType.STREAK -> {
-            // 1. Kadran: Sol üst kavisli ıslak öze izleri
-            for (step in 0..6) {
-                val t = step / 6f
-                val p0 = Offset(merkez.x - yaricap * (0.85f - t * 0.40f), merkez.y - yaricap * (0.06f + t * 0.54f))
-                val p2 = Offset(merkez.x - yaricap * (0.55f - t * 0.44f), merkez.y - yaricap * (0.48f + t * 0.34f))
-                val ctrl = Offset((p0.x + p2.x) * 0.5f - yaricap * 0.04f, (p0.y + p2.y) * 0.5f - yaricap * 0.04f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, izRenk.copy(alpha = 0.32f), style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
-            }
-            // 1 -> 2 kavisli geçiş izleri
-            for (j in 0..2) {
-                val yOfs = yaricap * (0.78f - j * 0.06f)
-                val p0 = Offset(merkez.x - yaricap * 0.40f, merkez.y - yOfs)
-                val p2 = Offset(merkez.x + yaricap * 0.45f, merkez.y - yOfs + yaricap * 0.03f)
-                val ctrl = Offset((p0.x + p2.x) * 0.5f, merkez.y - yOfs - yaricap * 0.06f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, izRenk.copy(alpha = 0.24f), style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round))
-            }
-            // 2. Kadran: Sağ üst kavisli seyreltme izleri
-            for (step in 0..5) {
-                val t = step / 5f
-                val p0 = Offset(merkez.x + yaricap * (0.24f + t * 0.40f), merkez.y - yaricap * (0.65f - t * 0.35f))
-                val p2 = Offset(merkez.x + yaricap * (0.55f + t * 0.30f), merkez.y - yaricap * (0.40f - t * 0.44f))
-                val ctrl = Offset((p0.x + p2.x) * 0.5f + yaricap * 0.04f, (p0.y + p2.y) * 0.5f - yaricap * 0.03f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, izRenk.copy(alpha = 0.22f), style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round))
-            }
-            // 3. Kadran: Sağ alt kavisli seyreltme izleri
-            for (step in 0..3) {
-                val t = step / 3f
-                val p0 = Offset(merkez.x + yaricap * (0.78f - t * 0.35f), merkez.y + yaricap * (0.08f + t * 0.45f))
-                val p2 = Offset(merkez.x + yaricap * (0.48f - t * 0.40f), merkez.y + yaricap * (0.48f + t * 0.40f))
-                val ctrl = Offset((p0.x + p2.x) * 0.5f + yaricap * 0.05f, (p0.y + p2.y) * 0.5f + yaricap * 0.03f)
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, izRenk.copy(alpha = 0.19f), style = Stroke(width = 1.3.dp.toPx(), cap = StrokeCap.Round))
-            }
-            // 3 -> 4 sol alta seyrek geçiş dalgası
-            val p4 = Path().apply {
-                moveTo(merkez.x + yaricap * 0.10f, merkez.y + yaricap * 0.45f)
-                cubicTo(
-                    merkez.x - yaricap * 0.10f, merkez.y + yaricap * 0.35f,
-                    merkez.x - yaricap * 0.25f, merkez.y + yaricap * 0.25f,
-                    merkez.x - yaricap * 0.45f, merkez.y + yaricap * 0.15f
-                )
-            }
-            drawPath(p4, izRenk.copy(alpha = 0.18f), style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round))
+            val zones = streakZonePoints(merkez, yaricap)
+            drawPath(
+                path = buildPolylinePath(zones.zone1),
+                color = Color.White.copy(alpha = 0.34f),
+                style = Stroke(width = (yaricap * 0.023f).coerceAtLeast(1.4.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+            drawPath(
+                path = buildPolylinePath(zones.axis),
+                color = Color.White.copy(alpha = 0.38f),
+                style = Stroke(width = (yaricap * 0.023f).coerceAtLeast(1.4.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+            drawPath(
+                path = buildPolylinePath(zones.zone2),
+                color = Color.White.copy(alpha = 0.28f),
+                style = Stroke(width = (yaricap * 0.020f).coerceAtLeast(1.2.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+            drawPath(
+                path = buildSmoothOpenPath(zones.zone3),
+                color = Color.White.copy(alpha = 0.22f),
+                style = Stroke(width = (yaricap * 0.017f).coerceAtLeast(1.0.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
+            drawPath(
+                path = buildSmoothOpenPath(zones.zone4),
+                color = Color.White.copy(alpha = 0.20f),
+                style = Stroke(width = (yaricap * 0.017f).coerceAtLeast(1.0.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
         }
         PetriInoculationType.SPREAD -> {
-            for (h in 1..3) {
-                val hR = yaricap * (h * 0.28f)
-                drawArc(
-                    color = izRenk.copy(alpha = 0.14f),
-                    startAngle = (h * 55f) % 360f,
-                    sweepAngle = 240f,
-                    useCenter = false,
-                    topLeft = merkez - Offset(hR, hR),
-                    size = Size(hR * 2f, hR * 2f),
-                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
-            drawCircle(izRenk.copy(alpha = 0.18f), radius = yaricap * 0.11f, center = merkez)
+            val pts = spreadSpiralPoints(merkez, yaricap)
+            drawPath(
+                path = buildPolylinePath(pts),
+                color = Color.White.copy(alpha = 0.35f),
+                style = Stroke(width = (yaricap * 0.028f).coerceAtLeast(1.6.dp.toPx()), cap = StrokeCap.Round, join = StrokeJoin.Round)
+            )
         }
         PetriInoculationType.DENSE_LAWN, PetriInoculationType.WELL_DIFFUSION -> {
-            // Yumuşak kavisli ıslak swab izleri
-            val strokeW = (yaricap * 0.10f).coerceAtLeast(5.dp.toPx())
-            for (i in 0 until 8) {
-                val angle = i * (PI / 4.0)
-                val rDist = yaricap * 0.35f
-                val midPt = merkez + Offset((cos(angle) * rDist).toFloat(), (sin(angle) * rDist).toFloat())
-                val tangent = Offset((-sin(angle)).toFloat(), cos(angle).toFloat())
-                val p0 = midPt - tangent * (yaricap * 0.55f)
-                val p2 = midPt + tangent * (yaricap * 0.55f)
-                val ctrl = midPt + Offset((cos(angle) * yaricap * 0.10f).toFloat(), (sin(angle) * yaricap * 0.10f).toFloat())
-                val path = Path().apply {
-                    moveTo(p0.x, p0.y)
-                    quadraticTo(ctrl.x, ctrl.y, p2.x, p2.y)
-                }
-                drawPath(path, izRenk.copy(alpha = 0.10f), style = Stroke(width = strokeW, cap = StrokeCap.Round))
-            }
-            drawCircle(izRenk.copy(alpha = 0.18f), radius = yaricap * 0.92f, center = merkez, style = Stroke(width = 2.dp.toPx()))
+            val (horizPath, vertPath) = denseZigzagPaths(merkez, yaricap)
+            val denseStyle = Stroke(
+                width = (yaricap * 0.023f).coerceAtLeast(1.4.dp.toPx()),
+                cap = StrokeCap.Round,
+                join = StrokeJoin.Round
+            )
+            drawPath(horizPath, Color.White.copy(alpha = 0.24f), style = denseStyle)
+            drawPath(vertPath, Color.White.copy(alpha = 0.24f), style = denseStyle)
         }
         PetriInoculationType.SPLASH -> {
             val anaMerkez = merkez + Offset(yaricap * 0.06f, yaricap * 0.05f)

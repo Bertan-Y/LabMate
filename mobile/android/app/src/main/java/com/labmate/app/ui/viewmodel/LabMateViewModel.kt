@@ -12,6 +12,8 @@ import com.labmate.app.data.Experiment
 import com.labmate.app.data.ExperimentSetupContainer
 import com.labmate.app.data.PetriDish
 import com.labmate.app.data.PetriIncubationStatus
+import com.labmate.app.data.ErlenFlask
+import com.labmate.app.data.ErlenPopulationRecord
 import com.labmate.app.data.DeneyAdimi
 import com.labmate.app.data.DeneyAdimKaynagi
 import com.labmate.app.data.OlcumKaydi
@@ -20,6 +22,7 @@ import com.labmate.app.data.ProcedureStep
 import com.labmate.app.data.WellData
 import com.labmate.app.logic.AssignNormalize
 import com.labmate.app.logic.AuditLogger
+import com.labmate.app.logic.ErlenKulturMantigi
 import com.labmate.app.logic.DriveManager
 import com.labmate.app.logic.DriveSyncResult
 import com.labmate.app.logic.EncryptionManager
@@ -691,7 +694,12 @@ class LabMateViewModel(
         defaultTargetHours: Int = 24,
         defaultSampleId: String? = null,
         location: String? = null,
-        incubationConditions: String? = null
+        incubationConditions: String? = null,
+        defaultErlenCapacityMl: Double? = null,
+        defaultErlenInitialVolumeMl: Double? = null,
+        defaultErlenRpm: Int = 180,
+        defaultErlenOrganism: String = "",
+        defaultErlenMediaInventoryId: String? = null
     ) {
         setShowAddSetupDialog(false)
         viewModelScope.launch(Dispatchers.IO) {
@@ -703,6 +711,7 @@ class LabMateViewModel(
                     "TUBERACK" -> ".tüp"
                     "BOTTLE" -> ".bottle"
                     "PETRI" -> ".petri"
+                    "ERLEN" -> ".erlen"
                     else -> ".plate"
                 }
                 val finalName = if (setupName.endsWith(extension)) setupName else "$setupName$extension"
@@ -725,6 +734,33 @@ class LabMateViewModel(
                     ExperimentSetupContainer(
                         setupType = "PETRI",
                         petris = java.util.concurrent.CopyOnWriteArrayList(petris),
+                        location = temizKonum,
+                        incubationConditions = temizInkubasyon
+                    )
+                } else if (selectedType == "ERLEN") {
+                    val kapasite = defaultErlenCapacityMl?.takeIf { it > 0.0 }
+                        ?: tubeCountText.toDoubleOrNull()?.takeIf { it > 0.0 }
+                        ?: 500.0
+                    val baslangicHacim = defaultErlenInitialVolumeMl?.takeIf { it >= 0.0 }?.coerceAtMost(kapasite)
+                        ?: (kapasite * 0.2).coerceIn(10.0, kapasite)
+                    val besiyeri = if (defaultMediaName.equals("LB Agar", ignoreCase = true) || defaultMediaName.isBlank()) {
+                        "LB Broth"
+                    } else {
+                        defaultMediaName.trim()
+                    }
+                    val ilkErlen = ErlenKulturMantigi.varsayilanErlenOlustur(
+                        kod = "E1",
+                        kapasiteMl = kapasite,
+                        baslangicHacimMl = baslangicHacim,
+                        baslangicBesiyeri = besiyeri,
+                        envanterId = defaultErlenMediaInventoryId,
+                        sicaklikC = defaultTempC ?: 37.0,
+                        rpm = defaultErlenRpm,
+                        organizma = defaultErlenOrganism
+                    )
+                    ExperimentSetupContainer(
+                        setupType = "ERLEN",
+                        erlens = java.util.concurrent.CopyOnWriteArrayList(listOf(ilkErlen)),
                         location = temizKonum,
                         incubationConditions = temizInkubasyon
                     )
@@ -1470,6 +1506,323 @@ class LabMateViewModel(
                 if (ok) tazeleSetups(projectId, experimentId)
             } catch (e: Exception) {
                 if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Cryo stok oluşturulamadı: ${e.message}", e)
+            }
+        }
+    }
+
+    // ── Sıvı Besiyeri Erlen Düzenekleri ──────────────────────────────
+
+    /** Erlen container'ını (dosya + container + erlen listesi) bulur; ERLEN olmayanda null. */
+    private fun erlenIcerigi(
+        project: Project,
+        fileId: String
+    ): Triple<ProjectFile, ExperimentSetupContainer, List<ErlenFlask>>? {
+        val file = project.dosyalar.find { it.id == fileId } ?: return null
+        val container = file.experimentSetupContainer ?: return null
+        if (container.setupType != "ERLEN") return null
+        return Triple(file, container, container.erlens ?: java.util.concurrent.CopyOnWriteArrayList())
+    }
+
+    /** Copy-on-write erlen listesi → yeni container. */
+    private fun erlenListesiYaz(container: ExperimentSetupContainer, erlens: List<ErlenFlask>): ExperimentSetupContainer =
+        container.copy(erlens = java.util.concurrent.CopyOnWriteArrayList(erlens))
+
+    /** Erlen yazımından sonra ilgili deneylerin `_setups` listesini projeden tazeler. */
+    private fun tazeleErlenSetups(projectId: String, fileId: String) {
+        val project = repository.getProjectById(projectId) ?: return
+        val bagliDeneyIds = project.experiments
+            .filter { it.setupIds.contains(fileId) }
+            .map { it.id }
+        if (bagliDeneyIds.isNotEmpty()) {
+            tazeleSetups(projectId, *bagliDeneyIds.toTypedArray())
+        } else {
+            val guncelDosya = project.dosyalar.find { it.id == fileId } ?: return
+            _setups.value = _setups.value.map { if (it.id == fileId) guncelDosya else it }
+        }
+    }
+
+    /** Setup dosyasına bağlı deneylerin `adimlar` listesine [DeneyAdimi] ekler. */
+    private fun erlenDeneyAdimiEkle(project: Project, fileId: String, adim: DeneyAdimi): Project =
+        project.copy(
+            experiments = java.util.concurrent.CopyOnWriteArrayList(
+                project.experiments.map { e ->
+                    if (!e.setupIds.contains(fileId)) e
+                    else e.copy(adimlar = java.util.concurrent.CopyOnWriteArrayList(e.adimlar + adim))
+                }
+            )
+        )
+
+    fun addErlenFlask(projectId: String, fileId: String, flask: ErlenFlask) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                if (erlens.any { it.id == flask.id }) return@launch
+                val atanmisFlask = if (flask.code.isBlank()) {
+                    flask.copy(code = ErlenKulturMantigi.sonrakiErlenKodu(erlens))
+                } else {
+                    flask
+                }
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = "ERLEN_EKLEME",
+                    auditTarget = atanmisFlask.code,
+                    auditDetails = "'${atanmisFlask.code}' (${atanmisFlask.capacityMl.toInt()} mL) erlen düzeneğe eklendi.",
+                    dosyaGuncellemeleri = listOf(fileId to erlenListesiYaz(container, erlens + atanmisFlask))
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen eklenemedi: ${e.message}", e)
+            }
+        }
+    }
+
+    fun updateErlenFlask(projectId: String, fileId: String, flask: ErlenFlask) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                if (erlens.none { it.id == flask.id }) return@launch
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = "ERLEN_GUNCELLEME",
+                    auditTarget = flask.code,
+                    auditDetails = "'${flask.code}' erlen parametreleri güncellendi (${flask.capacityMl.toInt()} mL, ${flask.temperatureC}°C, ${flask.shakingRpm} RPM).",
+                    dosyaGuncellemeleri = listOf(
+                        fileId to erlenListesiYaz(container, erlens.map { if (it.id == flask.id) flask else it })
+                    )
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen güncellenemedi: ${e.message}", e)
+            }
+        }
+    }
+
+    fun deleteErlenFlask(projectId: String, fileId: String, flaskId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                val silinen = erlens.find { it.id == flaskId } ?: return@launch
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = "ERLEN_SILME",
+                    auditTarget = silinen.code,
+                    auditDetails = "'${silinen.code}' erlen düzeneğden silindi.",
+                    dosyaGuncellemeleri = listOf(
+                        fileId to erlenListesiYaz(container, erlens.filterNot { it.id == flaskId })
+                    )
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen silinemedi: ${e.message}", e)
+            }
+        }
+    }
+
+    fun withdrawAndReplenishErlen(
+        projectId: String,
+        fileId: String,
+        flaskId: String,
+        withdrawMl: Double,
+        purpose: String = "",
+        autoReplenish: Boolean = false,
+        mediaName: String? = null,
+        colorHex: String? = null,
+        inventoryId: String? = null,
+        addEstPop: Boolean = true,
+        elapsedHours: Double? = null,
+        note: String = ""
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                val flask = erlens.find { it.id == flaskId } ?: return@launch
+                val sonuc = ErlenKulturMantigi.homojenCekimVeOpsiyonelTamamla(
+                    flask = flask,
+                    withdrawMl = withdrawMl,
+                    purpose = purpose,
+                    autoReplenish = autoReplenish,
+                    replenishMediaName = mediaName,
+                    replenishColorHex = colorHex,
+                    replenishInventoryId = inventoryId,
+                    addEstimatedPopulation = addEstPop,
+                    elapsedHours = elapsedHours,
+                    note = note
+                )
+                if (!sonuc.basarili) {
+                    if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.w("LabMateViewModel", "Erlen çekim geçersiz: ${sonuc.hataMesaji}")
+                    return@launch
+                }
+                val adim = DeneyAdimi(
+                    metin = sonuc.adimMetni,
+                    kaynak = DeneyAdimKaynagi.ERLEN_CEKIM,
+                    setupFileId = fileId,
+                    erlenId = flask.id
+                )
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = if (autoReplenish) "ERLEN_CEKIM_TAMAMLA" else "ERLEN_CEKIM",
+                    auditTarget = flask.code,
+                    auditDetails = sonuc.adimMetni,
+                    dosyaGuncellemeleri = listOf(
+                        fileId to erlenListesiYaz(container, erlens.map { if (it.id == flaskId) sonuc.guncelErlen else it })
+                    ),
+                    projeDegistir = { p -> erlenDeneyAdimiEkle(p, fileId, adim) }
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen çekim işlenemedi: ${e.message}", e)
+            }
+        }
+    }
+
+    fun addOrTopUpErlenMedia(
+        projectId: String,
+        fileId: String,
+        flaskId: String,
+        mediaName: String,
+        colorHex: String? = null,
+        inventoryId: String? = null,
+        amountOrTargetMl: Double,
+        isTopUp: Boolean = false,
+        addEstPop: Boolean = true,
+        elapsedHours: Double? = null,
+        note: String = ""
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                val flask = erlens.find { it.id == flaskId } ?: return@launch
+                val sonuc = ErlenKulturMantigi.besiyeriEkleVeyaHedefeTamamla(
+                    flask = flask,
+                    mediaName = mediaName,
+                    colorHex = colorHex,
+                    inventoryId = inventoryId,
+                    amountOrTargetMl = amountOrTargetMl,
+                    isTopUp = isTopUp,
+                    addEstimatedPopulation = addEstPop,
+                    elapsedHours = elapsedHours,
+                    note = note
+                )
+                if (!sonuc.basarili) {
+                    if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.w("LabMateViewModel", "Erlen besiyeri işlemi geçersiz: ${sonuc.hataMesaji}")
+                    return@launch
+                }
+                val adim = DeneyAdimi(
+                    metin = sonuc.adimMetni,
+                    kaynak = DeneyAdimKaynagi.ERLEN_BESIYERI,
+                    setupFileId = fileId,
+                    erlenId = flask.id
+                )
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = if (isTopUp) "ERLEN_HEDEF_TAMAMLA" else "ERLEN_BESIYERI_EKLE",
+                    auditTarget = flask.code,
+                    auditDetails = sonuc.adimMetni,
+                    dosyaGuncellemeleri = listOf(
+                        fileId to erlenListesiYaz(container, erlens.map { if (it.id == flaskId) sonuc.guncelErlen else it })
+                    ),
+                    projeDegistir = { p -> erlenDeneyAdimiEkle(p, fileId, adim) }
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen besiyeri eklenemedi: ${e.message}", e)
+            }
+        }
+    }
+
+    fun saveErlenPopulation(
+        projectId: String,
+        fileId: String,
+        flaskId: String,
+        record: ErlenPopulationRecord,
+        isUpdate: Boolean = false
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                val flask = erlens.find { it.id == flaskId } ?: return@launch
+                val normalized = ErlenKulturMantigi.normalizeToCfuMl(
+                    format = record.format,
+                    rawValue = record.rawValue,
+                    mantissa = record.mantissa,
+                    exponent = record.exponent,
+                    odToCfuFactor = flask.odToCfuFactor
+                )
+                val hazirKayit = record.copy(
+                    normalizedCfuMl = normalized,
+                    isEdited = if (isUpdate) true else record.isEdited,
+                    isEstimated = if (isUpdate) false else record.isEstimated
+                )
+                val yeniPopList = if (isUpdate) {
+                    if (flask.populationHistory.none { it.id == hazirKayit.id }) return@launch
+                    flask.populationHistory.map { if (it.id == hazirKayit.id) hazirKayit else it }
+                } else {
+                    if (flask.populationHistory.any { it.id == hazirKayit.id }) return@launch
+                    flask.populationHistory + hazirKayit
+                }
+                val guncelFlask = flask.copy(
+                    populationHistory = java.util.concurrent.CopyOnWriteArrayList(yeniPopList)
+                )
+                val degerMetni = ErlenKulturMantigi.formatPopDegeri(hazirKayit)
+                val adimMetni = "Erlen ${flask.code}: Popülasyon ${if (isUpdate) "güncellendi" else "kaydedildi"} — $degerMetni (t=${zonMetni(hazirKayit.elapsedHours)} sa)."
+                val adim = DeneyAdimi(
+                    metin = adimMetni,
+                    kaynak = DeneyAdimKaynagi.ERLEN_POPULASYON,
+                    setupFileId = fileId,
+                    erlenId = flask.id
+                )
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = if (isUpdate) "ERLEN_POPULASYON_GUNCELLE" else "ERLEN_POPULASYON_EKLE",
+                    auditTarget = flask.code,
+                    auditDetails = adimMetni,
+                    dosyaGuncellemeleri = listOf(
+                        fileId to erlenListesiYaz(container, erlens.map { if (it.id == flaskId) guncelFlask else it })
+                    ),
+                    projeDegistir = { p -> erlenDeneyAdimiEkle(p, fileId, adim) }
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen popülasyon kaydedilemedi: ${e.message}", e)
+            }
+        }
+    }
+
+    fun deleteErlenPopulation(
+        projectId: String,
+        fileId: String,
+        flaskId: String,
+        recordId: String
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val project = repository.getProjectById(projectId) ?: return@launch
+                val (_, container, erlens) = erlenIcerigi(project, fileId) ?: return@launch
+                val flask = erlens.find { it.id == flaskId } ?: return@launch
+                val silinen = flask.populationHistory.find { it.id == recordId } ?: return@launch
+                val guncelFlask = flask.copy(
+                    populationHistory = java.util.concurrent.CopyOnWriteArrayList(
+                        flask.populationHistory.filterNot { it.id == recordId }
+                    )
+                )
+                val ok = repository.duzenekVeProjeYaz(
+                    projectId = projectId,
+                    auditAction = "ERLEN_POPULASYON_SIL",
+                    auditTarget = flask.code,
+                    auditDetails = "'${flask.code}' popülasyon kaydı (${ErlenKulturMantigi.formatPopDegeri(silinen)}) silindi.",
+                    dosyaGuncellemeleri = listOf(
+                        fileId to erlenListesiYaz(container, erlens.map { if (it.id == flaskId) guncelFlask else it })
+                    )
+                )
+                if (ok) tazeleErlenSetups(projectId, fileId)
+            } catch (e: Exception) {
+                if (com.labmate.app.BuildConfig.DEBUG) android.util.Log.e("LabMateViewModel", "Erlen popülasyon silinemedi: ${e.message}", e)
             }
         }
     }

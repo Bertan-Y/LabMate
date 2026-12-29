@@ -17,7 +17,7 @@ birbirine kod tekrarıyla dağıtacağı iki şeyi toplar:
 Kullanım yerleri: `core/panels_proje.py` (Yapılacaklar + onay kuyruğu) ve
 `core/panels_deney.py` (DeneyDetay → 📅 Planlama sekmesi).
 
-Gelistirici: Bertan Yurteri
+Gelistirici: Bertan Yurteri  |  bertanyurteri1069@gmail.com
 """
 import time
 from datetime import datetime, timedelta

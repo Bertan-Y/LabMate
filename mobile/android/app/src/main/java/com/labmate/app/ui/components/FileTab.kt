@@ -239,7 +239,8 @@ fun FileTab(project: Project, repository: LabMateRepository, onFileClick: (Strin
                         "WELL_48" to "48-Well Mikropile",
                         "WELL_96" to "96-Well Mikropile",
                         "TUBERACK" to "Serbest Tüp Sporu (Rack)",
-                        "BOTTLE" to "Laboratuvar Şişesi / Kap"
+                        "BOTTLE" to "Laboratuvar Şişesi / Kap",
+                        "ERLEN" to "Erlen — Sıvı Besiyeri / Sürekli Kültür (.erlen)"
                     )
 
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -265,7 +266,18 @@ fun FileTab(project: Project, repository: LabMateRepository, onFileClick: (Strin
             confirmButton = {
                 Button(onClick = {
                     val finalSetupName = if (setupName.isNotBlank()) setupName else "Yeni Düzenek"
-                    val finalName = if (finalSetupName.endsWith(".plate") || finalSetupName.endsWith(".tüp") || finalSetupName.endsWith(".bottle")) finalSetupName else "$finalSetupName.plate"
+                    val expectedExt = when (selectedType) {
+                        "TUBERACK" -> ".tüp"
+                        "BOTTLE" -> ".bottle"
+                        "ERLEN" -> ".erlen"
+                        else -> ".plate"
+                    }
+                    val finalName = if (
+                        finalSetupName.endsWith(".plate") ||
+                        finalSetupName.endsWith(".tüp") ||
+                        finalSetupName.endsWith(".bottle") ||
+                        finalSetupName.endsWith(".erlen")
+                    ) finalSetupName else "$finalSetupName$expectedExt"
                     val projectFilesDir = repository.getProjectFilesDirectory(project.id)
                     val newFileOnDisk = java.io.File(projectFilesDir, finalName)
 
@@ -279,6 +291,12 @@ fun FileTab(project: Project, repository: LabMateRepository, onFileClick: (Strin
                             setupType = "BOTTLE",
                             volumeMl = 1000.0,
                             wells = mapOf("BOTTLE_MAIN" to WellData("BOTTLE_MAIN", java.util.concurrent.CopyOnWriteArrayList()))
+                        )
+                        "ERLEN" -> ExperimentSetupContainer(
+                            setupType = "ERLEN",
+                            erlens = java.util.concurrent.CopyOnWriteArrayList(
+                                listOf(com.labmate.app.logic.ErlenKulturMantigi.varsayilanErlenOlustur())
+                            )
                         )
                         else -> {
                             val plateType = when (selectedType) {

@@ -8,6 +8,15 @@
                             <span id="envanter-durum-metin" class="flex items-center gap-1 font-bold"></span>
                             <span id="envanter-son-esitleme" class="text-[#6b7394]"></span>
                         </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="env-gs1-input" placeholder="GS1 / EAN barkod..." class="bg-[#111a30] border border-[#1e2d4a] rounded px-2.5 py-1.5 text-xs text-[#e2e8f8] focus:outline-none focus:border-[#4fdbc8] w-44">
+                            <button type="button" id="btn-gs1-parse" onclick="parseGs1Barkod()" class="px-3 py-1.5 bg-[rgba(128,131,255,0.12)] border border-[#8083ff]/40 text-[#8083ff] rounded hover:bg-[rgba(128,131,255,0.22)] transition-colors text-xs font-bold flex items-center gap-1 cursor-pointer">
+                                <span class="material-symbols-outlined text-[16px]">qr_code_scanner</span> GS1 Barkod Çöz
+                            </button>
+                        </div>
+                        <button type="button" id="btn-siparis-listesi" onclick="showSiparisListesi()" class="px-3 py-1.5 bg-[rgba(255,209,102,0.12)] border border-[#ffd166]/40 text-[#ffd166] rounded hover:bg-[rgba(255,209,102,0.22)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
+                            <span class="material-symbols-outlined text-[16px]">shopping_cart</span> Sipariş Listesi
+                        </button>
                         <button onclick="esitleEnvanter()" class="px-3 py-1.5 bg-[rgba(79,219,200,0.1)] border border-[#4fdbc8]/30 text-[#4fdbc8] rounded hover:bg-[rgba(79,219,200,0.2)] transition-colors text-sm font-bold flex items-center gap-1 cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">sync</span> Eşitle
                         </button>
@@ -15,6 +24,14 @@
                             <span>+ Ekle</span>
                         </button>
                     </div>
+                </div>
+
+                <div id="env-akilli-panel" class="hidden glass-panel rounded border border-[#1e2d4a] flex flex-col shrink-0 relative z-20">
+                    <div class="p-3 border-b border-[#1e2d4a] bg-gradient-to-r from-[#0c1228] to-[rgba(128,131,255,0.08)] flex justify-between items-center">
+                        <h3 id="env-akilli-baslik" class="text-sm font-bold text-[#e2e8f8]">Akıllı Envanter Sonucu</h3>
+                        <button type="button" onclick="closeEnvanterAkilliPanel()" class="px-2 py-0.5 rounded bg-[#111a30] border border-[#1e2d4a] text-[#b0b8d0] hover:text-[#ff5451] text-xs cursor-pointer">✕ Kapat</button>
+                    </div>
+                    <div id="env-akilli-icerik" class="p-3 max-h-[260px] overflow-y-auto"></div>
                 </div>
 
                 <div class="flex-1 glass-panel rounded border border-[#1e2d4a] flex flex-col min-h-0 relative z-10">

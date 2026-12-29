@@ -314,6 +314,10 @@ data class ProjectFile(
                 id = experimentSetupContainer!!.id,
                 petris = experimentSetupContainer!!.petris ?: java.util.concurrent.CopyOnWriteArrayList()
             )
+            "ERLEN" -> ErlenSetup(
+                id = experimentSetupContainer!!.id,
+                erlens = experimentSetupContainer!!.erlens ?: java.util.concurrent.CopyOnWriteArrayList()
+            )
             else -> null
         }
 }
@@ -600,6 +604,7 @@ object JsonExtras {
     const val EXPERIMENT = "experiment"
     const val INVENTORY = "inventory"
     const val PETRI = "petri"
+    const val ERLEN = "erlen"
 
     private val store = java.util.concurrent.ConcurrentHashMap<String, MutableMap<String, JsonElement>>()
 
@@ -831,7 +836,7 @@ fun Experiment.etkinOrnekKodu(sample: SampleMaster): String =
 
 data class ExperimentSetupContainer(
     @SerializedName("id") val id: String = UUID.randomUUID().toString(),
-    @SerializedName("setup_type") val setupType: String, // "MICROPLATE", "TUBERACK", or "BOTTLE"
+    @SerializedName("setup_type") val setupType: String, // "MICROPLATE", "TUBERACK", "BOTTLE", "PETRI", or "ERLEN"
     @SerializedName("plate_type") val plateType: PlateType? = null,
     @SerializedName("wells") val wells: Map<String, WellData>? = null,
     @SerializedName("tubes") val tubes: java.util.concurrent.CopyOnWriteArrayList<WellData>? = null,
@@ -844,6 +849,8 @@ data class ExperimentSetupContainer(
     @SerializedName("olcumler") val olcumler: java.util.concurrent.CopyOnWriteArrayList<OlcumKaydi>? = null,
     // Petri düzenekleri (setupType = "PETRI"; null = eski dosya / petri yok).
     @SerializedName("petris") val petris: java.util.concurrent.CopyOnWriteArrayList<PetriDish>? = null,
+    // Sıvı besiyeri erlen düzenekleri (setupType = "ERLEN"; null = eski dosya / erlen yok).
+    @SerializedName("erlens") val erlens: java.util.concurrent.CopyOnWriteArrayList<ErlenFlask>? = null,
     // Düzenek konumu ve inkübasyon koşulları (geriye dönük uyumlu nullable alanlar).
     @SerializedName(value = "location", alternate = ["konum"]) val location: String? = null,
     @SerializedName(value = "incubation_conditions", alternate = ["inkubasyon_kosullari"]) val incubationConditions: String? = null
@@ -873,6 +880,11 @@ data class LabBottleSetup(
 data class PetriSetup(
     override val id: String,
     val petris: java.util.concurrent.CopyOnWriteArrayList<PetriDish>
+) : ExperimentSetup()
+
+data class ErlenSetup(
+    override val id: String,
+    val erlens: java.util.concurrent.CopyOnWriteArrayList<ErlenFlask>
 ) : ExperimentSetup()
 
 enum class PlateType {
@@ -940,20 +952,29 @@ enum class WellEntryType {
  * ve `data class.copy()` extras'ı kaybetmez — [Project]/[ProjectFile] ile aynı desen.
  */
 interface HasJsonExtras {
-    /** Extras kayıt anahtarı — nesnenin kimliği (`PetriDish.id` vb.). */
+    /** Extras kayıt anahtarı — nesnenin kimliği (`PetriDish.id` / `ErlenFlask.id` vb.). */
     val extrasId: String
 
+    /** Extras kapsamı — varsayılan [JsonExtras.PETRI]; alt modeller geçersiz kılabilir. */
+    val extrasScope: String get() = JsonExtras.PETRI
+
     fun setExtra(key: String, value: JsonElement) {
-        JsonExtras.put(JsonExtras.PETRI, extrasId, key, value)
+        JsonExtras.put(extrasScope, extrasId, key, value)
     }
 
-    fun getExtra(): Map<String, JsonElement> = JsonExtras.snapshot(JsonExtras.PETRI, extrasId)
+    fun getExtra(): Map<String, JsonElement> = JsonExtras.snapshot(extrasScope, extrasId)
+}
+
+/** Erlen alt nesneleri için bilinmeyen JSON alan koruması ([JsonExtras.ERLEN] kapsamı). */
+interface HasErlenJsonExtras : HasJsonExtras {
+    override val extrasScope: String get() = JsonExtras.ERLEN
 }
 
 /** Petri ekim tipleri — JSON değeri → Türkçe başlık. */
 object PetriInoculationType {
     const val SPREAD = "SPREAD"
     const val STREAK = "STREAK"
+    const val LINE = "LINE"
     const val SPLASH = "SPLASH"
     const val DENSE_LAWN = "DENSE_LAWN"
     const val POUR = "POUR"
@@ -965,6 +986,7 @@ object PetriInoculationType {
     private val BASLIKLAR: Map<String, String> = linkedMapOf(
         SPREAD to "Yayma Ekim",
         STREAK to "Azaltma Ekim",
+        LINE to "Çizgi Ekim",
         SPLASH to "Sıçratma Ekim",
         DENSE_LAWN to "Sık Ekim",
         POUR to "Dökme Ekim",
@@ -1104,7 +1126,8 @@ data class DeneyAdimi(
     @SerializedName("metin") var metin: String = "",
     @SerializedName("kaynak") var kaynak: String = "",
     @SerializedName("setup_file_id") var setupFileId: String = "",
-    @SerializedName("petri_id") var petriId: String = ""
+    @SerializedName("petri_id") var petriId: String = "",
+    @SerializedName("erlen_id") var erlenId: String = ""
 )
 
 /** [DeneyAdimi.kaynak] sabitleri — hangi akışın adımı ürettiği. */
@@ -1112,4 +1135,190 @@ object DeneyAdimKaynagi {
     const val PETRI_ZON = "PETRI_ZON"
     const val PETRI_PASAJ = "PETRI_PASAJ"
     const val PETRI_CRYO = "PETRI_CRYO"
+    const val ERLEN_CEKIM = "ERLEN_CEKIM"
+    const val ERLEN_BESIYERI = "ERLEN_BESIYERI"
+    const val ERLEN_POPULASYON = "ERLEN_POPULASYON"
+}
+
+// ── SIVI BESİYERİ ERLEN DÜZENEK MODELLERİ ────────────────────────────────────
+
+/** Sıvı kültür popülasyon ölçüm formatları — JSON değeri → Türkçe etiket & birim. */
+object PopulationFormat {
+    const val OD600 = "OD600"
+    const val CFU_ML = "CFU_ML"
+    const val CELLS_ML = "CELLS_ML"
+    const val LOG10_CFU = "LOG10_CFU"
+    const val MCFARLAND = "MCFARLAND"
+    const val DCW_GL = "DCW_GL"
+
+    private val BASLIKLAR: Map<String, String> = linkedMapOf(
+        OD600 to "OD₆₀₀ (Optik Yoğunluk)",
+        CFU_ML to "CFU/mL (Koloni)",
+        CELLS_ML to "Hücre/mL (Sayım)",
+        LOG10_CFU to "log₁₀(CFU/mL)",
+        MCFARLAND to "McFarland Standardı",
+        DCW_GL to "Kuru Hücre Ağırlığı (DCW)"
+    )
+
+    private val BIRIMLER: Map<String, String> = linkedMapOf(
+        OD600 to "OD₆₀₀",
+        CFU_ML to "CFU/mL",
+        CELLS_ML to "hücre/mL",
+        LOG10_CFU to "log₁₀ CFU/mL",
+        MCFARLAND to "McF",
+        DCW_GL to "g/L"
+    )
+
+    /** Bilinmeyen format ham değer olarak döner. */
+    fun baslik(format: String): String = BASLIKLAR[format] ?: format
+
+    /** Formatın gösterim birimi (bilinmeyen format için boş metin). */
+    fun birim(format: String): String = BIRIMLER[format] ?: ""
+
+    /** Mantissa × 10^exponent girişi destekleyen format mı? */
+    fun bilimselGosterimMi(format: String): Boolean =
+        format == CFU_ML || format == CELLS_ML
+
+    /** UI seçicileri için (değer, başlık) çiftleri — kayıt sırası korunur. */
+    fun tumBasliklar(): List<Pair<String, String>> = BASLIKLAR.map { it.key to it.value }
+
+    /** Desteklenen tüm format sabitleri listesi. */
+    fun tumFormatlar(): List<String> = BASLIKLAR.keys.toList()
+}
+
+/** Erlen besiyeri / hacim olay tipleri — JSON değeri → Türkçe başlık. */
+object ErlenEventType {
+    const val INITIAL_FILL = "INITIAL_FILL"
+    const val WITHDRAW = "WITHDRAW"
+    const val ADD_MEDIA = "ADD_MEDIA"
+    const val AUTO_REPLENISH = "AUTO_REPLENISH"
+    const val TOP_UP = "TOP_UP"
+
+    private val BASLIKLAR: Map<String, String> = linkedMapOf(
+        INITIAL_FILL to "Başlangıç Dolumu",
+        WITHDRAW to "Hacim / Örnek Çekimi",
+        ADD_MEDIA to "Besiyeri / Takviye Ekleme",
+        AUTO_REPLENISH to "Çekim + Otomatik Tamamlama",
+        TOP_UP to "Hedef Hacme Tamamlama"
+    )
+
+    fun baslik(tip: String): String = BASLIKLAR[tip] ?: tip
+
+    fun tumBasliklar(): List<Pair<String, String>> = BASLIKLAR.map { it.key to it.value }
+
+    fun tumTipler(): List<String> = BASLIKLAR.keys.toList()
+}
+
+/** Erlen bileşen kategori sabitleri. */
+object ErlenMediaCategory {
+    const val BASE_MEDIA = "BASE_MEDIA"
+    const val SUPPLEMENT = "SUPPLEMENT"
+    const val CUSTOM = "CUSTOM"
+    const val INVENTORY = "INVENTORY"
+}
+
+/** Erlen kültür durum sabitleri — JSON değeri → Türkçe başlık. */
+object ErlenFlaskStatus {
+    const val PREPARED = "PREPARED"
+    const val INCUBATING = "INCUBATING"
+    const val PAUSED = "PAUSED"
+    const val COMPLETED = "COMPLETED"
+    const val CONTAMINATED = "CONTAMINATED"
+
+    private val BASLIKLAR: Map<String, String> = linkedMapOf(
+        PREPARED to "Hazırlandı",
+        INCUBATING to "İnkübasyonda",
+        PAUSED to "Duraklatıldı",
+        COMPLETED to "Tamamlandı",
+        CONTAMINATED to "Kontamine"
+    )
+
+    fun baslik(durum: String): String = BASLIKLAR[durum] ?: durum
+
+    fun tumBasliklar(): List<Pair<String, String>> = BASLIKLAR.map { it.key to it.value }
+}
+
+/** Erlen içindeki tek bir sıvı besiyeri / takviye bileşeni. */
+@androidx.compose.runtime.Stable
+data class ErlenMediaComponent(
+    @SerializedName("id") val id: String = UUID.randomUUID().toString(),
+    @SerializedName("media_name") var mediaName: String = "",
+    @SerializedName("inventory_id") var inventoryId: String? = null,
+    @SerializedName("volume_ml") var volumeMl: Double = 0.0,
+    @SerializedName("color_hex") var colorHex: String = "#E9C46A",
+    @SerializedName("category") var category: String = ErlenMediaCategory.BASE_MEDIA
+) : HasErlenJsonExtras {
+    override val extrasId: String get() = id
+}
+
+/** Bir olay anındaki bileşim anlık görüntüsü (audit & zaman çizelgesi). */
+@androidx.compose.runtime.Stable
+data class ErlenComponentSnapshot(
+    @SerializedName("media_name") val mediaName: String = "",
+    @SerializedName("volume_ml") val volumeMl: Double = 0.0,
+    @SerializedName("percent") val percent: Double = 0.0,
+    @SerializedName("color_hex") val colorHex: String = "#E9C46A"
+)
+
+/** Erlen hacim / besiyeri işlem olayı (çekim, ekleme, otomatik tamamlama, top-up). */
+@androidx.compose.runtime.Stable
+data class ErlenMediaEvent(
+    @SerializedName("id") val id: String = UUID.randomUUID().toString(),
+    @SerializedName("timestamp") val timestamp: Long = System.currentTimeMillis(),
+    @SerializedName("elapsed_hours") val elapsedHours: Double = 0.0,
+    @SerializedName("event_type") val eventType: String = ErlenEventType.INITIAL_FILL,
+    @SerializedName("volume_before_ml") val volumeBeforeMl: Double = 0.0,
+    @SerializedName("delta_withdraw_ml") val deltaWithdrawMl: Double = 0.0,
+    @SerializedName("delta_add_ml") val deltaAddMl: Double = 0.0,
+    @SerializedName("volume_after_ml") val volumeAfterMl: Double = 0.0,
+    @SerializedName("added_media_name") val addedMediaName: String? = null,
+    @SerializedName("added_inventory_id") val addedInventoryId: String? = null,
+    @SerializedName("purpose") val purpose: String = "",
+    @SerializedName("dilution_ratio") val dilutionRatio: Double = 1.0,
+    @SerializedName("note") val note: String = "",
+    @SerializedName("composition_snapshot") val compositionSnapshot: java.util.concurrent.CopyOnWriteArrayList<ErlenComponentSnapshot> = java.util.concurrent.CopyOnWriteArrayList()
+) : HasErlenJsonExtras {
+    override val extrasId: String get() = id
+}
+
+/** Erlen mikrobiyal popülasyon ölçüm veya tahmini seyrelme kaydı. */
+@androidx.compose.runtime.Stable
+data class ErlenPopulationRecord(
+    @SerializedName("id") val id: String = UUID.randomUUID().toString(),
+    @SerializedName("timestamp") val timestamp: Long = System.currentTimeMillis(),
+    @SerializedName("elapsed_hours") val elapsedHours: Double = 0.0,
+    @SerializedName("format") var format: String = PopulationFormat.OD600,
+    @SerializedName("raw_value") var rawValue: Double = 0.0,
+    @SerializedName("mantissa") var mantissa: Double? = null,
+    @SerializedName("exponent") var exponent: Int? = null,
+    @SerializedName("normalized_cfu_ml") var normalizedCfuMl: Double = 0.0,
+    @SerializedName("is_estimated") var isEstimated: Boolean = false,
+    @SerializedName("is_edited") var isEdited: Boolean = false,
+    @SerializedName("linked_media_event_id") var linkedMediaEventId: String? = null,
+    @SerializedName("note") var note: String = ""
+) : HasErlenJsonExtras {
+    override val extrasId: String get() = id
+}
+
+/** Tek bir Sıvı Besiyeri Erlen düzeneği — bileşenler, hacim geçmişi ve büyüme kinetiği. */
+@androidx.compose.runtime.Stable
+data class ErlenFlask(
+    @SerializedName("id") val id: String = UUID.randomUUID().toString(),
+    @SerializedName("code") var code: String = "E1",
+    @SerializedName("label") var label: String = "",
+    @SerializedName("capacity_ml") var capacityMl: Double = 500.0,
+    @SerializedName("target_working_volume_ml") var targetWorkingVolumeMl: Double? = null,
+    @SerializedName("temperature_c") var temperatureC: Double = 37.0,
+    @SerializedName("shaking_rpm") var shakingRpm: Int = 180,
+    @SerializedName("organism_name") var organismName: String = "",
+    @SerializedName("sample_id") var sampleId: String? = null,
+    @SerializedName("status") var status: String = ErlenFlaskStatus.INCUBATING,
+    @SerializedName("od_to_cfu_factor") var odToCfuFactor: Double = 8e8,
+    @SerializedName("incubation_start_millis") var incubationStartMillis: Long? = null,
+    @SerializedName("components") val components: java.util.concurrent.CopyOnWriteArrayList<ErlenMediaComponent> = java.util.concurrent.CopyOnWriteArrayList(),
+    @SerializedName("media_history") val mediaHistory: java.util.concurrent.CopyOnWriteArrayList<ErlenMediaEvent> = java.util.concurrent.CopyOnWriteArrayList(),
+    @SerializedName("population_history") val populationHistory: java.util.concurrent.CopyOnWriteArrayList<ErlenPopulationRecord> = java.util.concurrent.CopyOnWriteArrayList(),
+    @SerializedName("notes") var notes: String = ""
+) : HasErlenJsonExtras {
+    override val extrasId: String get() = id
 }
