@@ -15,14 +15,14 @@ def test_dashboard_no_active_project(app_module, mock_main_window):
     assert data["stats"]["active_project_name"] == "Genel Çalışma Alanı"
 
 
-def test_dashboard_with_files(app_module, mock_main_window):
+def test_dashboard_with_files(app_module, mock_main_window, tmp_path):
     p = mock_main_window.projeler["proj_123"]
+    notlar_path = tmp_path / "notlar.txt"
+    notlar_path.write_text("test", encoding="utf-8")
     p["dosyalar"] = [
-        {"id": "f1", "type": "file", "name": "notlar.txt", "path": "/tmp/notlar.txt"},
+        {"id": "f1", "type": "file", "name": "notlar.txt", "path": str(notlar_path)},
         {"id": "f2", "type": "folder", "name": "Veriler", "path": ""},
     ]
-    with open("/tmp/notlar.txt", "w") as f:
-        f.write("test")
 
     backend = app_module.WebBackend(mock_main_window)
     emitted_data = []

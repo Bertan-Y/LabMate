@@ -38,9 +38,10 @@ def test_keyvault_encrypted_file_fallback_and_permissions(tmp_path):
     assert backend == "encrypted_file"
     assert vault_file.exists()
 
-    # Dosya izni kesinlikle 0o600 olmalı (grup/diğer kullanıcılara kapalı)
-    mode = stat.S_IMODE(os.stat(vault_file).st_mode)
-    assert mode == 0o600
+    # Dosya izni POSIX sistemlerde kesinlikle 0o600 olmalı (grup/diğer kullanıcılara kapalı)
+    if os.name != "nt":
+        mode = stat.S_IMODE(os.stat(vault_file).st_mode)
+        assert mode == 0o600
 
     # Diskte düz metin olarak saklanmamalı
     raw_bytes = vault_file.read_bytes()

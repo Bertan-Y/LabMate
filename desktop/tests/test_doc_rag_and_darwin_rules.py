@@ -30,9 +30,13 @@ from core.html_loader import build_index_html
 
 _ROOT = Path(__file__).resolve().parent.parent
 
+import importlib.util as _importlib_util
+_HAS_RAG_RS = _importlib_util.find_spec("rag_index_rs") is not None
+
 
 # ── 1. Rust uzantısı: rag_index_rs ────────────────────────────────────────────
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_rag_index_rs_import_and_exports():
     import rag_index_rs
 
@@ -46,6 +50,7 @@ def test_rag_index_rs_import_and_exports():
         assert callable(getattr(rag_index_rs, name, None)), f"Eksik fonksiyon: {name}"
 
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_rag_index_rs_normalize_turkish():
     import rag_index_rs
 
@@ -55,6 +60,7 @@ def test_rag_index_rs_normalize_turkish():
     assert rag_index_rs.normalize_turkish("") == ""
 
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_rag_index_rs_content_hash():
     import rag_index_rs
 
@@ -68,6 +74,7 @@ def test_rag_index_rs_content_hash():
     int(h1, 16)  # Geçerli hexadecimal olduğunu doğrula
 
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_rag_index_rs_chunk_text_turkish():
     import rag_index_rs
 
@@ -87,6 +94,7 @@ def test_rag_index_rs_chunk_text_turkish():
     assert "İstatistiki analizde" in joined
 
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_rag_index_rs_build_chunks_jsonl():
     import rag_index_rs
 
@@ -114,6 +122,7 @@ def test_rag_index_rs_build_chunks_jsonl():
     assert "Çözünürlük" in rec["text"]
 
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_rag_index_rs_bm25_search_turkish():
     import rag_index_rs
 
@@ -176,6 +185,7 @@ def _sample_project(name="Türkçe RAG Test Projesi"):
     return {"id": "p-rag-1", "ad": name}
 
 
+@pytest.mark.skipif(not _HAS_RAG_RS, reason="rag_index_rs CI ortaminda derlenmedi")
 def test_doc_rag_rust_backend_active():
     assert is_rust_backend_active() is True
 
@@ -200,7 +210,7 @@ def test_doc_rag_index_file_and_lab_note_sync(tmp_path):
     assert res_file["ok"] is True
     assert res_file["skipped"] is False
     assert res_file["chunks"] >= 1
-    assert res_file["backend"] == "rust"
+    assert res_file["backend"] == ("rust" if _HAS_RAG_RS else "python")
 
     note = {
         "id": "n1",

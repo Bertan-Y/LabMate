@@ -304,17 +304,24 @@ def test_open_file_by_id_downloads_on_click(mock_main_window, tmp_path, monkeypa
     from core.backend_web import WebBackend
     backend = WebBackend(mock_main_window)
 
-    with patch("core.backend_web.ModernMessageBox.warning") as mock_warn, \
-         patch("subprocess.Popen") as mock_popen:
-        backend.open_file_by_id("f1")
-        QTest.qWait(200)  # QTimer.singleShot(0, _resolve_and_open)
+    if os.name == "nt":
+        with patch("core.backend_web.ModernMessageBox.warning") as mock_warn, \
+             patch("os.startfile", create=True) as mock_startfile:
+            backend.open_file_by_id("f1")
+            QTest.qWait(200)  # QTimer.singleShot(0, _resolve_and_open)
+        mock_startfile.assert_called()
+    else:
+        with patch("core.backend_web.ModernMessageBox.warning") as mock_warn, \
+             patch("subprocess.Popen") as mock_popen:
+            backend.open_file_by_id("f1")
+            QTest.qWait(200)  # QTimer.singleShot(0, _resolve_and_open)
+        mock_popen.assert_called()          # açma denemesi yapıldı
 
     mock_main_window.drive.download_file_head.assert_called_once_with("drv_click")
     target = os.path.join(uploads, "never_downloaded.pdf")
     assert entry["path"] == target
     with open(target, "rb") as f:
         assert f.read() == b"%PDF-click-bytes"
-    mock_popen.assert_called()          # açma denemesi yapıldı
     mock_warn.assert_not_called()       # hata yok
     assert not missing.exists()         # yabancı/eksik path'e yazılmadı
 
