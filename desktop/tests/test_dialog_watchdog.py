@@ -316,6 +316,9 @@ def test_gercek_webengine_js_dialog_dispatch(monkeypatch):
     override hiç çalışmazdı → kayıt boş kalırdı. WebEngine başlatılamayan
     ortamlarda (offscreen/CI) test atlanır.
     """
+    import os
+    if os.environ.get("CI") and os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        pytest.skip("Headless CI offscreen ortaminda QWebEnginePage segfault/abort riski")
     mesaj_kayit, giris_kayit = [], []
     monkeypatch.setattr(dc, "ModernMessageBox",
                         _mesaj_kutusu_siniifi(dc.ModernMessageBox.Yes, mesaj_kayit))
