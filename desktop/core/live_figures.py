@@ -382,7 +382,10 @@ def _ciz_kutu(
     etiketler, degerler = _gruplari_topla(satirlar, x_alan, y_alan)
     if not etiketler:
         return
-    kutu = ax.boxplot(degerler, labels=etiketler, patch_artist=True)
+    try:
+        kutu = ax.boxplot(degerler, tick_labels=etiketler, patch_artist=True)
+    except TypeError:
+        kutu = ax.boxplot(degerler, labels=etiketler, patch_artist=True)
     for idx, yama in enumerate(kutu["boxes"]):
         yama.set_facecolor(palet[idx % len(palet)])
         yama.set_alpha(0.7)

@@ -38,7 +38,8 @@ def test_local_cache_target_maps_to_uploads(tmp_path):
     target = local_cache_target(FOREIGN, "d1b102bf8c03.pdf", uploads)
     assert target.startswith(uploads)
     assert "Eren" not in target
-    assert "\\" not in target
+    if os.name != "nt":
+        assert "\\" not in target
 
 
 def test_sanitize_foreign_file_paths_rewrites_entry(tmp_path):

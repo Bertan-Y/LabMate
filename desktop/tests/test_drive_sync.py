@@ -608,14 +608,18 @@ def test_open_project_detail_nonexistent_skips_pull(mock_main_window):
 
 
 @patch("core.backend_web.ModernMessageBox.information")
-@patch("PyQt5.QtWidgets.QFileDialog.getSaveFileName",
-       return_value=("/tmp/labmate_drive_fallback_out.txt", ""))
-def test_download_file_drive_fallback_on_local_miss(mock_save, mock_info, mock_main_window):
+def test_download_file_drive_fallback_on_local_miss(mock_info, mock_main_window, monkeypatch, tmp_path):
     """Yerel path yoksa drive_id üzerinden DriveManager indirmesi yapılır (madde 5)."""
     from core.backend_web import WebBackend
 
+    out = str(tmp_path / "labmate_drive_fallback_out.txt")
+    monkeypatch.setattr(
+        "PyQt5.QtWidgets.QFileDialog.getSaveFileName",
+        lambda *a, **kw: (out, ""),
+    )
+
     p = mock_main_window.projeler["proj_123"]
-    missing_path = "/tmp/labmate_should_not_exist_foreign_file.bin"
+    missing_path = str(tmp_path / "labmate_should_not_exist_foreign_file.bin")
     if os.path.exists(missing_path):
         os.remove(missing_path)
     p["dosyalar"] = [{
@@ -628,19 +632,13 @@ def test_download_file_drive_fallback_on_local_miss(mock_save, mock_info, mock_m
     mock_main_window.drive.download_file_head.return_value = b"cloud-bytes"
 
     backend = WebBackend(mock_main_window)
-    try:
-        backend.download_file("f1")
+    backend.download_file("f1")
 
-        mock_main_window.drive.download_file_head.assert_called_once_with("drv_foreign")
-        out = "/tmp/labmate_drive_fallback_out.txt"
-        assert os.path.exists(out)
-        with open(out, "rb") as f:
-            assert f.read() == b"cloud-bytes"
-        mock_info.assert_called_once()
-    finally:
-        for fp in ("/tmp/labmate_drive_fallback_out.txt", missing_path):
-            if os.path.exists(fp):
-                os.remove(fp)
+    mock_main_window.drive.download_file_head.assert_called_once_with("drv_foreign")
+    assert os.path.exists(out)
+    with open(out, "rb") as f:
+        assert f.read() == b"cloud-bytes"
+    mock_info.assert_called_once()
 
 
 @patch("core.backend_web.ModernMessageBox.warning")

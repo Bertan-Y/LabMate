@@ -68,8 +68,8 @@ def test_gpu_marker_dosya_yollari_izole(gpu_dosyalari, import_mod):
     marker, fallback = gpu_dosyalari
     assert import_mod.GPU_MARKER_DOSYA == marker
     assert import_mod.GPU_FALLBACK_DOSYA == fallback
-    assert marker.startswith("/tmp/")
-    assert fallback.startswith("/tmp/")
+    assert os.path.isabs(marker)
+    assert os.path.isabs(fallback)
 
 
 def test_labmate_gpu_env_ayarlar_onceligini_gecirir(import_mod, isolate_ayarlar, monkeypatch):
@@ -253,6 +253,9 @@ def test_gpu_bayrak_acik_hizlandirma(import_mod, monkeypatch):
     monkeypatch.delenv("QTWEBENGINE_DISABLE_GPU", raising=False)
 
     sonuc = import_mod._gpu_bayrak_uygula("acik")
+    if import_mod.IS_MAC:
+        assert sonuc == ""
+        return
     tokenlar = sonuc.split()
 
     assert "--disable-gpu" not in tokenlar
@@ -288,6 +291,9 @@ def test_gpu_bayrak_idempotent_ve_mevcut_korunur(import_mod, monkeypatch):
 
     ilk = import_mod._gpu_bayrak_uygula("acik")
     ikinci = import_mod._gpu_bayrak_uygula("acik")
+    if import_mod.IS_MAC:
+        assert ilk == "" and ikinci == ""
+        return
 
     assert ilk == ikinci
     assert os.environ["QTWEBENGINE_CHROMIUM_FLAGS"] == ikinci
@@ -316,6 +322,9 @@ def test_gpu_bayrak_kapali_sonrasi_acik_disable_gpu_temizler(import_mod, monkeyp
     monkeypatch.delenv("QTWEBENGINE_DISABLE_GPU", raising=False)
 
     sonuc = import_mod._gpu_bayrak_uygula("acik")
+    if import_mod.IS_MAC:
+        assert sonuc == ""
+        return
     tokenlar = sonuc.split()
 
     assert "--disable-gpu" not in tokenlar
@@ -524,11 +533,12 @@ def test_gpu_sinyal_kur_idempotent(import_mod, monkeypatch):
 
     if import_mod.IS_WINDOWS:
         assert birinci == 0
+        assert import_mod._GPU_SINYAL["kuruldu"] is False
     else:
         assert birinci >= 1
         assert all(h is import_mod.gpu_sinyal_kapan for _, h in kayit)
+        assert import_mod._GPU_SINYAL["kuruldu"] is True
     assert len(kayit) == birinci
-    assert import_mod._GPU_SINYAL["kuruldu"] is True
 
 
 # ═══════════════════════════════════════════════════════════════════════════
