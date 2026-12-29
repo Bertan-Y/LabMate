@@ -137,6 +137,10 @@ class DesktopBridgeTest {
         val yazilanNot = out.getAsJsonArray("lab_defteri").get(0).asJsonObject
 
         for (anahtar in kaynakNot.keySet()) {
+            if (anahtar == "tarih") {
+                assertEquals("not.tarih", LabDefteriTarih.normalize(kaynakNot.get(anahtar).asString), yazilanNot.get(anahtar).asString)
+                continue
+            }
             assertEquals("not.$anahtar", kaynakNot.get(anahtar), yazilanNot.get(anahtar))
         }
         // Android ek anahtarlari (D-1 benzeri kabul): Bos yer tutucular yazilir
@@ -363,7 +367,13 @@ class DesktopBridgeTest {
         for (i in 0 until kaynakNotlar.size()) {
             val k = kaynakNotlar.get(i).asJsonObject
             val y = yazilanNotlar.get(i).asJsonObject
-            for (anahtar in k.keySet()) assertEquals("not[$i].$anahtar", k.get(anahtar), y.get(anahtar))
+            for (anahtar in k.keySet()) {
+                if (anahtar == "tarih") {
+                    assertEquals("not[$i].tarih", LabDefteriTarih.normalize(k.get(anahtar).asString), y.get(anahtar).asString)
+                    continue
+                }
+                assertEquals("not[$i].$anahtar", k.get(anahtar), y.get(anahtar))
+            }
         }
 
         val kaynakPro = kaynak.getAsJsonArray("prosedur_listesi").get(0).asJsonObject

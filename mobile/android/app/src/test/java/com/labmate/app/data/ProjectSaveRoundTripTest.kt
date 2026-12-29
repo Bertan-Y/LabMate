@@ -218,6 +218,10 @@ class ProjectSaveRoundTripTest {
                     }
                     continue
                 }
+                if (anahtar == "tarih" && k.has("icerik") && k.get(anahtar).isJsonPrimitive && y.get(anahtar).isJsonPrimitive) {
+                    assertEquals("girdi[$i].tarih korunmali", LabDefteriTarih.normalize(k.get(anahtar).asString), y.get(anahtar).asString)
+                    continue
+                }
                 assertEquals("girdi[$i].$anahtar korunmali", k.get(anahtar), y.get(anahtar))
             }
         }

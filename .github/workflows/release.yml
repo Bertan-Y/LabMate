@@ -37,7 +37,7 @@ jobs:
         working-directory: desktop
         run: |
           python -m pip install --upgrade pip
-          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring secretstorage certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf
+          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring secretstorage certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf scipy statsmodels matplotlib scikit-learn
 
       - name: Build Linux bundle with PyInstaller
         working-directory: desktop
@@ -68,7 +68,7 @@ jobs:
         working-directory: desktop
         run: |
           python -m pip install --upgrade pip
-          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf
+          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf scipy statsmodels matplotlib scikit-learn
 
       - name: Build macOS .app bundle with PyInstaller
         working-directory: desktop
@@ -99,7 +99,7 @@ jobs:
         working-directory: desktop
         run: |
           python -m pip install --upgrade pip
-          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf
+          pip install --prefer-binary pyinstaller PyQt5 PyQtWebEngine pandas numpy openpyxl python-dateutil cryptography argon2-cffi keyring certifi charset-normalizer Pillow qrcode PyMuPDF python-docx psutil plyer google-api-python-client google-auth-oauthlib google-auth httpx defusedxml pypdf scipy statsmodels matplotlib scikit-learn
 
       - name: Build Windows bundle and optional Inno Setup installer
         working-directory: desktop
