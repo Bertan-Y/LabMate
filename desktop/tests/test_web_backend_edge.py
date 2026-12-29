@@ -18,8 +18,12 @@ def test_add_folder(mock_gettext, mock_warning, app_module, mock_main_window):
 
 
 @patch("core.backend_web.ModernMessageBox.information")
-@patch("PyQt5.QtWidgets.QFileDialog.getSaveFileName", return_value=("/tmp/test_output.txt", ""))
-def test_download_file(mock_save, mock_info, app_module, mock_main_window, tmp_path):
+def test_download_file(mock_info, app_module, mock_main_window, tmp_path, monkeypatch):
+    out = str(tmp_path / "test_output.txt")
+    monkeypatch.setattr(
+        "PyQt5.QtWidgets.QFileDialog.getSaveFileName",
+        lambda *a, **kw: (out, ""),
+    )
     p = mock_main_window.projeler["proj_123"]
     src = tmp_path / "test_source.txt"
     src.write_text("test content")
