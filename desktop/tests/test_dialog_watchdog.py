@@ -381,6 +381,9 @@ def test_gercek_webengine_js_dialog_dispatch(monkeypatch):
 
 def test_filtreli_sayfa_parent_view_politikasini_kapatir():
     """FilteredWebEnginePage(parent=view) → view Qt.NoContextMenu olur."""
+    import os
+    if os.environ.get("CI") and os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        pytest.skip("Headless CI offscreen ortaminda QWebEnginePage segfault/abort riski")
     from PyQt5.QtWebEngineWidgets import QWebEngineView
 
     gorunum = QWebEngineView()
@@ -396,6 +399,9 @@ def test_filtreli_sayfa_parent_view_politikasini_kapatir():
 
 def test_filtreli_sayfa_create_standard_context_menu_uretmez():
     """Python seviyesinde standart menü isteği boş menü ile sonuçlanır."""
+    import os
+    if os.environ.get("CI") and os.environ.get("QT_QPA_PLATFORM") == "offscreen":
+        pytest.skip("Headless CI offscreen ortaminda QWebEnginePage segfault/abort riski")
     sayfa = FilteredWebEnginePage()
     try:
         assert sayfa.createStandardContextMenu() is None
