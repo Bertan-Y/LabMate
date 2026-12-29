@@ -108,7 +108,8 @@ def test_ld_ekleri_yerellestir_yabanci_yol_ve_drive_id(tmp_path, monkeypatch):
     ek = sonuc["ekler"][0]
     assert ek["path"].startswith(uploads)
     assert "Eren" not in ek["path"]
-    assert "\\" not in ek["path"]
+    if os.name != "nt":
+        assert "\\" not in ek["path"]
     assert ek["drive_id"] == "D9"
     assert ek["label"] == "Resim: resim.png"
 
@@ -219,8 +220,9 @@ def test_ld_resim_url_drive_indirmesi_ve_cache(app_module, mock_main_window, tmp
     # Arka plan bittikten sonraki çağrı önbellekten anında file:// verir.
     url2 = backend.ld_resim_url(YABANCI, "D7")
     assert url2.startswith("file://")
-    hedef = url2[len("file://"):]
-    assert hedef.startswith(uploads)
+    from PyQt5.QtCore import QUrl
+    hedef = QUrl(url2).toLocalFile()
+    assert os.path.normpath(hedef).startswith(os.path.normpath(uploads))
     assert os.path.isfile(hedef)
     with open(hedef, "rb") as f:
         assert f.read() == b"PNG-BYTES"
@@ -523,7 +525,7 @@ def test_save_lab_defteri_html_onbellekten_drive_id_baglar(
     assert json.loads(yanit)["ok"] is True
     ek = mock_main_window.projeler["proj_123"]["lab_defteri"][0]["ekler"][0]
     assert ek["drive_id"] == "DRIVE_C"
-    assert ek["path"] == yol
+    assert os.path.normpath(ek["path"]) == os.path.normpath(yol)
 
 
 def test_save_lab_defteri_html_onbellek_baglantisi_yol_normalizasyonlu(
@@ -562,7 +564,7 @@ def test_save_lab_defteri_html_zarfli_ek_onbellekten_baglanir(
 
     assert json.loads(yanit)["ok"] is True
     ek = mock_main_window.projeler["proj_123"]["lab_defteri"][0]["ekler"][0]
-    assert ek["path"] == yol
+    assert os.path.normpath(ek["path"]) == os.path.normpath(yol)
     assert ek["drive_id"] == "DRIVE_F"
 
 
@@ -1016,7 +1018,7 @@ def test_save_lab_defteri_html_onbellek_file_url_ile_baglanir(
     assert yanit["ok"] is True
     ek = mock_main_window.projeler["proj_123"]["lab_defteri"][0]["ekler"][0]
     assert ek["drive_id"] == "DRIVE_URL"
-    assert ek["path"] == yol
+    assert os.path.normpath(ek["path"]) == os.path.normpath(yol)
 
 
 def test_save_lab_defteri_html_onbellek_goreli_yol_ile_baglanir(
@@ -1029,7 +1031,11 @@ def test_save_lab_defteri_html_onbellek_goreli_yol_ile_baglanir(
     with open(yol, "wb") as f:
         f.write(b"\xff\xd8")
     backend_web._ld_yol_drive_id_yaz(yol, "DRIVE_REL")
-    ham = {"icerik": "not", "ekler": [{"type": "resim", "path": os.path.relpath(yol)}]}
+    try:
+        rel_yol = os.path.relpath(yol)
+    except ValueError:
+        pytest.skip("Windows'ta farkli suruculer arasi relpath uretilemez")
+    ham = {"icerik": "not", "ekler": [{"type": "resim", "path": rel_yol}]}
 
     yanit = json.loads(backend.save_lab_defteri_html(json.dumps(ham)))
 
@@ -1081,7 +1087,7 @@ def test_save_lab_defteri_html_zarf_drive_idsiz_onbellegiz_kayit_suzdur(
     assert yanit["ok"] is True
     assert "hata" not in yanit
     ek = mock_main_window.projeler["proj_123"]["lab_defteri"][0]["ekler"][0]
-    assert ek["path"] == yol
+    assert os.path.normpath(ek["path"]) == os.path.normpath(yol)
     assert not ek.get("drive_id")
     assert not backend_web._LD_YOL_DRIVE_ID
     loglar = [str(c) for c in mock_main_window.log_ekle.call_args_list]

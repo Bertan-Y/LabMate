@@ -554,6 +554,7 @@ def _wakeup_temizle():
     signal.set_wakeup_fd(-1)
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows'ta gpu_wakeup_kur bilincli no-op")
 def test_gpu_wakeup_kur_ve_kaldir():
     cw = _cw()
     _wakeup_temizle()
@@ -632,6 +633,7 @@ def test_gpu_wakeup_windows_no_op(monkeypatch):
     assert signal.set_wakeup_fd(-1) == -1
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows'ta gpu_wakeup_kur bilincli no-op")
 def test_gpu_wakeup_ikinci_cagri_no_op():
     cw = _cw()
     _wakeup_temizle()
