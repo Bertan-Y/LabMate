@@ -1720,10 +1720,18 @@ class LabMateWindow(QMainWindow, ShareMixin):
         
         from core.html_loader import build_index_html
         self.web_view.loadFinished.connect(lambda _ok: gpu_temiz_cikis() if _ok else None)
-        self.web_view.setHtml(
-            build_index_html(),
-            QUrl.fromLocalFile(os.path.join(APP_PATH, "index.html")),
-        )
+        _index_path = os.path.join(APP_PATH, "index.html")
+        _built_html = build_index_html()
+        try:
+            _existing = open(_index_path, "r", encoding="utf-8").read() if os.path.isfile(_index_path) else None
+        except OSError:
+            _existing = None
+        if _existing != _built_html:
+            with open(_index_path, "w", encoding="utf-8") as _f:
+                _f.write(_built_html)
+        # QtWebEngine setHtml() ~2 MB data: URL limitine takilir (bembeyaz ekran);
+        # bu nedenle dogrudan yerel dosya URL'si uzerinden yuklenir.
+        self.web_view.setUrl(QUrl.fromLocalFile(_index_path))
         
         self.stack.addWidget(self.web_view)
         if hasattr(self, 'web_view_placeholder') and self.stack.currentWidget() == self.web_view_placeholder:
